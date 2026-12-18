@@ -16,6 +16,7 @@ test('local consent, mode, content isolation, per-turn deltas and weighted cache
     writeFileSync(join(root,'telemetry'),'local-v1');
     metrics.record('off',spot,msg);
     spot.stats.judgeCalls++;
+    spot.stats.prefixReuses += 3; spot.arms.judge!.results++;
     metrics.record('sample',spot,msg);
     metrics.record('sample',spot,{...msg,usage:{input:100,cacheRead:0,cacheWrite:0}});
     const dir = join(root,'metrics');
@@ -24,6 +25,8 @@ test('local consent, mode, content isolation, per-turn deltas and weighted cache
     expect(readFileSync(file,'utf8')).not.toContain('PRIVATE');
     expect(metrics.report()).toContain('"cacheReadPct":40');
     expect(metrics.report()).toContain('"judgeCalls":1');
+    expect(metrics.report()).toContain(`"prefixReuses":3`);
+    expect(metrics.report()).toContain(`"judge_results":1`);
     expect(metrics.week().split('\n')).toHaveLength(7);
     expect(metrics.week()).toContain(metrics.report());
     expect(metrics.week(Date.UTC(2000,0,1))).toContain('1999-12-26 UTC: No local telemetry.');

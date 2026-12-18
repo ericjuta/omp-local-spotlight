@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.2
+
+Share overlapping prefix decisions and report reuse and sampling outcomes. No changes to sampling ratios, budgets or consent.
+
 ## v0.3.1
 
 Favor distinct log windows for judge ranking. Add a live retention probe and seven daily telemetry reports. No change to compression budgets or judge consent.

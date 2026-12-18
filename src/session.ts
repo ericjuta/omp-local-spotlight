@@ -40,11 +40,12 @@ export class Spotlight {
   readonly stats = {
     results: 0, projected: 0, applied: 0, inputChars: 0, outputChars: 0,
     projectedChars: 0, savedChars: 0, projectedTokens: 0, savedTokens: 0,
-    judgeCalls: 0, judgeMs: 0, costUsd: 0, fallbacks: 0, cacheHits: 0, reads: 0,
+    prefixReuses: 0, joined: 0, judgeCalls: 0, judgeMs: 0, costUsd: 0, fallbacks: 0, cacheHits: 0, reads: 0,
   };
   readonly arms = Object.fromEntries(['control', 'structural', 'judge', 'excluded'].map(name =>
     [name, { results: 0, inputChars: 0, savedChars: 0, reads: 0 }]));
   private readonly owners = new Map<string, string>();
+  private readonly inFlight = new Map<string, Promise<void>>();
   private readonly history = new Map<string, string | null>();
   private readonly cache = new Map<string, string | null>();
   private readonly originals = new Map<string, string>();
@@ -130,68 +131,82 @@ export class Spotlight {
       const call = calls.get(message.toolCallId);
       if (call === null || !eligible(message.toolName, call) || sensitive(text)) continue;
       const key = shadow ? shadowKey : hash(message.toolCallId, message.toolName, String(message.timestamp), text);
+      // Concurrent sends must not resample a prefix or mint competing recovery IDs.
+      const pending = this.inFlight.get(key);
+      if (pending) {
+        this.stats.joined++;
+        await pending;
+      }
       let replacement = this.history.get(key);
-      if (replacement === undefined) {
-        // Never evict a decision or invalidate an outstanding recovery marker.
-        if (this.history.size >= maxResults) continue;
-        const purpose = call?.intent || call?.arguments.i || message.toolName;
-        if (typeof purpose !== 'string' || sensitive(purpose) || secretPath.test(purpose) || instructions.test(purpose)) continue;
-        const intent = [purpose.slice(0, 299), request].filter(Boolean).join('\n');
-        // Shell syntax is not a security boundary. Never send shell or orphan results.
-        const eligibleForJudge = !!call && call.name !== 'bash' &&
-          !secretPath.test(text) && !instructions.test(text);
-        // Draw once per new eligible result. History includes untouched controls.
-        const sample = this.mode === 'sample';
-        if (sample && (this.retained + text.length > maxChars || text.split("\n", 10001).length > 10000)) continue;
-        const draw = sample && eligibleForJudge ? this.draw() : 1;
-        const arm = !eligibleForJudge ? 'excluded' : draw < 0.05 ? 'control' :
-          draw < 0.1925 ? 'structural' : 'judge';
-        const mayRank = eligibleForJudge && (sample ? arm === 'judge' : this.mode === 'on');
-        const cacheKey = hash(sample ? arm : mayRank ? 'rank' : 'local', intent, text);
-        if (sample && arm === 'control') replacement = null;
-        else {
-          replacement = this.cache.get(cacheKey);
-          if (replacement !== undefined) this.stats.cacheHits++;
+      if (replacement !== undefined) this.stats.prefixReuses++;
+      else {
+        const gate = Promise.withResolvers<void>();
+        this.inFlight.set(key, gate.promise);
+        try {
+          // Never evict a decision or invalidate an outstanding recovery marker.
+          if (this.history.size >= maxResults) continue;
+          const purpose = call?.intent || call?.arguments.i || message.toolName;
+          if (typeof purpose !== 'string' || sensitive(purpose) || secretPath.test(purpose) || instructions.test(purpose)) continue;
+          const intent = [purpose.slice(0, 299), request].filter(Boolean).join('\n');
+          // Shell syntax is not a security boundary. Never send shell or orphan results.
+          const eligibleForJudge = !!call && call.name !== 'bash' &&
+            !secretPath.test(text) && !instructions.test(text);
+          // Draw once per new eligible result. History includes untouched controls.
+          const sample = this.mode === 'sample';
+          if (sample && (this.retained + text.length > maxChars || text.split("\n", 10001).length > 10000)) continue;
+          const draw = sample && eligibleForJudge ? this.draw() : 1;
+          const arm = !eligibleForJudge ? 'excluded' : draw < 0.05 ? 'control' :
+            draw < 0.1925 ? 'structural' : 'judge';
+          const mayRank = eligibleForJudge && (sample ? arm === 'judge' : this.mode === 'on');
+          const cacheKey = hash(sample ? arm : mayRank ? 'rank' : 'local', intent, text);
+          if (sample && arm === 'control') replacement = null;
           else {
-            if (this.retained + text.length > maxChars || text.split('\n', 10001).length > 10000) continue;
-            const { items, render } = plan(text, intent, this.seen);
-            const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
-            const id = randomUUID();
-            const folded = render(id, scores);
-            replacement = folded.length < text.length ? folded : null;
-            this.cache.set(cacheKey, replacement);
-            if (replacement) {
-              if (sample) this.owners.set(id, arm);
-              if (this.mode !== 'shadow') this.originals.set(id, text);
-              this.retained += this.mode === 'shadow' ? replacement.length : text.length;
-              for (const line of replacement.split('\n')) {
-                if (this.seen.size >= 4096) break;
-                if (line.length <= 256 && !line.startsWith('[spotlight_read ')) this.seen.add(line);
+            replacement = this.cache.get(cacheKey);
+            if (replacement !== undefined) this.stats.cacheHits++;
+            else {
+              if (this.retained + text.length > maxChars || text.split('\n', 10001).length > 10000) continue;
+              const { items, render } = plan(text, intent, this.seen);
+              const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
+              const id = randomUUID();
+              const folded = render(id, scores);
+              replacement = folded.length < text.length ? folded : null;
+              this.cache.set(cacheKey, replacement);
+              if (replacement) {
+                if (sample) this.owners.set(id, arm);
+                if (this.mode !== 'shadow') this.originals.set(id, text);
+                this.retained += this.mode === 'shadow' ? replacement.length : text.length;
+                for (const line of replacement.split('\n')) {
+                  if (this.seen.size >= 4096) break;
+                  if (line.length <= 256 && !line.startsWith('[spotlight_read ')) this.seen.add(line);
+                }
               }
             }
           }
-        }
-        if (sample) {
-          const group = this.arms[arm];
-          group.results++;
-          group.inputChars += text.length;
-          if (replacement) group.savedChars += text.length - replacement.length;
-        }
-        this.history.set(key, replacement);
-        const stats = this.stats;
-        stats.results++;
-        stats.inputChars += text.length;
-        if (replacement) {
-          stats.projected++;
-          stats.projectedChars += text.length - replacement.length;
-          stats.projectedTokens = Math.round(stats.projectedChars / 4);
-          if (this.mode !== 'shadow') {
-            stats.applied++;
-            stats.savedChars = stats.projectedChars;
-            stats.savedTokens = stats.projectedTokens;
+          if (sample) {
+            const group = this.arms[arm];
+            group.results++;
+            group.inputChars += text.length;
+            if (replacement) group.savedChars += text.length - replacement.length;
           }
+          this.history.set(key, replacement);
+          const stats = this.stats;
+          stats.results++;
+          stats.inputChars += text.length;
+          if (replacement) {
+            stats.projected++;
+            stats.projectedChars += text.length - replacement.length;
+            stats.projectedTokens = Math.round(stats.projectedChars / 4);
+            if (this.mode !== 'shadow') {
+              stats.applied++;
+              stats.savedChars = stats.projectedChars;
+              stats.savedTokens = stats.projectedTokens;
+            }
+          }
+          stats.outputChars = stats.inputChars - stats.savedChars;
+        } finally {
+          this.inFlight.delete(key);
+          gate.resolve();
         }
-        stats.outputChars = stats.inputChars - stats.savedChars;
       }
       if (replacement && this.mode !== 'shadow') {
         output ??= messages.slice();

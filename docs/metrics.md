@@ -20,3 +20,5 @@ Daily JSONL files under `~/.config/omp-local-spotlight/metrics/` contain numeric
 To stop, remove `~/.config/omp-local-spotlight/telemetry`. Delete the dated JSONL files separately to erase history.
 
 Use `/spotlight-local week` to see today and the previous six UTC dates separately. Missing days are not zero-usage observations. The current day is partial.
+
+From v0.3.2, `prefixReuses` counts previously decided tool results encountered again (including unchanged controls). `joined` counts waits for a concurrent decision. Neither indicates a provider cache hit. Older records lack these counters. The report also shows nonzero totals by sampling arm, such as `judge_results` and `judge_reads`. Judge assignments include fallbacks. One request can mix arms, so do not allocate its cost or cache reads to one arm.

@@ -189,3 +189,20 @@ test('sample boundaries, cache separation, stable controls, recovery and shell e
   expect(s.arms.judge.reads).toBe(1);
   expect(s.arms.structural.reads).toBe(0);
 });
+
+test('overlapping sends preserve a byte-identical folded prefix and one sampling decision', async () => {
+  let draws = 0;
+  const session = new Spotlight('sample', 0, () => ++draws === 1 ? 0.8 : 0.01);
+  const gate = Promise.withResolvers<void>();
+  const slow: Score = async (...args) => { await gate.promise; return rank(...args); };
+  const first = session.context(pair(), slow, signal);
+  const second = session.context([...pair(), result('tail', 'ok')], slow, signal);
+  gate.resolve();
+  const prefix = await first;
+  const longer = await second;
+  expect(JSON.stringify(longer?.slice(0, 2))).toBe(JSON.stringify(prefix));
+  expect(draws).toBe(1);
+  expect(session.stats).toMatchObject({ judgeCalls: 1, joined: 1, prefixReuses: 1 });
+  const {id} = marker(bodyOf(longer, 1));
+  expect(session.read(id, 1, 320)).toBe(text);
+});

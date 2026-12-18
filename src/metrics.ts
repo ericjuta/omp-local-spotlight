@@ -15,7 +15,7 @@ export class Metrics {
     const m = message as { role?: unknown; provider?: unknown; usage?: {input?: number; output?: number; cacheRead?: number; cacheWrite?: number; cost?: {total?: number}} };
     if (m.role !== 'assistant') return;
     const totals: Record<string, number> = {};
-    for (const key of ['applied','savedChars','judgeCalls','judgeMs','costUsd','fallbacks','reads','cacheHits'] as const) totals[key] = spotlight.stats[key];
+    for (const key of ['applied','savedChars','judgeCalls','judgeMs','costUsd','fallbacks','reads','cacheHits','prefixReuses','joined'] as const) totals[key] = spotlight.stats[key];
     for (const arm of ['control','structural','judge','excluded']) {
       for (const key of ['results','inputChars','savedChars','reads'] as const) totals[`${arm}_${key}`] = spotlight.arms[arm]![key];
     }
@@ -52,6 +52,15 @@ export class Metrics {
           const t = rows.get(key) ?? {turns:0};
           t.turns++;
           for (const k of ['input','read','write','output','reportedUsd','costUsd','judgeCalls','fallbacks','reads','savedChars']) t[k] = (t[k] ?? 0) + count(row[k]);
+          for (const k of ['judgeMs','cacheHits','prefixReuses','joined']) {
+            if (typeof row[k] === 'number') t[k] = (t[k] ?? 0) + count(row[k]);
+          }
+          for (const arm of ['control','structural','judge','excluded']) {
+            for (const field of ['results','inputChars','savedChars','reads']) {
+              const k = `${arm}_${field}`;
+              if (count(row[k])) t[k] = (t[k] ?? 0) + count(row[k]);
+            }
+          }
           if (row.complete === true) {
             t.promptTokens = (t.promptTokens ?? 0)+count(row.input)+count(row.read)+count(row.write);
             t.completeReads = (t.completeReads ?? 0)+count(row.read);

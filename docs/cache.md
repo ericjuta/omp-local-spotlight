@@ -13,3 +13,5 @@ A provider may reuse an identical beginning of a previous request. Changing an e
 Spotlight reuses decisions and recovery identifiers within the active session. Session changes discard those decisions. OptChat summaries, other extensions and provider routing can also change what the provider sees. Spotlight's `cacheHits` counts local decision reuse, **not** provider cache reads.
 
 A loopback test with OMP 19.8.2, OptChat 0.19.0 and simulated summaries showed smaller foreground requests. It did not measure provider cache hits. A useful comparison needs fresh input, cached input, compressor requests, recovery calls and task correctness for the same workload. [Synthetic result sizes](evidence.md) alone cannot establish a billing benefit.
+
+If two context requests overlap while the judge is running, the second waits for the first decision for that result. Both reuse the same text and recovery ID. This protects the rendered tool prefix, not the whole provider request. It does not persist prompts across restarts.
