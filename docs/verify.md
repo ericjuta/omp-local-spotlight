@@ -1,27 +1,32 @@
-# Reproduce the checks without inference credentials
+# Verify a release
 
-From the [tutorial checkout](first-result.md), with Bun 1.4.5 and SPOTLIGHT_ENTRY unset:
+## Run the CI checks without inference credentials
+
+From the [tutorial checkout](first-result.md), use Bun 1.4.5. Installation may need network access. The benchmarks use local rules or recorded scores.
 
 ```sh
+unset SPOTLIGHT_ENTRY SMOKE_SAMPLE
 bun install --frozen-lockfile
 bun run typecheck
 bun test
 bun bench/compare.ts
 bun bench/retention.ts
 bun bench/public.ts
+bun bench/heldout-report.ts
+bun bench/cdp-report.ts
 OMP_BIN=./node_modules/.bin/omp bun smoke/host.ts
+SMOKE_SAMPLE=1 OMP_BIN=./node_modules/.bin/omp bun smoke/host.ts
 ```
 
-The smoke script starts OMP in an isolated directory. A loopback chat provider requests a sort of synthetic telemetry, then retrieves part of a gap. The script checks local startup, model-facing content, verbatim recovery and the original in session history. Set `SPOTLIGHT_ENTRY` to an absolute installed `index.ts` path to test a separate copy.
+Check that both smoke runs end with `"ok":true`. Each starts OMP with a disposable home and a loopback chat provider. The first checks local startup. The second checks sampled startup. Both verify folding, recovery and unchanged transcript text. The fixture uses shell output, so neither proves a live judge call. Set `SPOTLIGHT_ENTRY` to an installed `index.ts` by absolute path to test another copy.
 
-The [live probe](../bench/probe.ts) is separate. Loading it as an OMP extension with `SPOTLIGHT_PROBE_JUDGE` set to the configured native judge selector authorizes three provider batches at session start. Do not install this probe globally. It is not part of CI.
-
-See the [public coding benchmark](public-benchmark.md) for the native scoreFree, structural, BM25 and recorded Clef 2 comparison.
-
-## Interpret the retention check
-
-`bun bench/retention.ts` asks two questions about the same synthetic incident log. It counts visible answer lines before recovery and then checks that every omitted range restores exactly. Structural folding retained 1 of 8 answer lines. The simulated synonym scorer retained 8 of 8, up from 6 of 8 before template deduplication. All eight lines now reach the scorer.
-
-A separate live Clef 2 run retained 4/4 for each query, at 72.4% character reduction with exact recovery. Two batches took 337 and 163 ms (estimated $0.00144 total). This is one synthetic log used during development, not a held-out evaluation or an agent success rate. To reproduce, load `bench/clef.ts` via `omp --no-session --no-optchat --mode rpc -e "$PWD/bench/clef.ts"` with `SPOTLIGHT_RETENTION=clef-2` set. That authorizes two potentially billed batches of synthetic excerpts at startup. Wait for `CLEF_RESULTS` on stderr, then exit. Never install the probe globally.
+Compare the output with the [public coding results](public-benchmark.md) and [synthetic fixtures](evidence.md). For per-task line numbers and timing samples, run `bun bench/public.ts --json`. In the two Puppeteer reports, `arm: 0` means the original selector. The shipped judge policy uses `arm: 1` with `reserve: "overflow"`.
 
 [Run the optional OptChat integration check](optchat.md) to compare chat and compressor inputs.
+
+## Optional: send synthetic examples to a live judge
+
+**These probes send data and can incur charges.** They are not part of CI. Never install either probe globally.
+
+- For two incident-log questions, set `SPOTLIGHT_RETENTION=clef-2` and run `omp --no-session --no-optchat --mode rpc -e "$PWD/bench/clef.ts"` with that variable exported. Expect `CLEF_RESULTS` on stderr when both batches succeed. Exit the process after the result.
+- For three synthetic fixtures, loading [bench/probe.ts](../bench/probe.ts) as an OMP extension with `SPOTLIGHT_PROBE_JUDGE` set to the configured judge selector authorizes three batches at startup.

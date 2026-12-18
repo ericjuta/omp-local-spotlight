@@ -7,11 +7,13 @@ Run these commands inside OMP, not your shell. Example: `/spotlight-local status
 | Argument | Behavior |
 | --- | --- |
 | `shadow` | Estimate structural cuts in memory. Do not replace messages or call a judge. Stop taking new work between messages after 25 ms per pass. |
-| `local` | Default. Apply structural cuts to new results. No judge requests. |
+| `local` | Default unless [persistent sampling](install.md#optional-start-every-session-with-sampled-clef-2-ranking) is enabled. Apply structural cuts to new results. No judge requests. |
 | `sample` | Opt in to sampled Clef 2 ranking for this session. See below. |
-| `on` | Apply cuts and request relevance scores for eligible new calls. This is an explicit opt-in to sending data. |
+| `on` | Send eligible intent and excerpts to the authenticated provider configured as your OMP judge. This can incur charges. |
 | `off` | Stop analysis and disable recovery. |
 | `status` | Show the current mode and command help. |
+| `report` | Show today's [local telemetry](metrics.md) by mode and provider group (UTC). |
+| `week` | Show today and the six preceding UTC dates separately. |
 | `stats`, `debug` | Show aggregate counters, without raw tool text, credentials or paths. |
 
 A real mode change resets the in-memory state. Repeating the same ready mode preserves it. Session start, switch, branch, tree navigation and clear reset to the startup mode. On shutdown the extension releases the state. Previously sent requests cannot be recalled.
@@ -23,11 +25,20 @@ A real mode change resets the in-memory state. Repeating the same ready mode pre
 - A ranking request needs a matching post-activation call. Shell results never go to the judge. A batch includes at most 12 excerpts of 800 code units each, up to 299 units of tool purpose and up to 500 of the current eligible user request. The model scores samples; it cannot supply replacement text. The chat provider still gets the ordinary chat context, including visible excerpts and any text retrieved later.
 - The adapter looks up an exact authenticated native judge `provider/id`. It does not try fallback providers or use chat completion as a judge. Missing or unsupported roles, `--no-judge`, `--offline`, invalid scores and timeouts leave structural selection in place. The judge wait budget is two seconds per context pass, not per tool. The extension does not call Stencil Spotlight. Native OMP Spotlight, `find` and other extensions remain independent; turn off native shaping for clean comparisons.
 
+## Selection and output limits
+
+Sizes below are UTF-16 code units, not tokens. A window is a group of adjacent lines or part of a long line.
+
+- **Structural selection:** The normal output target is the smaller of 8,000 units and 28% of the input. Gap markers count toward this target. Ordinary excerpts stop opening new gaps at 24. Recognized, nonduplicate diagnostic fragments bypass both limits.
+- **Judge candidates:** In `on` and the judge group of `sample`, the plugin offers up to 12 windows of at most 800 units each. When more than 12 qualify, up to six slots favor distinctive query terms. The other slots draw from across the result. The selector favors distinct windows and restores source order before scoring.
+- **Ranked output:** With valid scores, the plugin prioritizes up to two windows that score at least 0.5. If the result exceeds the target by more than 1,800 units, the plugin renders again with diagnostics first. On this second pass, ranked windows can cross the gap limit but not the remaining size budget. This uses the same scores, not another judge request.
+- **Fallback:** Without scores, the plugin uses structural priorities. If the rendered text is at least 85% as long as the original, it keeps the original. Diagnostics and unchanged originals can exceed the target plus 1,800 units. This threshold is not a hard output limit.
+
 ## Excerpts and recovery
 
 The selector favors recognized diagnostics, intent terms, declaration lines, JSON keys and boundary lines. It suppresses exact repeats and some previously seen lines. It does not parse an AST or guarantee valid JSON. A very long line can appear in fragments. Marker line numbers refer to the hook's input, not file line numbers.
 
-`spotlight_read({id, start, end})` returns the requested original lines, 1-based and inclusive. Read small ranges. A marker on a fragmented line refers to the whole line. The tool cannot restore bytes already removed by the host, another extension or the source tool. Expired or invalid handles return `Spotlight text unavailable.` Rerun a narrow source read if necessary.
+`spotlight_read({id, start, end})` returns the requested original lines, 1-based and inclusive. Read small ranges. A marker on a fragmented line refers to the whole line. The tool cannot restore bytes already removed by the host, another extension or the source tool. A mode change, session switch, clear, branch, tree navigation or shutdown clears recovery handles. Expired or invalid handles return `Spotlight text unavailable.` Rerun a narrow source read if necessary.
 
 Selections stay stable on replay. The session caches equal intent and text in separate ranked and local groups. New work stops at 512 decisions or the four-million-character retention budget instead of evicting active recovery handles. An activation change discards the cache.
 
@@ -42,5 +53,3 @@ Selections stay stable on replay. The session caches equal intent and text in se
 `sample` permits sending eligible excerpts and intent to Cloudflare Workers AI. Charges may apply. The judge role must resolve to `cloudflare-workers-ai/@cf/cloudflare/clef-2`. Other selectors or scoring errors cause structural fallback, not provider substitution.
 
 Each new rankable result gets one random assignment in the session: 5% unchanged (`control`), 14.25% structural only (`structural`), 80.75% judge-assisted (`judge`). Replays reuse that decision. Shell and other locally handled results outside this experiment count as `excluded`. Skipped content is not counted. Cache reuse and fallback mean assignment does not guarantee a request. `/spotlight-local stats` reports results, inputChars, savedChars and reads by group. Reads count successful range requests, not unique recoveries. Judge time and estimated cost are session totals, not billing records or a measure of accuracy.
-
-`/spotlight-local report` shows [today’s local telemetry](metrics.md), if enabled.

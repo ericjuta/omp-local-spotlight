@@ -9,17 +9,23 @@ Skip this section for a new installation. Remove any `-e` argument for this exte
 ```sh
 old="$HOME/.omp/agent/extensions/omp-local-spotlight"
 backup="$HOME/omp-local-spotlight.backup"
-test -d "$old" && test ! -e "$backup" && mv "$old" "$backup"
+if test -e "$backup" || test -L "$backup"; then
+  printf 'Stop: choose a different backup path.\n' >&2
+else
+  mv "$old" "$backup"
+fi
 ```
+
+Do not proceed if the move failed or the original directory still exists.
 
 ## Install globally or upgrade
 
 ```sh
-omp plugin install 'git+https://github.com/ericjuta/omp-local-spotlight.git#v0.3.3'
+omp plugin install --force 'git+https://github.com/ericjuta/omp-local-spotlight.git#v0.3.4'
 omp plugin list
 ```
 
-Start a new `omp` process. Enter `/spotlight-local status` inside OMP. Look for `Spotlight: local.` No separate activation command is needed. Use `/spotlight-local stats` after a long tool result. A zero `applied` count can mean the result did not qualify; check the [limits](reference.md).
+Start a new `omp` process. Enter `/spotlight-local status` inside OMP. A new installation shows `Spotlight: local.` No separate activation command is needed. If you previously enabled [persistent sampling](#optional-start-every-session-with-sampled-clef-2-ranking), expect `Spotlight: sample.` Upgrading does not revoke consent. Use `/spotlight-local stats` after a long tool result. A zero `applied` count can mean the result did not qualify; check the [limits](reference.md).
 
 If the command is missing, check that the plugin appears in `omp plugin list`, extension loading is enabled and you restarted OMP. If it appears twice, check for a manual copy or a second `-e` entry. Do not enable native Spotlight for a clean comparison.
 

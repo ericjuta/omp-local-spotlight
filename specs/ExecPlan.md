@@ -1,6 +1,6 @@
 # Recoverable Spotlight for OMP
 
-[Wayfinder #1](https://github.com/ericjuta/omp-local-spotlight/issues/1) · private v0.1.0
+[Wayfinder #1](https://github.com/ericjuta/omp-local-spotlight/issues/1) · Historical plan for the private v0.1.0 release. For current defaults, see the [command reference](../docs/reference.md).
 
 ## Destination
 

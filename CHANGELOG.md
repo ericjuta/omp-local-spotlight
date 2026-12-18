@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.4
+
+Documentation only. Add a recovery example, distinguish the shipped ranking policy from benchmark variants, and align verification steps with CI. No runtime or configuration changes.
+
+## v0.3.3
+
+Use distinctive query terms to select judge candidates. Prioritize up to two highly ranked windows and retry with diagnostics first if the result exceeds the target by more than 1,800 UTF-16 code units. Local folding, sampling probabilities and consent are unchanged. See the [paired comparison](docs/public-benchmark.md#puppeteer-cdp-validation).
+
 ## v0.3.2
 
 Share overlapping prefix decisions and report reuse and sampling outcomes. No changes to sampling ratios, budgets or consent.
