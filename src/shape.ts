@@ -42,7 +42,7 @@ function partsOf(text: string, intent: string, seen: ReadonlySet<string>): Part[
 
 // Sample across the entire output, preferring informative chunks within
 // each band. Keep source indices rather than searching for judge text later.
-function sample(parts: Part[]): Chunk[] {
+function sample(parts: Part[], query?: string): Chunk[] {
   const chunks: Chunk[] = [];
   for (let i = 0; i < parts.length;) {
     const start = i;
@@ -78,6 +78,27 @@ function sample(parts: Part[]): Chunk[] {
     return chunks.slice(from, to).reduce((best, c) => c.priority > best.priority ||
       (c.priority === best.priority && rarity.get(c)! > rarity.get(best)!) ? c : best);
   });
+  // Offline challenger: reserve up to half of the slots for query clusters.
+  if (query) {
+    const terms = [...new Set(query.toLowerCase().match(/[a-z0-9]{4,}/g))].slice(-24);
+    const matches = chunks.map(c => {
+      const text = c.text.toLowerCase();
+      return terms.filter(term => text.includes(term));
+    });
+    const df = new Map<string, number>();
+    for (const row of matches) for (const term of row) df.set(term, (df.get(term) ?? 0) + 1);
+    const ranked = chunks.map((c, i) => ({ c, score: matches[i]!.reduce((sum, t) =>
+      sum + Math.log((chunks.length + 1) / (1 + df.get(t)!)), 0) }));
+    const picks = new Set<Chunk>();
+    for (const { c, score } of ranked.slice().sort((a,b) => b.score - a.score).slice(0, 6)) {
+      if (score > 0 && picks.size < 12) picks.add(c);
+    }
+    for (const { c } of ranked.filter(r => selected.includes(r.c)).sort((a,b) =>
+      b.score - a.score || b.c.priority - a.c.priority || rarity.get(b.c)! - rarity.get(a.c)!)) {
+      if (picks.size < 12) picks.add(c);
+    }
+    selected.splice(0, selected.length, ...Array.from(picks).sort((a,b) => a.start - b.start));
+  }
   // Spend duplicate slots on distinct windows before sending boilerplate twice.
   const signature = (c: Chunk) => templates.slice(c.start, c.end).join('\n');
   const used = new Set<string>();
@@ -102,13 +123,13 @@ function sample(parts: Part[]): Chunk[] {
   return distinct.sort((a,b) => a.start - b.start);
 }
 
-export function plan(text: string, intent: string, seen: ReadonlySet<string>): {
+export function plan(text: string, intent: string, seen: ReadonlySet<string>, experimental = false): {
   items: string[];
   render: (id: string, scores?: number[]) => string;
 } {
   if (text.length <= 2400) return { items: [], render: () => text };
   const parts = partsOf(text, intent, seen);
-  const chunks = sample(parts);
+  const chunks = sample(parts, experimental ? intent : undefined);
   return {
     items: chunks.map(c => c.text),
     render(id, scores) {

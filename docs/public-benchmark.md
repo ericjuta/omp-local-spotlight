@@ -47,3 +47,14 @@ Each cell below shows **lines retained out of three / output tokens**. The promp
 - Only 21/30 labeled lines reached a candidate window. No redirect anchors reached the judge. A line outside the sample can still survive by structural priority. Conversely, both YAML scalar tasks had full candidate coverage but BM25 kept none of their labels. On payload limits BM25 displaced two useful lines. Scoring can hurt as well as help.
 - Recall requires exact complete source lines, including indentation. It can miss equivalent evidence or reformatted snippets and gives credit for isolated lines without context. The small JavaScript-only sample and manually chosen anchors do not measure precision, recovery, session behavior or end-to-end correctness.
 - Each task rotates method order across three warm-up rounds and 30 measured rounds. The runner checks output stability on every round. Nearest-rank percentiles pool 300 wall-clock measurements per method. They include shaping and local scoring, not file loading, token counting, verification, real spill I/O or host hooks. Machine load, JIT and GC affect timings; CI does not enforce speed thresholds.
+
+### Query-window experiment (offline only)
+
+`bun bench/public.ts` also runs `cluster`: reserve up to six of twelve windows for distinctive query terms, then fill from the original geographic bands. Diagnostic lines retain their mandatory rendering priority. The installed selector is unchanged. Both comparisons below use the same BM25 scorer, not Clef.
+
+| Selector | Lines offered | Lines visible | All three visible | Tokens saved |
+|---|---:|---:|---:|---:|
+| Original | 21/30 | 13/30 | 2/10 | 66.27% |
+| Query windows | 30/30 | 15/30 | 3/10 | 66.20% |
+
+The selector was developed on these tasks. Coverage is a regression check, not held-out performance. Existing Clef scores apply only to the original windows. Test new tasks and obtain fresh scores before rollout.

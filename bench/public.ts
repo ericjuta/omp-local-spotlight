@@ -52,7 +52,7 @@ const base = '../node_modules/@oh-my-pi/pi-coding-agent/src/spotlight/shape';
 const { countTokens, shapeResult }: typeof import('../node_modules/@oh-my-pi/pi-coding-agent/dist/types/spotlight/shape/shape.js') = await import(`${base}/shape.ts`);
 const { newShapeState }: typeof import('../node_modules/@oh-my-pi/pi-coding-agent/dist/types/spotlight/shape/state.js') = await import(`${base}/state.ts`);
 const id = '5ee72a1c-cc97-4d97-877a-7c54ddd12b24';
-const modes = ['native', 'structural', 'bm25', 'clefReplay'] as const;
+const modes = ['native', 'structural', 'bm25', 'cluster', 'clefReplay'] as const;
 const warmups = 3, repeats = 30;
 const rows: { task: string; mode: string; input: number; tokens: number; hits: number; gold: number[]; kept: number[]; sampled: number[]; times: number[] }[] = [];
 function percentile(times: number[], p: number) {
@@ -84,6 +84,9 @@ for (const [task, key, intent, gold] of tasks) {
   assert.equal(replay.hash, createHash('sha256').update(JSON.stringify([intent,candidates])).digest('hex'));
   assert.equal(replay.scores.length,candidates.length);
   const sampled = retained(candidates.join('\n'));
+  const trial = plan(text, intent, new Set(), true).items;
+  assert(trial.length <= 12 && trial.every(item => item.length <= 800));
+  const clustered = retained(trial.join('\n'));
   let scoreCalls = 0;
   const run = {
     native: async () => (await shapeResult(
@@ -94,6 +97,10 @@ for (const [task, key, intent, gold] of tasks) {
     )).text,
     structural: () => plan(text, intent, new Set()).render(id),
     clefReplay: () => plan(text, intent, new Set()).render(id,replay.scores),
+    cluster: () => {
+      const local = plan(text, intent, new Set(), true);
+      return local.render(id, judge(intent, local.items));
+    },
     bm25: () => {
       const local = plan(text, intent, new Set());
       return local.render(id, judge(intent, local.items));
@@ -118,7 +125,7 @@ for (const [task, key, intent, gold] of tasks) {
     assert(output.trim());
     const tokens = countTokens(output);
     const kept = retained(output);
-    rows.push({ task, mode, input, tokens, hits: kept.length, gold, kept, sampled, times });
+    rows.push({ task, mode, input, tokens, hits: kept.length, gold, kept, sampled: mode === "cluster" ? clustered : sampled, times });
   }
 }
 const summary = modes.map(mode => {
@@ -133,10 +140,12 @@ const summary = modes.map(mode => {
     p50ms: percentile(times, 0.5), p95ms: percentile(times, 0.95) };
 });
 const coverage = rows.filter(r => r.mode === 'bm25').flatMap(r => r.sampled).length;
+const clusterCoverage = rows.filter(r => r.mode === "cluster").flatMap(r => r.sampled).length;
+assert.equal(clusterCoverage, summary[0].gold, "Query-window coverage regressed");
 if (process.argv.includes('--json')) {
-  console.log(JSON.stringify({ bun: Bun.version, warmups, repeats, coverage, summary, rows }, null, 2));
+  console.log(JSON.stringify({ bun: Bun.version, warmups, repeats, coverage, clusterCoverage, summary, rows }, null, 2));
 } else {
-  console.log(`First-pass exact lines; BM25 proxy and recorded Clef scores, ${coverage}/${summary[0].gold} anchors sampled. OMP tokens; warm shaping only.`);
+  console.log(`First-pass exact lines; BM25 proxy and recorded Clef scores, ${coverage}/${summary[0].gold} baseline anchors sampled; ${clusterCoverage} with query windows. OMP tokens; warm shaping only.`);
   console.table(rows.map(({ task, mode, input, tokens, hits, kept, times }) =>
     ({ task, mode, input, tokens, hits, kept: kept.join(','), p50ms: percentile(times, 0.5) })));
   console.table(summary);
