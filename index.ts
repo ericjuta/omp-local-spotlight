@@ -47,7 +47,7 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank) {
     return next;
   }
 
-  const reset = async (_event: unknown, ctx: ExtensionContext) => { await change(ctx, 'shadow'); };
+  const reset = async (_event: unknown, ctx: ExtensionContext) => { await change(ctx, 'local'); };
   pi.on('session_start', reset);
   pi.on('session_switch', reset);
   pi.on('session_clear', reset);
@@ -69,7 +69,7 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank) {
         }
         if (state !== current) return;
       } else if (state?.id !== ctx.sessionManager.getSessionId()) {
-        state = await change(ctx, 'shadow');
+        state = await change(ctx, 'local');
       }
       if (action === 'debug' || action === 'stats') {
         const counters = Object.entries(state.spotlight.stats).filter(([, value]) => Number.isFinite(value));

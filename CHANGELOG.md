@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.0
+
+New sessions and session resets use local folding. Judge access still requires explicit opt-in.
+
 ## 0.1.0 — 2026-12-18
 
 - Start in shadow mode. Select local folding or optional native judge ranking per session.

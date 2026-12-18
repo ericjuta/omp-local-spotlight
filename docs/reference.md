@@ -4,14 +4,14 @@
 
 | Argument | Behavior |
 | --- | --- |
-| `shadow` | Default. Estimate structural cuts in memory. Do not replace messages or call a judge. Stop taking new work between messages after 25 ms per pass. |
-| `local` | Apply structural cuts to new results. No judge requests. |
+| `shadow` | Estimate structural cuts in memory. Do not replace messages or call a judge. Stop taking new work between messages after 25 ms per pass. |
+| `local` | Default. Apply structural cuts to new results. No judge requests. |
 | `on` | Apply cuts and request relevance scores for eligible new calls. This is an explicit opt-in to sending data. |
 | `off` | Stop analysis and disable recovery. |
 | `status` | Show the current mode and command help. |
 | `stats`, `debug` | Show aggregate counters, without raw tool text, credentials or paths. |
 
-A real mode change resets the in-memory state. Repeating the same ready mode preserves it. Session start, switch, branch, tree navigation and clear reset to shadow. On shutdown the extension releases the state. Previously sent requests cannot be recalled.
+A real mode change resets the in-memory state. Repeating the same ready mode preserves it. Session start, switch, branch, tree navigation and clear reset to local. On shutdown the extension releases the state. Previously sent requests cannot be recalled.
 
 ## What reaches each provider
 

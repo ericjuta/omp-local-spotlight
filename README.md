@@ -4,18 +4,18 @@ Keep long tool results in your OMP transcript, but send the chat model short, re
 
 **Start with `local`.** The optional `on` mode can send your request and tool text to an external judge and incur charges. In the [fixture comparison](docs/evidence.md), ranking changed which lines survived but did not prove better task outcomes.
 
-## Install v0.1.0
+## Install v0.2.0
 
 Use OMP 19.8.2 and an SSH key with access to this private repository. No build or npm login is needed. This first-install command refuses an existing destination.
 
 ```sh
-git clone --depth 1 --branch v0.1.0 git@github.com:ericjuta/omp-local-spotlight.git
+git clone --depth 1 --branch v0.2.0 git@github.com:ericjuta/omp-local-spotlight.git
 cd omp-local-spotlight
 dest="$HOME/.omp/agent/extensions/omp-local-spotlight"
 mkdir -p "$HOME/.omp/agent/extensions" && mkdir "$dest" && cp -R index.ts src "$dest/"
 ```
 
-Start a fresh OMP session. Run `/spotlight-local status`. Expect `Spotlight: shadow.` If the command is missing, check the install location and make sure extension discovery is enabled. Do not also load a second copy with `-e`.
+Start a fresh OMP session. Run `/spotlight-local status`. Expect `Spotlight: local.` If the command is missing, check the install location and make sure extension discovery is enabled. Do not also load a second copy with `-e`.
 
 ## Try one result
 

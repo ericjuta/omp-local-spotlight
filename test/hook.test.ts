@@ -71,6 +71,7 @@ test('shadow projects locally, off bypasses, local folds only new results and re
   let calls = 0;
   const h = host(async () => { calls++; throw new Error(); });
   await h.lifecycle();
+  await h.run('shadow');
   expect(await h.context()).toBeUndefined();
   const counters = await h.run('stats');
   expect(await h.run('debug')).toBe(counters);
@@ -96,7 +97,8 @@ test('only explicit on permits judge data; judge failure preserves recovery and 
   await h.lifecycle();
   expect(await h.run('status')).toContain('external');
   await h.run('on please');
-  expect(await h.context()).toBeUndefined();
+  expect(contexts).toHaveLength(0);
+  await fold(h);
   expect(await h.run('on')).toContain('external');
   const marker = await fold(h);
   expect(contexts).toEqual([h.ctx]);
@@ -131,6 +133,7 @@ test('no recovery tool means no scoring or replacement, including delayed or rej
   let calls = 0;
   const h = host(async () => { calls++; throw new Error(); });
   await h.lifecycle();
+  await h.run('shadow');
   const activation = Promise.withResolvers<void>();
   h.pi.setActiveTools = async () => activation.promise;
   const enable = h.run('on');
@@ -152,11 +155,14 @@ for (const type of ['session_start', 'session_clear', 'session_switch', 'session
   test(`${type} forgets consent and recovery`, async () => {
     const h = host();
     await h.lifecycle();
-    await h.run('local');
+    await h.run('on');
     const marker = await fold(h);
     await h.lifecycle(type);
-    expect(h.pi.tools).toEqual(['bash', 'read']);
     expect(await h.read(marker)).not.toContain('private');
-    expect(await h.context()).toBeUndefined();
+    if (type === 'session_shutdown') expect(await h.context()).toBeUndefined();
+    else {
+      expect(await h.run('status')).toContain('Spotlight: local.');
+      await fold(h);
+    }
   });
 }

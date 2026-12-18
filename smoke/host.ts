@@ -137,7 +137,7 @@ async function smoke(executable: string, root: string): Promise<void> {
     assert(commands.some((c: { name: string; source: string }) =>
       c.source === 'extension' && c.name === 'spotlight-local'), 'Missing /spotlight-local');
     await rpc('status', 'prompt', '/spotlight-local status');
-    assert.match(notice, /^Spotlight: shadow\./);
+    assert.match(notice, /^Spotlight: local\./);
     const local = await rpc('local', 'prompt', '/spotlight-local local');
     assert.match(notice, /^Spotlight: local\./);
     assert.equal(local.agentInvoked, false);
