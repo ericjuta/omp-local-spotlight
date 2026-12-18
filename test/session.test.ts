@@ -174,3 +174,18 @@ test('orphan and shell results cannot be scored; local cache cannot replace a ju
   expect(session.stats.judgeCalls).toBe(1);
   expect(session.stats.cacheHits).toBe(earlier);
 });
+
+test('sample boundaries, cache separation, stable controls, recovery and shell exclusion', async () => {
+  const draws = [0, 0.05, 0.1925];
+  const s = new Spotlight('sample', 0, () => draws.shift()!);
+  const messages = [...pair('c'), ...pair('s'), ...pair('j'), result('shell')];
+  const first = await s.context(messages, rank, signal);
+  expect(bodyOf(first, 1)).toBe(text);
+  expect(first).toEqual(await s.context(messages, rank, signal));
+  expect(s.stats.judgeCalls).toBe(1);
+  expect(Object.values(s.arms).map(a => a.results)).toEqual([1,1,1,1]);
+  const id = bodyOf(first, 5).match(/spotlight_read id=([^ ]+)/)![1];
+  expect(s.read(id, 1, 1)).toBe(text.split('\n')[0]);
+  expect(s.arms.judge.reads).toBe(1);
+  expect(s.arms.structural.reads).toBe(0);
+});

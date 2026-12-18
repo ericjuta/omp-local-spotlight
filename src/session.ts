@@ -4,7 +4,7 @@ import type { ContextEvent } from '@oh-my-pi/pi-coding-agent';
 import type { rank } from './judge.ts';
 import { plan } from './shape.ts';
 
-export type Mode = 'off' | 'shadow' | 'local' | 'on';
+export type Mode = 'off' | 'shadow' | 'local' | 'on' | 'sample';
 type Messages = ContextEvent['messages'];
 type Score = (intent: string, items: string[], signal: AbortSignal) => ReturnType<typeof rank>;
 const tools = ['read', 'bash', 'grep', 'find', 'glob'];
@@ -42,13 +42,16 @@ export class Spotlight {
     projectedChars: 0, savedChars: 0, projectedTokens: 0, savedTokens: 0,
     judgeCalls: 0, judgeMs: 0, costUsd: 0, fallbacks: 0, cacheHits: 0, reads: 0,
   };
+  readonly arms = Object.fromEntries(['control', 'structural', 'judge', 'excluded'].map(name =>
+    [name, { results: 0, inputChars: 0, savedChars: 0, reads: 0 }]));
+  private readonly owners = new Map<string, string>();
   private readonly history = new Map<string, string | null>();
   private readonly cache = new Map<string, string | null>();
   private readonly originals = new Map<string, string>();
   private readonly seen = new Set<string>();
   private retained = 0;
 
-  constructor(readonly mode: Mode, private readonly baseline = 0) {}
+  constructor(readonly mode: Mode, private readonly baseline = 0, private readonly draw = Math.random) {}
 
   read(id: string, start: number, end: number): string {
     const original = this.originals.get(id);
@@ -58,6 +61,8 @@ export class Spotlight {
       throw new RangeError('Invalid Spotlight line range');
     }
     this.stats.reads++;
+    const owner = this.owners.get(id);
+    if (owner) this.arms[owner].reads++;
     return lines.slice(start - 1, end).join('\n');
   }
 
@@ -133,27 +138,44 @@ export class Spotlight {
         if (typeof purpose !== 'string' || sensitive(purpose) || secretPath.test(purpose) || instructions.test(purpose)) continue;
         const intent = [purpose.slice(0, 299), request].filter(Boolean).join('\n');
         // Shell syntax is not a security boundary. Never send shell or orphan results.
-        const mayRank = this.mode === 'on' && !!call && call.name !== 'bash' &&
+        const eligibleForJudge = !!call && call.name !== 'bash' &&
           !secretPath.test(text) && !instructions.test(text);
-        const cacheKey = hash(mayRank ? 'rank' : 'local', intent, text);
-        replacement = this.cache.get(cacheKey);
-        if (replacement !== undefined) this.stats.cacheHits++;
+        // Draw once per new eligible result. History includes untouched controls.
+        const sample = this.mode === 'sample';
+        if (sample && (this.retained + text.length > maxChars || text.split("\n", 10001).length > 10000)) continue;
+        const draw = sample && eligibleForJudge ? this.draw() : 1;
+        const arm = !eligibleForJudge ? 'excluded' : draw < 0.05 ? 'control' :
+          draw < 0.1925 ? 'structural' : 'judge';
+        const mayRank = eligibleForJudge && (sample ? arm === 'judge' : this.mode === 'on');
+        const cacheKey = hash(sample ? arm : mayRank ? 'rank' : 'local', intent, text);
+        if (sample && arm === 'control') replacement = null;
         else {
-          if (this.retained + text.length > maxChars || text.split('\n', 10001).length > 10000) continue;
-          const { items, render } = plan(text, intent, this.seen);
-          const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
-          const id = randomUUID();
-          const folded = render(id, scores);
-          replacement = folded.length < text.length ? folded : null;
-          this.cache.set(cacheKey, replacement);
-          if (replacement) {
-            if (this.mode !== 'shadow') this.originals.set(id, text);
-            this.retained += this.mode === 'shadow' ? replacement.length : text.length;
-            for (const line of replacement.split('\n')) {
-              if (this.seen.size >= 4096) break;
-              if (line.length <= 256 && !line.startsWith('[spotlight_read ')) this.seen.add(line);
+          replacement = this.cache.get(cacheKey);
+          if (replacement !== undefined) this.stats.cacheHits++;
+          else {
+            if (this.retained + text.length > maxChars || text.split('\n', 10001).length > 10000) continue;
+            const { items, render } = plan(text, intent, this.seen);
+            const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
+            const id = randomUUID();
+            const folded = render(id, scores);
+            replacement = folded.length < text.length ? folded : null;
+            this.cache.set(cacheKey, replacement);
+            if (replacement) {
+              if (sample) this.owners.set(id, arm);
+              if (this.mode !== 'shadow') this.originals.set(id, text);
+              this.retained += this.mode === 'shadow' ? replacement.length : text.length;
+              for (const line of replacement.split('\n')) {
+                if (this.seen.size >= 4096) break;
+                if (line.length <= 256 && !line.startsWith('[spotlight_read ')) this.seen.add(line);
+              }
             }
           }
+        }
+        if (sample) {
+          const group = this.arms[arm];
+          group.results++;
+          group.inputChars += text.length;
+          if (replacement) group.savedChars += text.length - replacement.length;
         }
         this.history.set(key, replacement);
         const stats = this.stats;

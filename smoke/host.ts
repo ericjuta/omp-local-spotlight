@@ -40,6 +40,12 @@ async function smoke(executable: string, root: string): Promise<void> {
   const agent = join(root, 'agent');
   const cwd = join(root, 'workspace');
   await Promise.all([mkdir(home), mkdir(agent), mkdir(cwd)]);
+  const sampled = process.env.SMOKE_SAMPLE === "1";
+  if (sampled) {
+    const dir = join(home, ".config/omp-local-spotlight");
+    await mkdir(dir, {recursive:true});
+    await writeFile(join(dir, "sample"), "cloudflare-workers-ai/@cf/cloudflare/clef-2\n");
+  }
   assert(telemetry.length > 24000);
   await writeFile(join(cwd, 'telemetry.txt'), telemetry + '\n');
   const config = join(root, 'config.yml');
@@ -137,9 +143,9 @@ async function smoke(executable: string, root: string): Promise<void> {
     assert(commands.some((c: { name: string; source: string }) =>
       c.source === 'extension' && c.name === 'spotlight-local'), 'Missing /spotlight-local');
     await rpc('status', 'prompt', '/spotlight-local status');
-    assert.match(notice, /^Spotlight: local\./);
-    const local = await rpc('local', 'prompt', '/spotlight-local local');
-    assert.match(notice, /^Spotlight: local\./);
+    assert.match(notice, sampled ? /^Spotlight: sample\./ : /^Spotlight: local\./);
+    const local = await rpc('local', 'prompt', sampled ? '/spotlight-local status' : '/spotlight-local local');
+    assert.match(notice, sampled ? /^Spotlight: sample\./ : /^Spotlight: local\./);
     assert.equal(local.agentInvoked, false);
     assert.equal(turn, 0, 'Local command reached the provider');
     const run = await rpc('exercise', 'prompt', 'Inspect the station records and recover an omitted range.');

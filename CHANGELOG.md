@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.2
+
+Add optional sampled Clef 2 ranking with session counters per group. Keep local folding as the default without a user consent file.
+
 ## v0.2.1
 
 Separate first use, installation, verification, command reference and OptChat cache behavior. No runtime changes.

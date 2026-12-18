@@ -15,7 +15,7 @@ test -d "$old" && test ! -e "$backup" && mv "$old" "$backup"
 ## Install globally or upgrade
 
 ```sh
-omp plugin install 'git+https://github.com/ericjuta/omp-local-spotlight.git#v0.2.1'
+omp plugin install 'git+https://github.com/ericjuta/omp-local-spotlight.git#v0.2.2'
 omp plugin list
 ```
 
@@ -25,10 +25,21 @@ If the command is missing, check that the plugin appears in `omp plugin list`, e
 
 ## Stop or roll back
 
-Use `/spotlight-local off` to stop for this session. Session changes restore local mode. To remove the plugin across sessions:
+Use `/spotlight-local off` to stop for this session. Session changes restore the startup mode. To remove the plugin across sessions:
 
 ```sh
 omp plugin uninstall @ericjuta/omp-local-spotlight
 ```
 
 Restart OMP. To restore a manual installation instead, move the backup back to its original path after uninstalling and before restarting. Do not overwrite an existing directory.
+
+## Optional: start every session with sampled Clef 2 ranking
+
+This applies across projects. Only proceed if you permit sending eligible user intent and tool excerpts to Cloudflare and accept possible charges. Review [sampling and exclusions](reference.md#sampled-ranking). Set the OMP judge role to the exact model below. Then run:
+
+```sh
+mkdir -p ~/.config/omp-local-spotlight
+printf '%s\n' 'cloudflare-workers-ai/@cf/cloudflare/clef-2' > ~/.config/omp-local-spotlight/sample
+```
+
+Restart OMP and check `/spotlight-local status` for `sample`. This confirms selection, not a successful judge call. To revoke persistent consent, delete `~/.config/omp-local-spotlight/sample` and restart all OMP processes. Uninstalling the plugin alone leaves the file in place.

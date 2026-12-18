@@ -1,13 +1,25 @@
+import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import type { ExtensionAPI, ExtensionContext } from '@oh-my-pi/pi-coding-agent';
-import { rank } from './src/judge.ts';
+import { rank, resolveJudge } from './src/judge.ts';
 import { Spotlight, type Mode } from './src/session.ts';
 
+const clef = 'cloudflare-workers-ai/@cf/cloudflare/clef-2';
+function startup(): Mode {
+  try {
+    const consentFile = join(homedir(), '.config/omp-local-spotlight/sample');
+    if (readFileSync(consentFile, 'utf8').trim() === clef) return 'sample';
+  } catch { /* Missing or unreadable consent is local-only. */ }
+  return 'local';
+}
+
 const tool = 'spotlight_read';
-const usage = '/spotlight-local shadow | local | on | off | status | stats | debug';
-const consent = '“on” authorizes sending user intent and tool excerpts to the configured judge, which may be external.';
+const usage = '/spotlight-local shadow | local | sample | on | off | status | stats | debug';
+const consent = '“sample” or “on” authorizes sending user intent and tool excerpts to the configured judge, which may be external.';
 
 function session(ctx: ExtensionContext, mode: Mode) {
-  const active = mode === 'local' || mode === 'on';
+  const active = mode === 'sample' || mode === 'local' || mode === 'on';
   return {
     id: ctx.sessionManager.getSessionId(), mode, active,
     controller: new AbortController(),
@@ -47,7 +59,7 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank) {
     return next;
   }
 
-  const reset = async (_event: unknown, ctx: ExtensionContext) => { await change(ctx, 'local'); };
+  const reset = async (_event: unknown, ctx: ExtensionContext) => { await change(ctx, startup()); };
   pi.on('session_start', reset);
   pi.on('session_switch', reset);
   pi.on('session_clear', reset);
@@ -63,16 +75,21 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank) {
     async handler(args, ctx) {
       const action = args.trim();
       let state = current;
-      if (action === 'on' || action === 'local' || action === 'off' || action === 'shadow') {
+      if (action === 'sample' || action === 'on' || action === 'local' || action === 'off' || action === 'shadow') {
         if (!state?.ready || state.mode !== action || state.id !== ctx.sessionManager.getSessionId()) {
           state = await change(ctx, action);
         }
         if (state !== current) return;
       } else if (state?.id !== ctx.sessionManager.getSessionId()) {
-        state = await change(ctx, 'local');
+        state = await change(ctx, startup());
       }
       if (action === 'debug' || action === 'stats') {
         const counters = Object.entries(state.spotlight.stats).filter(([, value]) => Number.isFinite(value));
+        if (state.mode === 'sample') {
+          for (const [arm, group] of Object.entries(state.spotlight.arms)) {
+            for (const [key, value] of Object.entries(group)) counters.push([`${arm}_${key}`, value]);
+          }
+        }
         ctx.ui.notify(JSON.stringify(Object.fromEntries(counters)), 'info');
       } else if (!state.ready) {
         ctx.ui.notify('Spotlight could not update spotlight_read. Tool results stay unchanged.', 'warning');
@@ -103,7 +120,11 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank) {
       if (!state || state.id !== ctx.sessionManager.getSessionId() || state.mode === 'off') return;
       if (state.active && !available(ctx, state)) return;
       const replacement = await state.spotlight.context(messages, (intent, items, signal) => {
-        if (state.mode !== 'on' || !available(ctx, state)) throw new Error('Scoring disabled');
+        if (state.mode === 'sample') {
+          const model = resolveJudge(ctx);
+          if (`${model.provider}/${model.id}` !== clef) throw new Error('Expected Clef 2');
+        }
+        if ((state.mode !== 'on' && state.mode !== 'sample') || !available(ctx, state)) throw new Error('Scoring disabled');
         return score(ctx, intent, items, signal);
       }, state.controller.signal);
       if (replacement && available(ctx, state)) return { messages: replacement };

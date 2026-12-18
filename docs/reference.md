@@ -8,12 +8,13 @@ Run these commands inside OMP, not your shell. Example: `/spotlight-local status
 | --- | --- |
 | `shadow` | Estimate structural cuts in memory. Do not replace messages or call a judge. Stop taking new work between messages after 25 ms per pass. |
 | `local` | Default. Apply structural cuts to new results. No judge requests. |
+| `sample` | Opt in to sampled Clef 2 ranking for this session. See below. |
 | `on` | Apply cuts and request relevance scores for eligible new calls. This is an explicit opt-in to sending data. |
 | `off` | Stop analysis and disable recovery. |
 | `status` | Show the current mode and command help. |
 | `stats`, `debug` | Show aggregate counters, without raw tool text, credentials or paths. |
 
-A real mode change resets the in-memory state. Repeating the same ready mode preserves it. Session start, switch, branch, tree navigation and clear reset to local. On shutdown the extension releases the state. Previously sent requests cannot be recalled.
+A real mode change resets the in-memory state. Repeating the same ready mode preserves it. Session start, switch, branch, tree navigation and clear reset to the startup mode. On shutdown the extension releases the state. Previously sent requests cannot be recalled.
 
 ## What reaches each provider
 
@@ -35,3 +36,9 @@ Selections stay stable on replay. The session caches equal intent and text in se
 `results`, `inputChars` and `outputChars` count processed decisions, not every replay. `projected` counts possible folds; `applied` counts replacements selected in active modes. `projectedTokens` and `savedTokens` divide the character delta by four. They exclude the recovery schema, follow-up requests and provider cache effects. `cacheHits` counts reuse across calls and `reads` counts successful recovery requests.
 
 `judgeCalls` counts attempts, including failures before the network. `judgeMs` sums time spent waiting. `fallbacks` includes exhausted budgets. `costUsd` uses reported cost, then host model rates with reported or estimated tokens. Missing prices and failed requests can undercount. This is neither a billing meter nor a spending cap.
+
+## Sampled ranking
+
+`sample` permits sending eligible excerpts and intent to Cloudflare Workers AI. Charges may apply. The judge role must resolve to `cloudflare-workers-ai/@cf/cloudflare/clef-2`. Other selectors or scoring errors cause structural fallback, not provider substitution.
+
+Each new rankable result gets one random assignment in the session: 5% unchanged (`control`), 14.25% structural only (`structural`), 80.75% judge-assisted (`judge`). Replays reuse that decision. Shell and other locally handled results outside this experiment count as `excluded`. Skipped content is not counted. Cache reuse and fallback mean assignment does not guarantee a request. `/spotlight-local stats` reports results, inputChars, savedChars and reads by group. Reads count successful range requests, not unique recoveries. Judge time and estimated cost are session totals, not billing records or a measure of accuracy.

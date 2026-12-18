@@ -20,5 +20,6 @@ jobs:
       - run: bun test
       - run: bun bench/compare.ts
       - run: bun smoke/host.ts
+      - run: SMOKE_SAMPLE=1 bun smoke/host.ts
         env:
           OMP_BIN: ./node_modules/.bin/omp
