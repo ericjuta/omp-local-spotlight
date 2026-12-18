@@ -9,11 +9,15 @@ type Messages = ContextEvent['messages'];
 type Score = (intent: string, items: string[], signal: AbortSignal) => ReturnType<typeof rank>;
 const tools = ['read', 'bash', 'grep', 'find', 'glob'];
 const instructions = /(?:^|[\\/\s"'=])(?:agents?\.md|claude\.md|gemini\.md|instructions?|skills?|skill\.md|\.cursorrules|copilot-instructions\.md)(?:[.\\/\s"':?#]|$)|\bskill:\/\//i;
-const secretPath = /(?:^|[\\/\s"'=])(?:\.env|\.ssh|\.aws|\.gnupg|\.npmrc|\.netrc|auth\.json|credentials?|secrets?|id_(?:rsa|ed25519|ecdsa))(?:[.\\/\s"':?#]|$)|\.(?:pem|p12|pfx|key)\b/i;
+const secretPath = /(?:^|[\\/\s"'=])(?:\.env|\.ssh|\.aws|\.gnupg|\.npmrc|\.netrc|auth\.json|credentials?|secrets?|id_(?:rsa|ed25519|ecdsa))\b|\.(?:pem|p12|pfx|key)\b|\b\w+:\/\//i;
 const secret = /-----BEGIN [^-\n]*PRIVATE KEY-----|\b(?:bearer|basic)\s+[\w+/.=-]{8,}|(?:password|passwd|api[_-]?key|authorization|secret|token)["']?\s*[:=]\s*\S|\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|AIza)[\w-]{8,}|:\/\/[^\s/:]+:[^\s/]+@/i;
 const range = /:(?:raw\b|L?\d|[-+~]\d)|#L?\d|[?&](?:offset|limit|lines?|range)=/i;
 const maxChars = 4_000_000;
 const maxResults = 512;
+
+function sensitive(value: string) {
+  return secret.test(value) || /(?:cookie|session[_-]?id|access[_-]?key|client[_-]?secret)["']?\s*[:=]\s*\S/i.test(value);
+}
 
 function eligible(name: string, call?: ToolCall) {
   if (!tools.includes(name) || (call && call.name !== name)) return false;
@@ -23,7 +27,7 @@ function eligible(name: string, call?: ToolCall) {
     if (Object.keys(args).some(key => key !== 'path' && key !== 'i')) return false;
   }
   return !Object.values(args).some(value => typeof value === 'string' &&
-    (instructions.test(value) || secretPath.test(value) || secret.test(value)));
+    (instructions.test(value) || secretPath.test(value) || sensitive(value)));
 }
 
 function hash(...values: string[]) {
@@ -90,15 +94,18 @@ export class Spotlight {
 
   async context(messages: Messages, score: Score, signal: AbortSignal): Promise<Messages | undefined> {
     if (this.mode === 'off') return;
-    const deadline = performance.now() + 2000;
+    const shadow = this.mode === 'shadow';
+    const deadline = performance.now() + (shadow ? 25 : 2000);
     const calls = new Map<string, ToolCall | null>();
     let request = '';
     let output: Messages | undefined;
     for (const [index, message] of messages.entries()) {
+      if (shadow && (this.history.size >= maxResults || this.retained >= maxChars || performance.now() >= deadline)) break;
       if (message.role === 'user' && !message.synthetic) {
-        const body = typeof message.content === 'string' ? message.content :
+        const raw = typeof message.content === 'string' ? message.content :
           message.content.map(block => block.type === 'text' ? block.text : '').join('\n');
-        request = message.timestamp >= this.baseline && !secret.test(body) && !secretPath.test(body)
+        const body = raw.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/gi, '').trim();
+        request = message.timestamp >= this.baseline && !sensitive(body) && !secretPath.test(body) && !instructions.test(body)
           ? body.slice(0, 500) : '';
       }
       if (message.role === 'assistant') {
@@ -110,24 +117,31 @@ export class Spotlight {
         message.content.length !== 1 || message.content[0]?.type !== 'text') continue;
       const block = message.content[0];
       const text = block.text;
-      if (text.length <= 2400 || text.length > 500_000 || text.includes('\0') || text.includes('[spotlight_read id=')) continue;
+      if (text.length <= 2400 || text.length > 500_000) continue;
+      // A shadow replay can never change model input, so avoid rehashing old outputs.
+      const shadowKey = `${message.timestamp}:${message.toolName}:${message.toolCallId}:${text.length}`;
+      if (shadow && this.history.has(shadowKey)) continue;
+      if (text.includes('\0') || text.includes('[spotlight_read id=')) continue;
       const call = calls.get(message.toolCallId);
-      if (call === null || !eligible(message.toolName, call) || secret.test(text)) continue;
-      const key = hash(message.toolCallId, message.toolName, String(message.timestamp), text);
+      if (call === null || !eligible(message.toolName, call) || sensitive(text)) continue;
+      const key = shadow ? shadowKey : hash(message.toolCallId, message.toolName, String(message.timestamp), text);
       let replacement = this.history.get(key);
       if (replacement === undefined) {
         // Never evict a decision or invalidate an outstanding recovery marker.
         if (this.history.size >= maxResults) continue;
         const purpose = call?.intent || call?.arguments.i || message.toolName;
-        if (typeof purpose !== 'string' || secret.test(purpose) || secretPath.test(purpose) || instructions.test(purpose)) continue;
+        if (typeof purpose !== 'string' || sensitive(purpose) || secretPath.test(purpose) || instructions.test(purpose)) continue;
         const intent = [purpose.slice(0, 299), request].filter(Boolean).join('\n');
-        const cacheKey = hash(intent, text);
+        // Shell syntax is not a security boundary. Never send shell or orphan results.
+        const mayRank = this.mode === 'on' && !!call && call.name !== 'bash' &&
+          !secretPath.test(text) && !instructions.test(text);
+        const cacheKey = hash(mayRank ? 'rank' : 'local', intent, text);
         replacement = this.cache.get(cacheKey);
         if (replacement !== undefined) this.stats.cacheHits++;
         else {
-          if (this.retained + text.length > maxChars) continue;
+          if (this.retained + text.length > maxChars || text.split('\n', 10001).length > 10000) continue;
           const { items, render } = plan(text, intent, this.seen);
-          const scores = this.mode === 'on' && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
+          const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
           const id = randomUUID();
           const folded = render(id, scores);
           replacement = folded.length < text.length ? folded : null;

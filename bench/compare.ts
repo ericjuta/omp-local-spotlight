@@ -5,7 +5,7 @@ import { intent, fixtures, diagnostic, relevant } from './data.ts';
 const base = '../node_modules/@oh-my-pi/pi-coding-agent/src/spotlight/shape';
 const { countTokens, shapeResult }: typeof import('../node_modules/@oh-my-pi/pi-coding-agent/dist/types/spotlight/shape/shape.js') = await import(`${base}/shape.ts`);
 const { newShapeState }: typeof import('../node_modules/@oh-my-pi/pi-coding-agent/dist/types/spotlight/shape/state.js') = await import(`${base}/state.ts`);
-const id = '00000000-0000-4000-8000-000000000000';
+const id = '5ee72a1c-cc97-4d97-877a-7c54ddd12b24';
 
 const rows = [];
 for (const [fixture, text] of Object.entries(fixtures)) {
@@ -29,6 +29,10 @@ for (const [fixture, text] of Object.entries(fixtures)) {
     'extension Clef 2 replay': local.render(id, scores),
   })) {
     const tokens = countTokens(output);
+    if (mode.startsWith('extension') &&
+        (tokens >= baseline || !output.includes(diagnostic) || !output.includes(relevant))) {
+      throw new Error(`Lost a sentinel or expanded the output: ${fixture} ${mode}`);
+    }
     rows.push({
       fixture, mode, chars: output.length, bytes: Buffer.byteLength(output), tokens,
       savedPct: Number((100 * (baseline - tokens) / baseline).toFixed(1)),

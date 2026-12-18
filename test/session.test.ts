@@ -1,3 +1,4 @@
+import { call } from './fixture.ts';
 import { expect, test } from 'bun:test';
 import type { ToolResultMessage } from '@oh-my-pi/pi-ai';
 import type { ContextEvent } from '@oh-my-pi/pi-coding-agent';
@@ -13,8 +14,8 @@ function result(id = 'a', body = text, toolName = 'bash', timestamp = 120): Tool
   return { role: 'toolResult', toolCallId: id, toolName, content: [{ type: 'text', text: body }], isError: false, timestamp };
 }
 
-function call(id: string, name: string, args: Record<string, unknown>, intent = 'inspect records', timestamp = 110) {
-  return { role: 'assistant', timestamp, content: [{ type: 'toolCall', id, name, arguments: args, intent }] } as Messages[number];
+function pair(id = 'a', body = text) {
+  return [call(id, 'grep', { pattern: 'sample' }), result(id, body, 'grep')];
 }
 
 function bodyOf(messages: Messages | undefined, index = -1) {
@@ -48,19 +49,19 @@ test('off is inert; shadow reports projections only; local applies without scori
 
 test('immutable replacements, stable history, exact session-only recovery and aggregate accounting', async () => {
   const session = new Spotlight('on');
-  const input: Messages = [result('small', 'short'), result()];
+  const input: Messages = [result('small', 'short'), ...pair()];
   const before = structuredClone(input);
   const output = await session.context(input, rank, signal);
   expect(output).not.toBe(input);
   expect(output?.[0]).toBe(input[0]);
-  expect(output?.[1]).not.toBe(input[1]);
+  expect(output?.[2]).not.toBe(input[2]);
   expect(input).toEqual(before);
   const { id, start, end } = marker(bodyOf(output));
   expect(session.read(id, start, end)).toBe(text.split('\n').slice(start - 1, end).join('\n'));
   expect(() => new Spotlight('local').read(id, start, end)).toThrow();
   for (const [a, b] of [[0, 2], [2, 1], [1, 321], [1.5, 2]]) expect(() => session.read(id, a!, b!)).toThrow();
   const later = await session.context([...before, { role: 'user', timestamp: 130, content: 'different request' }], rank, signal);
-  expect(bodyOf(later, 1)).toBe(bodyOf(output));
+  expect(bodyOf(later, 2)).toBe(bodyOf(output));
   expect(session.stats).toMatchObject({ applied: 1, reads: 1, judgeCalls: 1, costUsd: 0.002 });
   expect(session.stats.judgeMs).toBeGreaterThanOrEqual(0);
   expect(JSON.stringify(session.stats)).not.toContain('record');
@@ -73,10 +74,10 @@ test('only new results, tool intent and current post-opt-in request reach the ra
     { role: 'user', timestamp: 80, content: 'old prompt' },
     result('old', 'old output '.repeat(500), 'bash', 90),
     call('pending', 'bash', {}, 'old purpose', 95), result('pending'),
-    call('a', 'bash', { command: 'private command' }), result(),
+    call('a', 'grep', { pattern: 'private command' }), result('a', text, 'grep'),
     { role: 'user', timestamp: 130, content: [{ type: 'text', text: 'current request' }] },
-    call('b', 'bash', {}, 'inspect records', 140), result('b', text, 'bash', 150),
-    call('c', 'bash', {}, 'inspect records', 140), result('c', text, 'bash', 151),
+    call('b', 'grep', {}, 'inspect records', 140), result('b', text, 'grep', 150),
+    call('c', 'grep', {}, 'inspect records', 140), result('c', text, 'grep', 151),
   ];
   const output = await session.context(messages, async (intent, items, abort) => {
     sent.push([intent, ...items].join('\n'));
@@ -112,9 +113,9 @@ test('protected, ranged, unpaired or nontext reads and unsafe results stay untou
 test('failure or malformed scores produce a stable structural fold', async () => {
   for (const score of [async () => { throw new Error('offline'); }, async () => ({ model: 'fake', scores: [NaN] })]) {
     const session = new Spotlight('on');
-    const output = await session.context([result()], score, signal);
+    const output = await session.context(pair(), score, signal);
     marker(bodyOf(output));
-    expect(await session.context([result()], rank, signal)).toEqual(output);
+    expect(await session.context(pair(), rank, signal)).toEqual(output);
     expect(session.stats).toMatchObject({ fallbacks: 1, applied: 1, judgeCalls: 1 });
   }
 });
@@ -123,7 +124,7 @@ test('abort stops waiting even when the ranker ignores its signal', async () => 
   const session = new Spotlight('on');
   const controller = new AbortController();
   let observed: AbortSignal | undefined;
-  const pending = session.context([result()], (_, __, abort) => {
+  const pending = session.context(pair(), (_, __, abort) => {
     observed = abort;
     return new Promise(() => {});
   }, controller.signal);
@@ -136,7 +137,7 @@ test('abort stops waiting even when the ranker ignores its signal', async () => 
 test('the whole batch shares one timeout and later results fall back locally', async () => {
   const session = new Spotlight('on');
   let observed: AbortSignal | undefined;
-  const output = await session.context([result(), result('b', 'second ' + text)], (_, __, abort) => {
+  const output = await session.context([...pair(), ...pair('b', 'second ' + text)], (_, __, abort) => {
     observed = abort;
     return new Promise(() => {});
   }, signal);
@@ -154,4 +155,22 @@ test('capacity pressure leaves existing recovery and replay intact', async () =>
   expect(output?.at(-1)).toBe(batch.at(-1));
   expect(session.read(id, 1, 1)).toBe(text.split('\n')[0]!);
   expect(bodyOf(await session.context([result()], rank, signal))).toBe(first);
+});
+
+
+test('orphan and shell results cannot be scored; local cache cannot replace a judge decision', async () => {
+  const session = new Spotlight('on', 100);
+  const input: Messages = [
+    result('orphan', text, 'grep'),
+    call('shell', 'bash', {command:'cat .env; echo done'}), result('shell'),
+    call('ordinary', 'bash', {command:'sort log'}), result('ordinary'),
+    call('internal', 'read', {path:'vault://notes'}), result('internal', text, 'read'),
+    ...pair('cookie', text + '\nSESSION_COOKIE=123'),
+  ];
+  await session.context(input, rank, signal);
+  expect(session.stats.judgeCalls).toBe(0);
+  const earlier = session.stats.cacheHits;
+  await session.context(pair('paired'), rank, signal);
+  expect(session.stats.judgeCalls).toBe(1);
+  expect(session.stats.cacheHits).toBe(earlier);
 });

@@ -89,13 +89,17 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>): {
       const keep = new Set<number>();
       // Charge for splitting a gap, refund for joining two excerpts.
       const gap = marker(parts.length, parts.length).length + 1;
-      let budget = Math.min(10000, text.length * 0.36) - gap;
+      let gaps = 1;
+      let budget = Math.min(8000, text.length * 0.28) - gap;
       for (const i of order) {
         const left = i > 0 && !keep.has(i - 1);
         const right = i + 1 < parts.length && !keep.has(i + 1);
-        const cost = parts[i]!.text.length + 1 + (Number(left) + Number(right) - 1) * gap;
-        if (cost > budget && parts[i]!.priority !== 100) continue;
+        const delta = Number(left) + Number(right) - 1;
+        const cost = parts[i]!.text.length + 1 + delta * gap;
+        // Prefer extending excerpts to paying for dozens of isolated UUIDs.
+        if ((cost > budget || (delta > 0 && gaps >= 24)) && parts[i]!.priority !== 100) continue;
         keep.add(i);
+        gaps += delta;
         budget -= cost;
       }
       const output: string[] = [];

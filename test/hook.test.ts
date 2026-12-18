@@ -1,3 +1,4 @@
+import { call } from './fixture.ts';
 import { expect, test } from 'bun:test';
 import type { ContextEvent, ExtensionAPI, ExtensionContext } from '@oh-my-pi/pi-coding-agent';
 import * as zod from '@oh-my-pi/omptype/zod';
@@ -7,7 +8,8 @@ const output = Array.from({ length: 500 }, (_, i) => `private sample line ${i + 
 function history(timestamp = Date.now() + 100) {
   return [
     { role: 'user', content: 'check private observations', timestamp },
-    { role: 'toolResult', toolName: 'bash', toolCallId: 'call1', isError: false, timestamp,
+    call('call1', 'read', { path: 'input.txt' }, 'inspect input', timestamp),
+    { role: 'toolResult', toolName: 'read', toolCallId: 'call1', isError: false, timestamp,
       content: [{ type: 'text', text: output }] },
   ] satisfies ContextEvent['messages'];
 }
@@ -57,8 +59,9 @@ async function fold(h: ReturnType<typeof host>) {
   const before = structuredClone(messages);
   const result = await h.context(messages);
   expect(messages).toEqual(before);
-  const text = result?.messages[1]?.content;
-  if (!Array.isArray(text)) throw new Error('Expected a replacement tool result');
+  const message = result?.messages[2];
+  const text = message?.role === 'toolResult' ? message.content : undefined;
+  if (!Array.isArray(text) || text[0]?.type !== 'text') throw new Error('Expected a replacement tool result');
   const match = /\[spotlight_read id=(\S+) start=(\d+) end=(\d+)\]/.exec(text[0]!.text);
   if (!match) throw new Error('Missing recovery marker');
   return { id: match[1]!, start: Number(match[2]), end: Number(match[2]) };
@@ -97,6 +100,7 @@ test('only explicit on permits judge data; judge failure preserves recovery and 
   expect(await h.run('on')).toContain('external');
   const marker = await fold(h);
   expect(contexts).toEqual([h.ctx]);
+  await h.run('on');
   expect(await h.read(marker)).toContain('private sample');
   expect(await h.run('debug')).not.toContain('private');
   h.switchId();

@@ -64,7 +64,9 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank) {
       const action = args.trim();
       let state = current;
       if (action === 'on' || action === 'local' || action === 'off' || action === 'shadow') {
-        state = await change(ctx, action);
+        if (!state?.ready || state.mode !== action || state.id !== ctx.sessionManager.getSessionId()) {
+          state = await change(ctx, action);
+        }
         if (state !== current) return;
       } else if (state?.id !== ctx.sessionManager.getSessionId()) {
         state = await change(ctx, 'shadow');

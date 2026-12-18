@@ -86,9 +86,9 @@ async function smoke(executable: string, root: string): Promise<void> {
   } });
 
   const child = spawn(executable, [
-    '--mode', 'rpc', '--no-ui', '--no-title', '--no-skills', '--no-rules', '--no-extensions',
+    '--mode', 'rpc', '--no-title', '--no-skills', '--no-rules', '--no-spotlight', '--no-extensions',
     '--tools', 'bash', '--config', config, '--session-dir', join(root, 'sessions'),
-    '-e', join(import.meta.dir, 'fixture.ts'), '-e', resolve(import.meta.dir, '../index.ts'),
+    '-e', join(import.meta.dir, 'fixture.ts'), '-e', resolve(process.env.SPOTLIGHT_ENTRY ?? join(import.meta.dir, '../index.ts')),
     '--model', 'spotlight-smoke/fixture-chat',
   ], { cwd, stdio: 'pipe', env: {
     PATH: process.env.PATH, HOME: home, TMPDIR: root, LC_ALL: 'C', TERM: 'dumb', NO_COLOR: '1',
@@ -105,6 +105,7 @@ async function smoke(executable: string, root: string): Promise<void> {
   const lines = createInterface({ input: child.stdout });
   const frames = lines[Symbol.asyncIterator]();
   let phase = 'startup';
+  let notice = '';
   const timer = setTimeout(() => fatal.reject(new Error(`OMP timeout: ${phase}`)), 90000);
 
   // Extension commands can finish locally in the acknowledgement or in a prompt_result.
@@ -116,6 +117,9 @@ async function smoke(executable: string, root: string): Promise<void> {
       assert(!line.done, `OMP exited during ${id}`);
       if (!line.value.startsWith('{')) continue;
       const frame = JSON.parse(line.value);
+      if (frame.type === 'extension_ui_request' && frame.method === 'notify' && frame.message?.startsWith('Spotlight:')) {
+        notice = frame.message;
+      }
       if (frame.id !== id) continue;
       if (frame.type === 'response') {
         assert.equal(frame.success, true, frame.error ?? id);
@@ -132,7 +136,10 @@ async function smoke(executable: string, root: string): Promise<void> {
     const { commands } = await rpc('commands', 'get_available_commands');
     assert(commands.some((c: { name: string; source: string }) =>
       c.source === 'extension' && c.name === 'spotlight-local'), 'Missing /spotlight-local');
+    await rpc('status', 'prompt', '/spotlight-local status');
+    assert.match(notice, /^Spotlight: shadow\./);
     const local = await rpc('local', 'prompt', '/spotlight-local local');
+    assert.match(notice, /^Spotlight: local\./);
     assert.equal(local.agentInvoked, false);
     assert.equal(turn, 0, 'Local command reached the provider');
     const run = await rpc('exercise', 'prompt', 'Inspect the station records and recover an omitted range.');
