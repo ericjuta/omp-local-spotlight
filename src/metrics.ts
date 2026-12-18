@@ -9,7 +9,7 @@ const limit = 8 * 1024 * 1024;
 export class Metrics {
   private previous: Record<string, number> = {};
   constructor(private root = join(homedir(), '.config/omp-local-spotlight')) {}
-  private file() { return join(this.root, 'metrics', `${day()}.jsonl`); }
+  private file(date = day()) { return join(this.root, 'metrics', `${date}.jsonl`); }
   record(mode: Mode, spotlight: Spotlight, message: unknown) {
     if (mode === 'off' || !message || typeof message !== 'object') return;
     const m = message as { role?: unknown; provider?: unknown; usage?: {input?: number; output?: number; cacheRead?: number; cacheWrite?: number; cost?: {total?: number}} };
@@ -34,10 +34,14 @@ export class Metrics {
       try { appendFileSync(fd, JSON.stringify(row)+'\n'); } finally { closeSync(fd); }
     } catch { /* Missing consent or unavailable disk: never block the conversation. */ }
   }
-  report() {
+  week(now = Date.now()) {
+    return Array.from({length: 7}, (_, i) =>
+      this.report(new Date(now - i * 86400000).toISOString().slice(0,10))).join('\n');
+  }
+  report(date = day()) {
     const rows = new Map<string, Record<string,number>>();
     try {
-      const file = this.file();
+      const file = this.file(date);
       if (statSync(file).size > limit + 4096) return 'Metrics file too large.';
       for (const line of readFileSync(file,'utf8').split('\n')) {
         if (!line) continue;
@@ -58,6 +62,6 @@ export class Metrics {
         } catch { continue; }
       }
     } catch { /* No data today. */ }
-    return `${day()} UTC: ${rows.size ? JSON.stringify(Object.fromEntries(rows)) : 'No local telemetry.'}`;
+    return `${date} UTC: ${rows.size ? JSON.stringify(Object.fromEntries(rows)) : 'No local telemetry.'}`;
   }
 }

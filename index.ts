@@ -16,7 +16,7 @@ function startup(): Mode {
 }
 
 const tool = 'spotlight_read';
-const usage = '/spotlight-local shadow | local | sample | on | off | status | stats | report | debug';
+const usage = '/spotlight-local shadow | local | sample | on | off | status | stats | report | week | debug';
 const consent = '“sample” or “on” authorizes sending user intent and tool excerpts to the configured judge, which may be external.';
 
 function session(ctx: ExtensionContext, mode: Mode) {
@@ -81,6 +81,7 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank, initial =
     description: `${usage}. ${consent}`,
     async handler(args, ctx) {
       const action = args.trim();
+      if (action === "week") { ctx.ui.notify(new Metrics().week(), "info"); return; }
       if (action === "report") { ctx.ui.notify(new Metrics().report(), "info"); return; }
       let state = current;
       if (action === 'sample' || action === 'on' || action === 'local' || action === 'off' || action === 'shadow') {

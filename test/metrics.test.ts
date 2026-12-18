@@ -24,6 +24,9 @@ test('local consent, mode, content isolation, per-turn deltas and weighted cache
     expect(readFileSync(file,'utf8')).not.toContain('PRIVATE');
     expect(metrics.report()).toContain('"cacheReadPct":40');
     expect(metrics.report()).toContain('"judgeCalls":1');
+    expect(metrics.week().split('\n')).toHaveLength(7);
+    expect(metrics.week()).toContain(metrics.report());
+    expect(metrics.week(Date.UTC(2000,0,1))).toContain('1999-12-26 UTC: No local telemetry.');
     expect(metrics.report()).toContain('"turns":2');
   } finally { rmSync(root,{recursive:true,force:true}); }
 });

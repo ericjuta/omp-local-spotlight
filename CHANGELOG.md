@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.1
+
+Favor distinct log windows for judge ranking. Add a live retention probe and seven daily telemetry reports. No change to compression budgets or judge consent.
+
 ## v0.3.0
 
 Add opt-in local turn metrics, a daily cache report and evidence-retention evaluation. Folding and judge consent defaults are unchanged.

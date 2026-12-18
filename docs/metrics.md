@@ -18,3 +18,5 @@ Compare matched workloads, routes and first versus continuation requests separat
 Daily JSONL files under `~/.config/omp-local-spotlight/metrics/` contain numeric counts (including arm deltas), schema version, mode and a Nexus flag. No prompts, paths, IDs, model names or result text. Activity volume is still private. Files stop growing around 8 MiB per UTC day and remain until deleted. Recording is best effort at assistant turn end: switching modes, exiting early or disk errors can lose data.
 
 To stop, remove `~/.config/omp-local-spotlight/telemetry`. Delete the dated JSONL files separately to erase history.
+
+Use `/spotlight-local week` to see today and the previous six UTC dates separately. Missing days are not zero-usage observations. The current day is partial.

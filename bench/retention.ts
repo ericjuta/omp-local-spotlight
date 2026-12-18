@@ -1,5 +1,6 @@
 // bun bench/retention.ts — synthetic data and simulated scores only. No provider calls.
 import assert from 'node:assert/strict';
+import type { rank } from '../src/judge.ts';
 import { Spotlight } from '../src/session.ts';
 import { call } from '../test/fixture.ts';
 
@@ -41,7 +42,7 @@ const lines = Array.from({ length: 24 * 8 }, (_, i) => {
 const text = lines.join('\n');
 const decoys = lines.filter(line => line.includes('Staging checklist'));
 
-async function measure({ intent, facts }: typeof cases[number], mode: 'local' | 'on') {
+async function measure({ intent, facts }: typeof cases[number], mode: 'local' | 'on', live?: (q:string, items:string[]) => ReturnType<typeof rank>) {
   const session = new Spotlight(mode);
   const gold = [...facts.keys()].map(chunk => lines[chunk * 8 + 3]);
   let candidates: string[] = [];
@@ -53,6 +54,7 @@ async function measure({ intent, facts }: typeof cases[number], mode: 'local' | 
     // Optimistic simulation: match domain synonyms, never event IDs or gold positions.
     const topic = cases.find(c => c.intent === query)!;
     candidates = items;
+    if (live) return live(query, items);
     return { model: 'simulated', scores: items.map(item => topic.cue.test(item) ? 1 : 0) };
   }, new AbortController().signal);
   assert.equal(session.stats.fallbacks, 0);
@@ -72,7 +74,7 @@ async function measure({ intent, facts }: typeof cases[number], mode: 'local' | 
   assert(session.stats.reads > 0);
   assert(restored === text, `${intent}: ${mode} recovery did not reproduce the source`);
   return {
-    intent, arm: mode === 'on' ? 'simulated judge' : 'structural',
+    intent, arm: live ? 'Clef 2' : mode === 'on' ? 'simulated judge' : 'structural',
     hits, gold: gold.length, recallPct: 100 * hits / gold.length,
     sampledGold: mode === 'on' ? sampled : '-',
     keywordDecoys: decoys.filter(line => visible.has(line)).length,
@@ -81,14 +83,21 @@ async function measure({ intent, facts }: typeof cases[number], mode: 'local' | 
   };
 }
 
+export async function compare(live?: (q:string, items:string[]) => ReturnType<typeof rank>) {
 const rows = [];
 for (const fixture of cases) {
   const baseline = await measure(fixture, 'local');
   const simulated = await measure(fixture, 'on');
-  assert.equal(simulated.sampledGold, 3, 'expected one sampling miss');
+  assert.equal(simulated.sampledGold, 4, 'expected full candidate coverage');
   assert(simulated.hits > baseline.hits, 'expected the simulated judge to promote evidence');
   rows.push(baseline, simulated);
+  if (live) rows.push(await measure(fixture, 'on', live));
 }
+return rows;
+}
+if (import.meta.main) {
+const rows = await compare();
 console.log(`Synthetic log: ${text.length} chars, ${decoys.length} keyword decoys. First-pass recall; exact recovery verified for every row.`);
 console.log('Simulated synonym scores, not measured model performance. Savings include markers, not recovery reads.');
 console.table(rows);
+}

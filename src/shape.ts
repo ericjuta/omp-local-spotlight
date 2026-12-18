@@ -58,11 +58,48 @@ function sample(parts: Part[]): Chunk[] {
     if (priority) chunks.push({ start, end: i, text, priority });
   }
   if (chunks.length <= 12) return chunks;
-  return Array.from({ length: 12 }, (_, i) => {
+  // Break ties in repetitive logs by discounting repeated line templates.
+  // Normalize only for selection; the scorer and renderer get verbatim text.
+  const counts = new Map<string, number>();
+  const templates = parts.map(p => p.text.trim().replace(/\d+/g, '#'));
+  for (const key of templates) counts.set(key, (counts.get(key) ?? 0) + 1);
+  const rarity = new Map<Chunk, number>();
+  for (const c of chunks) {
+    let weight = 0;
+    for (let j = c.start; j < c.end; j++) {
+      const key = templates[j]!;
+      if (key && parts[j]!.priority) weight += 1 / counts.get(key)!;
+    }
+    rarity.set(c, weight);
+  }
+  const selected = Array.from({ length: 12 }, (_, i) => {
     const from = Math.floor(i * chunks.length / 12);
     const to = Math.floor((i + 1) * chunks.length / 12);
-    return chunks.slice(from, to).reduce((best, c) => c.priority > best.priority ? c : best);
+    return chunks.slice(from, to).reduce((best, c) => c.priority > best.priority ||
+      (c.priority === best.priority && rarity.get(c)! > rarity.get(best)!) ? c : best);
   });
+  // Spend duplicate slots on distinct windows before sending boilerplate twice.
+  const signature = (c: Chunk) => templates.slice(c.start, c.end).join('\n');
+  const used = new Set<string>();
+  const distinct = selected.filter(c => {
+    const key = signature(c);
+    if (used.has(key)) return false;
+    used.add(key);
+    return true;
+  });
+  if (distinct.length === 12) return selected;
+  for (const c of chunks.slice().sort((a,b) => b.priority - a.priority || rarity.get(b)! - rarity.get(a)!)) {
+    const key = signature(c);
+    if (used.has(key)) continue;
+    distinct.push(c);
+    used.add(key);
+    if (distinct.length === 12) break;
+  }
+  for (const c of selected) {
+    if (distinct.length === 12) break;
+    if (!distinct.includes(c)) distinct.push(c);
+  }
+  return distinct.sort((a,b) => a.start - b.start);
 }
 
 export function plan(text: string, intent: string, seen: ReadonlySet<string>): {

@@ -17,6 +17,8 @@ The [live probe](../bench/probe.ts) is separate. Loading it as an OMP extension 
 
 ## Interpret the retention check
 
-`bun bench/retention.ts` asks two questions about the same synthetic incident log. It counts visible answer lines before recovery and then checks that every omitted range restores exactly. Structural folding retained 1 of 8 answer lines. An optimistic synonym scorer retained 6 of 8 at about the same output size. The scorer only saw six of the eight lines. This is a test of candidate selection and ranking, not a live Clef result or an agent success rate.
+`bun bench/retention.ts` asks two questions about the same synthetic incident log. It counts visible answer lines before recovery and then checks that every omitted range restores exactly. Structural folding retained 1 of 8 answer lines. The simulated synonym scorer retained 8 of 8, up from 6 of 8 before template deduplication. All eight lines now reach the scorer.
+
+A separate live Clef 2 run retained 4/4 for each query, at 72.4% character reduction with exact recovery. Two batches took 337 and 163 ms (estimated $0.00144 total). This is one synthetic log used during development, not a held-out evaluation or an agent success rate. To reproduce, load `bench/clef.ts` via `omp --no-session --no-optchat --mode rpc -e "$PWD/bench/clef.ts"` with `SPOTLIGHT_RETENTION=clef-2` set. That authorizes two potentially billed batches of synthetic excerpts at startup. Wait for `CLEF_RESULTS` on stderr, then exit. Never install the probe globally.
 
 [Run the optional OptChat integration check](optchat.md) to compare chat and compressor inputs.
