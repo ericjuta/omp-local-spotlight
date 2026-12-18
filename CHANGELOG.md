@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.1
+
+Separate first use, installation, verification, command reference and OptChat cache behavior. No runtime changes.
+
 ## v0.2.0
 
 New sessions and session resets use local folding. Judge access still requires explicit opt-in.

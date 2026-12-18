@@ -1,5 +1,7 @@
 # Command and data reference
 
+Run these commands inside OMP, not your shell. Example: `/spotlight-local status`.
+
 `/spotlight-local` is a session command. It does not change `config.yml`.
 
 | Argument | Behavior |

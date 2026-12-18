@@ -1,0 +1,34 @@
+# Install and manage the plugin
+
+Use a shell with Git, Bun and [OMP](https://github.com/can1357/oh-my-pi) on PATH. Tested with Bun 1.4.5 and OMP 19.8.2. Run `omp --version` to check. Your usual chat provider must already work for real conversations. OptChat is optional.
+
+## Migrate a manual v0.1.0 installation
+
+Skip this section for a new installation. Remove any `-e` argument for this extension. If you copied the old runtime into the default extension directory, move it outside discovery before installing. Keep the backup until verification succeeds.
+
+```sh
+old="$HOME/.omp/agent/extensions/omp-local-spotlight"
+backup="$HOME/omp-local-spotlight.backup"
+test -d "$old" && test ! -e "$backup" && mv "$old" "$backup"
+```
+
+## Install globally or upgrade
+
+```sh
+omp plugin install 'git+https://github.com/ericjuta/omp-local-spotlight.git#v0.2.1'
+omp plugin list
+```
+
+Start a new `omp` process. Enter `/spotlight-local status` inside OMP. Look for `Spotlight: local.` No separate activation command is needed. Use `/spotlight-local stats` after a long tool result. A zero `applied` count can mean the result did not qualify; check the [limits](reference.md).
+
+If the command is missing, check that the plugin appears in `omp plugin list`, extension loading is enabled and you restarted OMP. If it appears twice, check for a manual copy or a second `-e` entry. Do not enable native Spotlight for a clean comparison.
+
+## Stop or roll back
+
+Use `/spotlight-local off` to stop for this session. Session changes restore local mode. To remove the plugin across sessions:
+
+```sh
+omp plugin uninstall @ericjuta/omp-local-spotlight
+```
+
+Restart OMP. To restore a manual installation instead, move the backup back to its original path after uninstalling and before restarting. Do not overwrite an existing directory.

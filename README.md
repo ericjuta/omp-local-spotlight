@@ -1,41 +1,16 @@
-# omp-local-spotlight
+# OMP Local Spotlight
 
-Keep long tool results in your OMP transcript, but send the chat model short, recoverable excerpts. This private extension runs the selection logic locally. It does not need a Stencil account or change your chat model.
+When a command prints hundreds of lines, your coding agent may need only the error and a few nearby lines. This plugin for [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi) sends the chat model selected excerpts and a tool to retrieve omitted lines. It leaves the original tool result in the transcript.
 
-**Start with `local`.** The optional `on` mode can send your request and tool text to an external judge and incur charges. In the [fixture comparison](docs/evidence.md), ranking changed which lines survived but did not prove better task outcomes.
+**Local by default** means this plugin makes no extra model requests. Your chat provider still receives the conversation. The optional `on` mode sends data to a judge and may cost money. No Stencil account is required.
 
-## Install v0.2.0
+| I want to… | Start here |
+| --- | --- |
+| See a result disappear and come back without a paid model | [First result](docs/first-result.md) |
+| Install v0.2.1, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
+| Check commands, eligibility, privacy or counters | [Reference](docs/reference.md) |
+| Understand what happens with OptChat and prompt caching | [How the layers interact](docs/cache.md) |
+| Compare selection methods | [Measurements and limits](docs/evidence.md) |
+| Run the release checks | [Verification](docs/verify.md) |
 
-Use OMP 19.8.2 and an SSH key with access to this private repository. No build or npm login is needed. This first-install command refuses an existing destination.
-
-```sh
-git clone --depth 1 --branch v0.2.0 git@github.com:ericjuta/omp-local-spotlight.git
-cd omp-local-spotlight
-dest="$HOME/.omp/agent/extensions/omp-local-spotlight"
-mkdir -p "$HOME/.omp/agent/extensions" && mkdir "$dest" && cp -R index.ts src "$dest/"
-```
-
-Start a fresh OMP session. Run `/spotlight-local status`. Expect `Spotlight: local.` If the command is missing, check the install location and make sure extension discovery is enabled. Do not also load a second copy with `-e`.
-
-## Try one result
-
-1. Run `/spotlight-local local` before the tool call.
-2. Ask OMP to read a large, non-sensitive source file without a line range. Look for the original in the transcript.
-3. Run `/spotlight-local stats`. A nonzero `applied` means the extension returned a shorter result for the chat model. If the model needs a gap, it can call `spotlight_read` using the marker's `id`, `start` and `end`.
-4. Run `/spotlight-local off` to stop. Changing mode clears the counters and recovery handles, not your original transcript.
-
-For optional relevance ranking, verify your native `modelRoles.judge` selection first. Then run `/spotlight-local on` **only in sessions whose contents you can send to that provider**. The extension uses OMP credentials. It does not ask for a second key. For Fireworks Nexus chat with a Cloudflare judge, Cloudflare receives the ranking requests independently of Nexus.
-
-## Remove it
-
-Stop the affected sessions. Move the installation outside the discovery directory, then restart OMP:
-
-```sh
-mv -i "$HOME/.omp/agent/extensions/omp-local-spotlight" "$(mktemp -d)/"
-```
-
-## Further reading
-
-- [Modes, data flow, limits and recovery](docs/reference.md)
-- [Measurements, proof commands and limitations](docs/evidence.md)
-- [Wayfinder plan](specs/ExecPlan.md) · [Release history](CHANGELOG.md)
+[Changelog](CHANGELOG.md) · [Report a bug](https://github.com/ericjuta/omp-local-spotlight/issues) — omit private prompts, credentials and tool output. Public source, no open-source license granted.
