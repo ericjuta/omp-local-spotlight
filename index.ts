@@ -1,0 +1,112 @@
+import type { ExtensionAPI, ExtensionContext } from '@oh-my-pi/pi-coding-agent';
+import { rank } from './src/judge.ts';
+import { Spotlight, type Mode } from './src/session.ts';
+
+const tool = 'spotlight_read';
+const usage = '/spotlight-local shadow | local | on | off | status | stats | debug';
+const consent = '“on” authorizes sending user intent and tool excerpts to the configured judge, which may be external.';
+
+function session(ctx: ExtensionContext, mode: Mode) {
+  const active = mode === 'local' || mode === 'on';
+  return {
+    id: ctx.sessionManager.getSessionId(), mode, active,
+    controller: new AbortController(),
+    spotlight: new Spotlight(mode, active ? Date.now() : undefined),
+    ready: false,
+  };
+}
+
+export default function spotlightLocal(pi: ExtensionAPI, score = rank) {
+  // OMP binds the factory per session, but can switch transcripts in place.
+  let current: ReturnType<typeof session> | undefined;
+  let pending = Promise.resolve();
+
+  function available(ctx: ExtensionContext, state: typeof current) {
+    return state && current === state && state.id === ctx.sessionManager.getSessionId() &&
+      state.ready && state.active && pi.getActiveTools().includes(tool);
+  }
+
+  async function change(ctx: ExtensionContext, mode: Mode) {
+    current?.controller.abort();
+    const next = current = session(ctx, mode);
+    // Serialize host writes, not cancellation. A delayed activation must not outlive /off.
+    pending = pending.then(async () => {
+      if (next !== current) return;
+      try {
+        const tools = pi.getActiveTools();
+        if (tools.includes(tool) !== next.active) {
+          await pi.setActiveTools(next.active ? [...tools, tool] : tools.filter(name => name !== tool));
+        }
+        next.ready = pi.getActiveTools().includes(tool) === next.active;
+      } catch {
+        // A restricted host may reject changes or silently filter the tool.
+        next.ready = false;
+      }
+    });
+    await pending;
+    return next;
+  }
+
+  const reset = async (_event: unknown, ctx: ExtensionContext) => { await change(ctx, 'shadow'); };
+  pi.on('session_start', reset);
+  pi.on('session_switch', reset);
+  pi.on('session_clear', reset);
+  pi.on('session_branch', reset);
+  pi.on('session_tree', reset);
+  pi.on('session_shutdown', async (_event, ctx) => {
+    const last = await change(ctx, 'off');
+    if (current === last) current = undefined;
+  });
+
+  pi.registerCommand('spotlight-local', {
+    description: `${usage}. ${consent}`,
+    async handler(args, ctx) {
+      const action = args.trim();
+      let state = current;
+      if (action === 'on' || action === 'local' || action === 'off' || action === 'shadow') {
+        state = await change(ctx, action);
+        if (state !== current) return;
+      } else if (state?.id !== ctx.sessionManager.getSessionId()) {
+        state = await change(ctx, 'shadow');
+      }
+      if (action === 'debug' || action === 'stats') {
+        const counters = Object.entries(state.spotlight.stats).filter(([, value]) => Number.isFinite(value));
+        ctx.ui.notify(JSON.stringify(Object.fromEntries(counters)), 'info');
+      } else if (!state.ready) {
+        ctx.ui.notify('Spotlight could not update spotlight_read. Tool results stay unchanged.', 'warning');
+      } else {
+        ctx.ui.notify(`Spotlight: ${state.mode}. ${usage}. ${consent}`, 'info');
+      }
+    },
+  });
+
+  const z = pi.zod;
+  pi.registerTool({
+    name: tool, label: 'Spotlight read', defaultInactive: true, loadMode: 'essential', approval: 'read',
+    description: 'Recover original tool text from a Spotlight marker. Copy its id and inclusive line numbers.',
+    parameters: z.object({ id: z.string(), start: z.number().int().positive(), end: z.number().int().positive() }),
+    async execute(_call, { id, start, end }, signal, _update, ctx) {
+      let text = 'Spotlight text unavailable.';
+      try {
+        const state = current;
+        if (state && !signal?.aborted && available(ctx, state)) text = state.spotlight.read(id, start, end);
+      } catch { /* Do not disclose host errors or data from another session. */ }
+      return { content: [{ type: 'text', text }], details: {} };
+    },
+  });
+
+  pi.on('context', async ({ messages }, ctx) => {
+    try {
+      const state = current;
+      if (!state || state.id !== ctx.sessionManager.getSessionId() || state.mode === 'off') return;
+      if (state.active && !available(ctx, state)) return;
+      const replacement = await state.spotlight.context(messages, (intent, items, signal) => {
+        if (state.mode !== 'on' || !available(ctx, state)) throw new Error('Scoring disabled');
+        return score(ctx, intent, items, signal);
+      }, state.controller.signal);
+      if (replacement && available(ctx, state)) return { messages: replacement };
+    } catch {
+      // Return nothing so OMP keeps the original model input.
+    }
+  });
+}

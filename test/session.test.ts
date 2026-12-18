@@ -1,0 +1,157 @@
+import { expect, test } from 'bun:test';
+import type { ToolResultMessage } from '@oh-my-pi/pi-ai';
+import type { ContextEvent } from '@oh-my-pi/pi-coding-agent';
+import { Spotlight } from '../src/session.ts';
+
+type Messages = ContextEvent['messages'];
+type Score = Parameters<Spotlight['context']>[1];
+const signal = new AbortController().signal;
+const text = Array.from({ length: 320 }, (_, i) => `record ${i}: processed sample`).join('\n');
+const rank: Score = async (_, items) => ({ model: 'fake', scores: items.map(() => 0.5), costUsd: 0.002 });
+
+function result(id = 'a', body = text, toolName = 'bash', timestamp = 120): ToolResultMessage {
+  return { role: 'toolResult', toolCallId: id, toolName, content: [{ type: 'text', text: body }], isError: false, timestamp };
+}
+
+function call(id: string, name: string, args: Record<string, unknown>, intent = 'inspect records', timestamp = 110) {
+  return { role: 'assistant', timestamp, content: [{ type: 'toolCall', id, name, arguments: args, intent }] } as Messages[number];
+}
+
+function bodyOf(messages: Messages | undefined, index = -1) {
+  const message = messages?.at(index);
+  if (message?.role !== 'toolResult' || message.content[0]?.type !== 'text') throw new Error('Expected text result');
+  return message.content[0].text;
+}
+
+function marker(body: string) {
+  const match = /\[spotlight_read id=(\S+) start=(\d+) end=(\d+)\]/.exec(body);
+  if (!match) throw new Error('Missing recovery marker');
+  return { id: match[1]!, start: Number(match[2]), end: Number(match[3]) };
+}
+
+test('off is inert; shadow reports projections only; local applies without scoring', async () => {
+  const input = [result()];
+  const off = new Spotlight('off');
+  expect(await off.context(input, rank, signal)).toBeUndefined();
+  expect(off.stats.results).toBe(0);
+  const shadow = new Spotlight('shadow');
+  expect(await shadow.context(input, rank, signal)).toBeUndefined();
+  expect(shadow.stats).toMatchObject({ projected: 1, applied: 0, savedChars: 0, judgeCalls: 0 });
+  expect(shadow.stats.projectedTokens).toBeGreaterThan(0);
+  const local = new Spotlight('local');
+  const folded = bodyOf(await local.context(input, rank, signal));
+  const saved = text.length - folded.length;
+  expect(saved).toBeGreaterThan(0);
+  expect(local.stats).toMatchObject({ applied: 1, savedChars: saved, savedTokens: Math.round(saved / 4), judgeCalls: 0 });
+  expect(shadow.stats.projectedChars).toBe(saved);
+});
+
+test('immutable replacements, stable history, exact session-only recovery and aggregate accounting', async () => {
+  const session = new Spotlight('on');
+  const input: Messages = [result('small', 'short'), result()];
+  const before = structuredClone(input);
+  const output = await session.context(input, rank, signal);
+  expect(output).not.toBe(input);
+  expect(output?.[0]).toBe(input[0]);
+  expect(output?.[1]).not.toBe(input[1]);
+  expect(input).toEqual(before);
+  const { id, start, end } = marker(bodyOf(output));
+  expect(session.read(id, start, end)).toBe(text.split('\n').slice(start - 1, end).join('\n'));
+  expect(() => new Spotlight('local').read(id, start, end)).toThrow();
+  for (const [a, b] of [[0, 2], [2, 1], [1, 321], [1.5, 2]]) expect(() => session.read(id, a!, b!)).toThrow();
+  const later = await session.context([...before, { role: 'user', timestamp: 130, content: 'different request' }], rank, signal);
+  expect(bodyOf(later, 1)).toBe(bodyOf(output));
+  expect(session.stats).toMatchObject({ applied: 1, reads: 1, judgeCalls: 1, costUsd: 0.002 });
+  expect(session.stats.judgeMs).toBeGreaterThanOrEqual(0);
+  expect(JSON.stringify(session.stats)).not.toContain('record');
+});
+
+test('only new results, tool intent and current post-opt-in request reach the ranker', async () => {
+  const session = new Spotlight('on', 100);
+  const sent: string[] = [];
+  const messages: Messages = [
+    { role: 'user', timestamp: 80, content: 'old prompt' },
+    result('old', 'old output '.repeat(500), 'bash', 90),
+    call('pending', 'bash', {}, 'old purpose', 95), result('pending'),
+    call('a', 'bash', { command: 'private command' }), result(),
+    { role: 'user', timestamp: 130, content: [{ type: 'text', text: 'current request' }] },
+    call('b', 'bash', {}, 'inspect records', 140), result('b', text, 'bash', 150),
+    call('c', 'bash', {}, 'inspect records', 140), result('c', text, 'bash', 151),
+  ];
+  const output = await session.context(messages, async (intent, items, abort) => {
+    sent.push([intent, ...items].join('\n'));
+    return rank(intent, items, abort);
+  }, signal);
+  expect(sent).toHaveLength(2);
+  expect(sent.join('')).not.toMatch(/old prompt|old output|old purpose|private command/);
+  expect(sent[0]).toContain('inspect records');
+  expect(sent[0]).not.toContain('current request');
+  expect(sent[1]).toContain('current request');
+  expect(bodyOf(output, -1)).toBe(bodyOf(output, -3));
+  expect(session.stats).toMatchObject({ results: 3, cacheHits: 1, judgeCalls: 2, costUsd: 0.004 });
+});
+
+test('protected, ranged, unpaired or nontext reads and unsafe results stay untouched', async () => {
+  const session = new Spotlight('on');
+  const messages: Messages = [];
+  for (const path of ['AGENTS.md', 'src/CLAUDE.md', 'skill://board', '/skills/x/notes', '.env.local',
+    'keys/id_rsa', 'credentials.json', 'foo.ts:2-12', 'foo.ts:raw', 'foo.ts#L4', 'foo.ts:5-']) {
+    messages.push(call(path, 'read', { path }), result(path, text, 'read'));
+  }
+  messages.push(call('range', 'read', { path: 'file', offset: 1 }), result('range', text, 'read'),
+    result('unpaired', text, 'read'), result('unknown', text, 'custom'), result('recover', text, 'spotlight_read'),
+    result('token', text + '\nAPI_KEY=do-not-send'), result('tiny', 'short'), { ...result('err'), isError: true },
+    { ...result('mixed'), content: [{ type: 'text', text }, { type: 'image', data: 'AA==', mimeType: 'image/png' }] });
+  expect(await session.context(messages, rank, signal)).toBeUndefined();
+  expect(session.stats.judgeCalls).toBe(0);
+  const normal = await session.context([call('ok', 'read', { path: 'src/main.ts' }), result('ok', text, 'read')], rank, signal);
+  marker(bodyOf(normal));
+  expect(session.stats.judgeCalls).toBe(1);
+});
+
+test('failure or malformed scores produce a stable structural fold', async () => {
+  for (const score of [async () => { throw new Error('offline'); }, async () => ({ model: 'fake', scores: [NaN] })]) {
+    const session = new Spotlight('on');
+    const output = await session.context([result()], score, signal);
+    marker(bodyOf(output));
+    expect(await session.context([result()], rank, signal)).toEqual(output);
+    expect(session.stats).toMatchObject({ fallbacks: 1, applied: 1, judgeCalls: 1 });
+  }
+});
+
+test('abort stops waiting even when the ranker ignores its signal', async () => {
+  const session = new Spotlight('on');
+  const controller = new AbortController();
+  let observed: AbortSignal | undefined;
+  const pending = session.context([result()], (_, __, abort) => {
+    observed = abort;
+    return new Promise(() => {});
+  }, controller.signal);
+  controller.abort();
+  marker(bodyOf(await pending));
+  expect(observed?.aborted).toBe(true);
+  expect(session.stats.fallbacks).toBe(1);
+});
+
+test('the whole batch shares one timeout and later results fall back locally', async () => {
+  const session = new Spotlight('on');
+  let observed: AbortSignal | undefined;
+  const output = await session.context([result(), result('b', 'second ' + text)], (_, __, abort) => {
+    observed = abort;
+    return new Promise(() => {});
+  }, signal);
+  expect(observed?.aborted).toBe(true);
+  expect(session.stats).toMatchObject({ applied: 2, fallbacks: 2, judgeCalls: 1 });
+  marker(bodyOf(output));
+});
+
+test('capacity pressure leaves existing recovery and replay intact', async () => {
+  const session = new Spotlight('local');
+  const first = bodyOf(await session.context([result()], rank, signal));
+  const { id } = marker(first);
+  const batch = Array.from({ length: 520 }, (_, i) => result(`other-${i}`));
+  const output = await session.context(batch, rank, signal);
+  expect(output?.at(-1)).toBe(batch.at(-1));
+  expect(session.read(id, 1, 1)).toBe(text.split('\n')[0]!);
+  expect(bodyOf(await session.context([result()], rank, signal))).toBe(first);
+});

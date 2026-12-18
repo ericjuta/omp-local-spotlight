@@ -1,0 +1,167 @@
+import { createHash, randomUUID } from 'node:crypto';
+import type { ToolCall } from '@oh-my-pi/pi-ai';
+import type { ContextEvent } from '@oh-my-pi/pi-coding-agent';
+import type { rank } from './judge.ts';
+import { plan } from './shape.ts';
+
+export type Mode = 'off' | 'shadow' | 'local' | 'on';
+type Messages = ContextEvent['messages'];
+type Score = (intent: string, items: string[], signal: AbortSignal) => ReturnType<typeof rank>;
+const tools = ['read', 'bash', 'grep', 'find', 'glob'];
+const instructions = /(?:^|[\\/\s"'=])(?:agents?\.md|claude\.md|gemini\.md|instructions?|skills?|skill\.md|\.cursorrules|copilot-instructions\.md)(?:[.\\/\s"':?#]|$)|\bskill:\/\//i;
+const secretPath = /(?:^|[\\/\s"'=])(?:\.env|\.ssh|\.aws|\.gnupg|\.npmrc|\.netrc|auth\.json|credentials?|secrets?|id_(?:rsa|ed25519|ecdsa))(?:[.\\/\s"':?#]|$)|\.(?:pem|p12|pfx|key)\b/i;
+const secret = /-----BEGIN [^-\n]*PRIVATE KEY-----|\b(?:bearer|basic)\s+[\w+/.=-]{8,}|(?:password|passwd|api[_-]?key|authorization|secret|token)["']?\s*[:=]\s*\S|\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|AIza)[\w-]{8,}|:\/\/[^\s/:]+:[^\s/]+@/i;
+const range = /:(?:raw\b|L?\d|[-+~]\d)|#L?\d|[?&](?:offset|limit|lines?|range)=/i;
+const maxChars = 4_000_000;
+const maxResults = 512;
+
+function eligible(name: string, call?: ToolCall) {
+  if (!tools.includes(name) || (call && call.name !== name)) return false;
+  const args = call?.arguments ?? {};
+  if (name === 'read') {
+    if (typeof args.path !== 'string' || !args.path || range.test(args.path)) return false;
+    if (Object.keys(args).some(key => key !== 'path' && key !== 'i')) return false;
+  }
+  return !Object.values(args).some(value => typeof value === 'string' &&
+    (instructions.test(value) || secretPath.test(value) || secret.test(value)));
+}
+
+function hash(...values: string[]) {
+  const digest = createHash('sha256');
+  for (const value of values) digest.update(`${value.length}:`).update(value, 'utf16le');
+  return digest.digest('hex');
+}
+
+export class Spotlight {
+  readonly stats = {
+    results: 0, projected: 0, applied: 0, inputChars: 0, outputChars: 0,
+    projectedChars: 0, savedChars: 0, projectedTokens: 0, savedTokens: 0,
+    judgeCalls: 0, judgeMs: 0, costUsd: 0, fallbacks: 0, cacheHits: 0, reads: 0,
+  };
+  private readonly history = new Map<string, string | null>();
+  private readonly cache = new Map<string, string | null>();
+  private readonly originals = new Map<string, string>();
+  private readonly seen = new Set<string>();
+  private retained = 0;
+
+  constructor(readonly mode: Mode, private readonly baseline = 0) {}
+
+  read(id: string, start: number, end: number): string {
+    const original = this.originals.get(id);
+    if (!original) throw new Error('Unknown Spotlight result');
+    const lines = original.split('\n');
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end < start || end > lines.length) {
+      throw new RangeError('Invalid Spotlight line range');
+    }
+    this.stats.reads++;
+    return lines.slice(start - 1, end).join('\n');
+  }
+
+  private async judge(score: Score, intent: string, items: string[], signal: AbortSignal, deadline: number) {
+    const started = performance.now();
+    if (signal.aborted || started >= deadline) {
+      this.stats.fallbacks++;
+      return;
+    }
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    const timer = setTimeout(abort, Math.ceil(deadline - started));
+    signal.addEventListener('abort', abort, { once: true });
+    try {
+      // A provider can ignore cancellation. Stop waiting even in that case.
+      const { promise: cancelled, reject } = Promise.withResolvers<never>();
+      controller.signal.addEventListener('abort', () => reject(controller.signal.reason), { once: true });
+      this.stats.judgeCalls++;
+      const result = await Promise.race([score(intent, items, controller.signal), cancelled]);
+      if (result.costUsd && Number.isFinite(result.costUsd) && result.costUsd > 0) this.stats.costUsd += result.costUsd;
+      if (result.scores.length !== items.length || !result.scores.every(s => Number.isFinite(s) && s >= 0 && s <= 1)) {
+        throw new Error('Invalid ranking');
+      }
+      return result.scores;
+    } catch {
+      this.stats.fallbacks++;
+      return;
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', abort);
+      this.stats.judgeMs += performance.now() - started;
+    }
+  }
+
+  async context(messages: Messages, score: Score, signal: AbortSignal): Promise<Messages | undefined> {
+    if (this.mode === 'off') return;
+    const deadline = performance.now() + 2000;
+    const calls = new Map<string, ToolCall | null>();
+    let request = '';
+    let output: Messages | undefined;
+    for (const [index, message] of messages.entries()) {
+      if (message.role === 'user' && !message.synthetic) {
+        const body = typeof message.content === 'string' ? message.content :
+          message.content.map(block => block.type === 'text' ? block.text : '').join('\n');
+        request = message.timestamp >= this.baseline && !secret.test(body) && !secretPath.test(body)
+          ? body.slice(0, 500) : '';
+      }
+      if (message.role === 'assistant') {
+        for (const block of message.content) {
+          if (block.type === 'toolCall') calls.set(block.id, message.timestamp >= this.baseline ? block : null);
+        }
+      }
+      if (message.role !== 'toolResult' || !(message.timestamp >= this.baseline) || message.isError ||
+        message.content.length !== 1 || message.content[0]?.type !== 'text') continue;
+      const block = message.content[0];
+      const text = block.text;
+      if (text.length <= 2400 || text.length > 500_000 || text.includes('\0') || text.includes('[spotlight_read id=')) continue;
+      const call = calls.get(message.toolCallId);
+      if (call === null || !eligible(message.toolName, call) || secret.test(text)) continue;
+      const key = hash(message.toolCallId, message.toolName, String(message.timestamp), text);
+      let replacement = this.history.get(key);
+      if (replacement === undefined) {
+        // Never evict a decision or invalidate an outstanding recovery marker.
+        if (this.history.size >= maxResults) continue;
+        const purpose = call?.intent || call?.arguments.i || message.toolName;
+        if (typeof purpose !== 'string' || secret.test(purpose) || secretPath.test(purpose) || instructions.test(purpose)) continue;
+        const intent = [purpose.slice(0, 299), request].filter(Boolean).join('\n');
+        const cacheKey = hash(intent, text);
+        replacement = this.cache.get(cacheKey);
+        if (replacement !== undefined) this.stats.cacheHits++;
+        else {
+          if (this.retained + text.length > maxChars) continue;
+          const { items, render } = plan(text, intent, this.seen);
+          const scores = this.mode === 'on' && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
+          const id = randomUUID();
+          const folded = render(id, scores);
+          replacement = folded.length < text.length ? folded : null;
+          this.cache.set(cacheKey, replacement);
+          if (replacement) {
+            if (this.mode !== 'shadow') this.originals.set(id, text);
+            this.retained += this.mode === 'shadow' ? replacement.length : text.length;
+            for (const line of replacement.split('\n')) {
+              if (this.seen.size >= 4096) break;
+              if (line.length <= 256 && !line.startsWith('[spotlight_read ')) this.seen.add(line);
+            }
+          }
+        }
+        this.history.set(key, replacement);
+        const stats = this.stats;
+        stats.results++;
+        stats.inputChars += text.length;
+        if (replacement) {
+          stats.projected++;
+          stats.projectedChars += text.length - replacement.length;
+          stats.projectedTokens = Math.round(stats.projectedChars / 4);
+          if (this.mode !== 'shadow') {
+            stats.applied++;
+            stats.savedChars = stats.projectedChars;
+            stats.savedTokens = stats.projectedTokens;
+          }
+        }
+        stats.outputChars = stats.inputChars - stats.savedChars;
+      }
+      if (replacement && this.mode !== 'shadow') {
+        output ??= messages.slice();
+        output[index] = { ...message, content: [{ ...block, text: replacement }] };
+      }
+    }
+    return output;
+  }
+}
