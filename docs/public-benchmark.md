@@ -1,0 +1,48 @@
+# Public source benchmark
+
+Native scoreFree returned the fewest tokens. Recorded Clef 2 scores retained 15/30 annotated lines (50%) while saving 66.31% of tokens. All three lines survived on only 3/10 tasks. This measures the first view of source code, not whether an agent can fix a bug.
+
+## Reproduce
+
+Use Bun 1.4.5 and the repository's frozen `bun.lock`. Provision `node_modules` with `bun install --frozen-lockfile` before disconnecting (installation may require network access). From the checkout, run either command offline:
+
+```sh
+bun bench/public.ts
+bun bench/public.ts --json > public-results.json
+```
+
+The [runner](../bench/public.ts) uses no credentials, provider, shell subprocess or model downloads. It reads seven complete public npm files as data from `ws` 8.23.3, `yaml` 2.9.1 and `wrap-ansi` 9.0.2. It verifies SHA-256 hashes and checks that each annotated line occurs exactly once in its input. If a dependency changes, review the source and line labels before updating the hashes. JSON includes gold, sampled and retained line numbers and raw timing samples in milliseconds. `sampled` always describes the local candidate set, not native selection.
+
+## Measured results
+
+Linux x86-64, Bun 1.4.5, OMP 19.8.2. Two runs agreed on all per-task token counts and line selections. Times below are from the first run.
+
+| Method | Output tokens | Tokens saved | Lines retained | All 3 lines | p50 ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Unmodified | 38,255 | 0% | 30/30 | 10/10 | — | — |
+| Native scoreFree | 7,705 | 79.86% | 6/30 (20%) | 1/10 | 1.220 | 3.323 |
+| Local structural | 13,322 | 65.18% | 7/30 (23.33%) | 1/10 | 0.514 | 1.221 |
+| Local + BM25 proxy | 12,904 | 66.27% | 13/30 (43.33%) | 2/10 | 0.676 | 1.402 |
+
+Each cell below shows **lines retained out of three / output tokens**. The prompts are hand-written maintenance questions about real implementations, not upstream issue reports or a random sample. Each question counts separately, including repeated files.
+
+| Task | Input tokens | Native | Structural | BM25 |
+| --- | ---: | ---: | ---: | ---: |
+| ws fragment payload limits | 4,952 | 0 / 1163 | 3 / 1776 | 1 / 1751 |
+| ws incoming mask handling | 4,952 | 1 / 1163 | 0 / 1774 | 1 / 1546 |
+| ws compression threshold | 4,447 | 0 / 1078 | 0 / 1576 | 3 / 1499 |
+| ws redirect headers | 10,023 | 0 / 687 | 0 / 2753 | 0 / 2753 |
+| ws inflate limit | 3,892 | 1 / 788 | 1 / 1511 | 1 / 1510 |
+| YAML block style | 3,189 | 3 / 938 | 1 / 1267 | 3 / 1170 |
+| YAML keep chomping | 1,768 | 1 / 568 | 0 / 756 | 0 / 762 |
+| YAML folded indentation | 1,768 | 0 / 568 | 0 / 756 | 0 / 735 |
+| ANSI hard wrapping | 1,632 | 0 / 376 | 0 / 563 | 2 / 610 |
+| ANSI hyperlink continuation | 1,632 | 0 / 376 | 2 / 590 | 2 / 568 |
+
+## What the numbers mean
+
+- Each method receives the same raw source text (native `cat` fixture; direct planner comparison, not a shell upload through the extension) and intent with fresh state. Native runs `shapeResult` with `scoreFree: true`, a stub spill URL and an assertion that no scoring callback ran. Local runs `plan().render()` with a fixed UUID, with or without scores. The methods use their own budgets, **not equal token limits**. Token savings use summed OMP `countTokens` counts, including visible markers but excluding prompts and follow-up reads.
+- The offline judge is a lexical proxy, **not Clef 2**. It splits camel case, scores the same sampled windows with BM25 and scales each batch by its maximum. It sees no labels. A separate fourth arm replays Clef 2 scores bound to each intent and candidate list by SHA-256. Ten live public-source batches took 188–322 ms each (median 215 ms), estimated $0.00871 total. Replay timings exclude inference. These timings cannot predict inference cost or latency.
+- Only 21/30 labeled lines reached a candidate window. No redirect anchors reached the judge. A line outside the sample can still survive by structural priority. Conversely, both YAML scalar tasks had full candidate coverage but BM25 kept none of their labels. On payload limits BM25 displaced two useful lines. Scoring can hurt as well as help.
+- Recall requires exact complete source lines, including indentation. It can miss equivalent evidence or reformatted snippets and gives credit for isolated lines without context. The small JavaScript-only sample and manually chosen anchors do not measure precision, recovery, session behavior or end-to-end correctness.
+- Each task rotates method order across three warm-up rounds and 30 measured rounds. The runner checks output stability on every round. Nearest-rank percentiles pool 300 wall-clock measurements per method. They include shaping and local scoring, not file loading, token counting, verification, real spill I/O or host hooks. Machine load, JIT and GC affect timings; CI does not enforce speed thresholds.
