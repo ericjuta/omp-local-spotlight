@@ -23,21 +23,22 @@ Linux x86-64, Bun 1.4.5, OMP 19.8.2. Two runs agreed on all per-task token count
 | Native scoreFree | 7,705 | 79.86% | 6/30 (20%) | 1/10 | 1.220 | 3.323 |
 | Local structural | 13,322 | 65.18% | 7/30 (23.33%) | 1/10 | 0.514 | 1.221 |
 | Local + BM25 proxy | 12,904 | 66.27% | 13/30 (43.33%) | 2/10 | 0.676 | 1.402 |
+| Local + Clef 2 replay | 12,890 | 66.31% | 15/30 (50%) | 3/10 | — | — |
 
 Each cell below shows **lines retained out of three / output tokens**. The prompts are hand-written maintenance questions about real implementations, not upstream issue reports or a random sample. Each question counts separately, including repeated files.
 
-| Task | Input tokens | Native | Structural | BM25 |
-| --- | ---: | ---: | ---: | ---: |
-| ws fragment payload limits | 4,952 | 0 / 1163 | 3 / 1776 | 1 / 1751 |
-| ws incoming mask handling | 4,952 | 1 / 1163 | 0 / 1774 | 1 / 1546 |
-| ws compression threshold | 4,447 | 0 / 1078 | 0 / 1576 | 3 / 1499 |
-| ws redirect headers | 10,023 | 0 / 687 | 0 / 2753 | 0 / 2753 |
-| ws inflate limit | 3,892 | 1 / 788 | 1 / 1511 | 1 / 1510 |
-| YAML block style | 3,189 | 3 / 938 | 1 / 1267 | 3 / 1170 |
-| YAML keep chomping | 1,768 | 1 / 568 | 0 / 756 | 0 / 762 |
-| YAML folded indentation | 1,768 | 0 / 568 | 0 / 756 | 0 / 735 |
-| ANSI hard wrapping | 1,632 | 0 / 376 | 0 / 563 | 2 / 610 |
-| ANSI hyperlink continuation | 1,632 | 0 / 376 | 2 / 590 | 2 / 568 |
+| Task | Input tokens | Native | Structural | BM25 | Clef 2 replay |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ws fragment payload limits | 4,952 | 0 / 1163 | 3 / 1776 | 1 / 1751 | 1 / 1,747 |
+| ws incoming mask handling | 4,952 | 1 / 1163 | 0 / 1774 | 1 / 1546 | 1 / 1,533 |
+| ws compression threshold | 4,447 | 0 / 1078 | 0 / 1576 | 3 / 1499 | 3 / 1,437 |
+| ws redirect headers | 10,023 | 0 / 687 | 0 / 2753 | 0 / 2753 | 0 / 2,764 |
+| ws inflate limit | 3,892 | 1 / 788 | 1 / 1511 | 1 / 1510 | 1 / 1,528 |
+| YAML block style | 3,189 | 3 / 938 | 1 / 1267 | 3 / 1170 | 3 / 1,180 |
+| YAML keep chomping | 1,768 | 1 / 568 | 0 / 756 | 0 / 762 | 0 / 757 |
+| YAML folded indentation | 1,768 | 0 / 568 | 0 / 756 | 0 / 735 | 1 / 756 |
+| ANSI hard wrapping | 1,632 | 0 / 376 | 0 / 563 | 2 / 610 | 3 / 596 |
+| ANSI hyperlink continuation | 1,632 | 0 / 376 | 2 / 590 | 2 / 568 | 2 / 592 |
 
 ## What the numbers mean
 
