@@ -85,3 +85,12 @@ test('pretty JSON retains top-level fields; single-line JSON gaps point to line 
   expect(compact.startsWith('{"events":[')).toBe(true);
   expect(compact.endsWith('"cursor":"next-page"}')).toBe(true);
 });
+
+test('window reservations never displace mandatory diagnostics', () => {
+  const errors = Array.from({length: 180}, (_, i) => `fatal: unique diagnostic number ${i}`);
+  const p = plan(`${log}\n${errors.join('\n')}`, 'processing', new Set(), true);
+  for (const policy of [true, 'overflow'] as const) {
+    const lines = new Set(p.render('x'.repeat(36), p.items.map(() => 0.99), policy).split('\n'));
+    expect(errors.every(line => lines.has(line))).toBe(true);
+  }
+});

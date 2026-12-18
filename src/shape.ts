@@ -125,14 +125,14 @@ function sample(parts: Part[], query?: string): Chunk[] {
 
 export function plan(text: string, intent: string, seen: ReadonlySet<string>, experimental = false): {
   items: string[];
-  render: (id: string, scores?: number[]) => string;
+  render: (id: string, scores?: number[], reserve?: boolean | 'overflow') => string;
 } {
   if (text.length <= 2400) return { items: [], render: () => text };
   const parts = partsOf(text, intent, seen);
   const chunks = sample(parts, experimental ? intent : undefined);
   return {
     items: chunks.map(c => c.text),
-    render(id, scores) {
+    render(id, scores, reserve: boolean | 'overflow' = experimental) {
       const marker = (start: number, end: number) =>
         `[spotlight_read id=${id} start=${start} end=${end}]`;
       const ranks = parts.map(p => p.priority);
@@ -142,6 +142,19 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, ex
           for (let i = start; i < end; i++) if (ranks[i]) ranks[i] = ranks[i]! + score * 10;
         }
       });
+      // Prioritize two strong windows. Only the overflow experiment precedes
+      // diagnostics, which always bypass both limits below.
+      if (reserve && scores?.length === chunks.length) {
+        const best = chunks.map((chunk, i) => ({ chunk, score: scores[i]! }))
+          .filter(x => x.score >= 0.5 && x.score <= 1)
+          .sort((a, b) => b.score - a.score).slice(0, 2);
+        for (const [position, { chunk }] of best.entries()) {
+          for (let i = chunk.start; i < chunk.end; i++) {
+            if (reserve === 'overflow') ranks[i] = 200 - position;
+            else if (parts[i]!.priority !== 100) ranks[i] = 90 - position;
+          }
+        }
+      }
       const order = parts.map((_, i) => i).filter(i => ranks[i])
         .sort((a, b) => ranks[b]! - ranks[a]!);
       const keep = new Set<number>();
@@ -155,7 +168,7 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, ex
         const delta = Number(left) + Number(right) - 1;
         const cost = parts[i]!.text.length + 1 + delta * gap;
         // Prefer extending excerpts to paying for dozens of isolated UUIDs.
-        if ((cost > budget || (delta > 0 && gaps >= 24)) && parts[i]!.priority !== 100) continue;
+        if ((cost > budget || (delta > 0 && gaps >= 24 && ranks[i]! < 89)) && parts[i]!.priority !== 100) continue;
         keep.add(i);
         gaps += delta;
         budget -= cost;

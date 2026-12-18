@@ -21,6 +21,7 @@ jobs:
       - run: bun bench/compare.ts
       - run: bun bench/retention.ts
       - run: bun bench/public.ts
+      - run: bun bench/heldout-report.ts
       - run: bun smoke/host.ts
         env:
           OMP_BIN: ./node_modules/.bin/omp

@@ -66,3 +66,19 @@ Run `bun bench/heldout-report.ts` offline. Six new questions use three pinned Pu
 - Sampled: 6/18 → 15/18. Visible after rendering: 6/18 → 6/18. Complete sets: 2/6 → 2/6. Output tokens: 12,192 → 12,135 of 66,080.
 - All nine newly sampled lines fell in windows ranked first or second, but none survived rendering. Do not promote on candidate coverage alone. Investigate the final line and marker budget without removing diagnostic guarantees.
 - This small correlated sample measures evidence visibility, not answer quality. Treat it as development data from now on.
+
+### Renderer follow-up (experimental branch only)
+
+Run `bun bench/heldout-report.ts` to replay the same hash-bound Clef batches.
+These six questions informed the fix and are no longer independent validation.
+The selector alone retained 6/18. Prioritizing two windows scoring at least 0.5
+below mandatory diagnostics but above ordinary excerpts retained 9/18 (3/6
+complete, 81.92% tokens saved). Reservations can cross the gap-count limit,
+not the remaining character budget. Diagnostics alone can exceed that budget.
+Placing those windows first retained 15/18 (5/6, 81.16%), but mandatory
+lines then expanded the longest result from 8,103 to 9,690 characters.
+On the ten development questions `bun bench/public.ts` compares baseline BM25
+13/30 with query selection plus diagnostic-first reservation 17/30 (4/10
+complete, 66.13% saved). The cluster row now includes reservation. This is
+not a live Clef result or a task-success measurement. Neither change is enabled
+in the extension. Validate on new sources before promotion.
