@@ -7,10 +7,12 @@ When a command prints hundreds of lines, your coding agent may need only the err
 | I want to… | Start here |
 | --- | --- |
 | See a result disappear and come back without a paid model | [First result](docs/first-result.md) |
-| Install v0.2.2, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
+| Install v0.3.0, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
 | Check commands, eligibility, privacy or counters | [Reference](docs/reference.md) |
 | Understand what happens with OptChat and prompt caching | [How the layers interact](docs/cache.md) |
 | Compare selection methods | [Measurements and limits](docs/evidence.md) |
 | Run the release checks | [Verification](docs/verify.md) |
 
 [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/ericjuta/omp-local-spotlight/issues) — omit private prompts, credentials and tool output. Public source, no open-source license granted.
+
+[Measure provider cache reads and judge overhead](docs/metrics.md) with optional local counters.

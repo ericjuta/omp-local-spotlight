@@ -1,3 +1,4 @@
+import { Metrics } from "./src/metrics.ts";
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -15,7 +16,7 @@ function startup(): Mode {
 }
 
 const tool = 'spotlight_read';
-const usage = '/spotlight-local shadow | local | sample | on | off | status | stats | debug';
+const usage = '/spotlight-local shadow | local | sample | on | off | status | stats | report | debug';
 const consent = '“sample” or “on” authorizes sending user intent and tool excerpts to the configured judge, which may be external.';
 
 function session(ctx: ExtensionContext, mode: Mode) {
@@ -23,12 +24,13 @@ function session(ctx: ExtensionContext, mode: Mode) {
   return {
     id: ctx.sessionManager.getSessionId(), mode, active,
     controller: new AbortController(),
+    metrics: new Metrics(),
     spotlight: new Spotlight(mode, active ? Date.now() : undefined),
     ready: false,
   };
 }
 
-export default function spotlightLocal(pi: ExtensionAPI, score = rank) {
+export default function spotlightLocal(pi: ExtensionAPI, score = rank, initial = startup) {
   // OMP binds the factory per session, but can switch transcripts in place.
   let current: ReturnType<typeof session> | undefined;
   let pending = Promise.resolve();
@@ -59,7 +61,7 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank) {
     return next;
   }
 
-  const reset = async (_event: unknown, ctx: ExtensionContext) => { await change(ctx, startup()); };
+  const reset = async (_event: unknown, ctx: ExtensionContext) => { await change(ctx, initial()); };
   pi.on('session_start', reset);
   pi.on('session_switch', reset);
   pi.on('session_clear', reset);
@@ -70,10 +72,16 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank) {
     if (current === last) current = undefined;
   });
 
+  pi.on("turn_end", ({message}, ctx) => {
+    const state = current;
+    if (state?.ready && state.id === ctx.sessionManager.getSessionId()) state.metrics.record(state.mode, state.spotlight, message);
+  });
+
   pi.registerCommand('spotlight-local', {
     description: `${usage}. ${consent}`,
     async handler(args, ctx) {
       const action = args.trim();
+      if (action === "report") { ctx.ui.notify(new Metrics().report(), "info"); return; }
       let state = current;
       if (action === 'sample' || action === 'on' || action === 'local' || action === 'off' || action === 'shadow') {
         if (!state?.ready || state.mode !== action || state.id !== ctx.sessionManager.getSessionId()) {
@@ -81,7 +89,7 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank) {
         }
         if (state !== current) return;
       } else if (state?.id !== ctx.sessionManager.getSessionId()) {
-        state = await change(ctx, startup());
+        state = await change(ctx, initial());
       }
       if (action === 'debug' || action === 'stats') {
         const counters = Object.entries(state.spotlight.stats).filter(([, value]) => Number.isFinite(value));

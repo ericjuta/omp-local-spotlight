@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.0
+
+Add opt-in local turn metrics, a daily cache report and evidence-retention evaluation. Folding and judge consent defaults are unchanged.
+
 ## v0.2.2
 
 Add optional sampled Clef 2 ranking with session counters per group. Keep local folding as the default without a user consent file.

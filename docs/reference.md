@@ -42,3 +42,5 @@ Selections stay stable on replay. The session caches equal intent and text in se
 `sample` permits sending eligible excerpts and intent to Cloudflare Workers AI. Charges may apply. The judge role must resolve to `cloudflare-workers-ai/@cf/cloudflare/clef-2`. Other selectors or scoring errors cause structural fallback, not provider substitution.
 
 Each new rankable result gets one random assignment in the session: 5% unchanged (`control`), 14.25% structural only (`structural`), 80.75% judge-assisted (`judge`). Replays reuse that decision. Shell and other locally handled results outside this experiment count as `excluded`. Skipped content is not counted. Cache reuse and fallback mean assignment does not guarantee a request. `/spotlight-local stats` reports results, inputChars, savedChars and reads by group. Reads count successful range requests, not unique recoveries. Judge time and estimated cost are session totals, not billing records or a measure of accuracy.
+
+`/spotlight-local report` shows [today’s local telemetry](metrics.md), if enabled.

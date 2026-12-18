@@ -43,7 +43,7 @@ function host(score?: Parameters<typeof install>[1]) {
       tool = def;
     },
   };
-  install(pi as unknown as ExtensionAPI, score);
+  install(pi as unknown as ExtensionAPI, score, () => 'local');
   return {
     pi, ctx,
     switchId() { id = 'second'; },
