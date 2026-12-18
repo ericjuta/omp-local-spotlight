@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1.0 — 2026-12-18
+
+- Start in shadow mode. Select local folding or optional native judge ranking per session.
+- Fold large text into verbatim excerpts. Recover omitted lines with `spotlight_read`.
+- Keep shell outputs out of ranking requests. Fall back to structural rules on judge errors.
+- Report aggregate estimates and ship a synthetic comparison and real OMP loopback smoke.
