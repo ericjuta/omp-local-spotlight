@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 // Use the pinned declarations, not the host monorepo's private TS build graph.
 import { measured } from './measured.ts';
 import { plan } from '../src/shape.ts';
@@ -20,7 +21,7 @@ for (const [fixture, text] of Object.entries(fixtures)) {
   );
   const local = plan(text, intent, new Set<string>());
   const { scores } = measured[fixture];
-  if (scores.length !== local.items.length) throw new Error('Refresh the judge sample');
+  if (scores.length !== local.items.length || measured[fixture].hash !== createHash("sha256").update(JSON.stringify([intent, local.items])).digest("hex")) throw new Error('Refresh the judge sample');
   const baseline = countTokens(text);
   for (const [mode, output] of Object.entries({
     vanilla: text,
