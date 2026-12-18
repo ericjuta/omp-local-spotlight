@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ESNext", "module": "Preserve", "moduleResolution": "Bundler",
+    "strict": true, "types": ["bun"], "skipLibCheck": true, "noEmit": true,
+    "allowImportingTsExtensions": true, "verbatimModuleSyntax": true
+  },
+  "include": ["index.ts", "src/**/*.ts", "test/**/*.ts", "smoke/**/*.ts", "bench/**/*.ts"]
+}
