@@ -15,7 +15,7 @@ test -d "$old" && test ! -e "$backup" && mv "$old" "$backup"
 ## Install globally or upgrade
 
 ```sh
-omp plugin install 'git+https://github.com/ericjuta/omp-local-spotlight.git#v0.3.2'
+omp plugin install 'git+https://github.com/ericjuta/omp-local-spotlight.git#v0.3.3'
 omp plugin list
 ```
 

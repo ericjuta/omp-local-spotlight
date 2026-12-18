@@ -165,10 +165,10 @@ export class Spotlight {
             if (replacement !== undefined) this.stats.cacheHits++;
             else {
               if (this.retained + text.length > maxChars || text.split('\n', 10001).length > 10000) continue;
-              const { items, render } = plan(text, intent, this.seen);
+              const { items, render } = plan(text, intent, this.seen, mayRank);
               const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
               const id = randomUUID();
-              const folded = render(id, scores);
+              const folded = render(id, scores, scores ? "overflow" : false);
               replacement = folded.length < text.length ? folded : null;
               this.cache.set(cacheKey, replacement);
               if (replacement) {

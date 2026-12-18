@@ -123,16 +123,16 @@ function sample(parts: Part[], query?: string): Chunk[] {
   return distinct.sort((a,b) => a.start - b.start);
 }
 
-export function plan(text: string, intent: string, seen: ReadonlySet<string>, experimental = false): {
+export function plan(text: string, intent: string, seen: ReadonlySet<string>, queryWindows = false): {
   items: string[];
   render: (id: string, scores?: number[], reserve?: boolean | 'overflow') => string;
 } {
   if (text.length <= 2400) return { items: [], render: () => text };
   const parts = partsOf(text, intent, seen);
-  const chunks = sample(parts, experimental ? intent : undefined);
+  const chunks = sample(parts, queryWindows ? intent : undefined);
   return {
     items: chunks.map(c => c.text),
-    render(id, scores, reserve: boolean | 'overflow' = experimental) {
+    render: function render(id: string, scores?: number[], reserve: boolean | 'overflow' = queryWindows): string {
       const marker = (start: number, end: number) =>
         `[spotlight_read id=${id} start=${start} end=${end}]`;
       const ranks = parts.map(p => p.priority);
@@ -142,7 +142,7 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, ex
           for (let i = start; i < end; i++) if (ranks[i]) ranks[i] = ranks[i]! + score * 10;
         }
       });
-      // Prioritize two strong windows. Only the overflow experiment precedes
+      // Prioritize two strong windows. Only the overflow strategy precedes
       // diagnostics, which always bypass both limits below.
       if (reserve && scores?.length === chunks.length) {
         const best = chunks.map((chunk, i) => ({ chunk, score: scores[i]! }))
@@ -187,6 +187,11 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, ex
         }
       }
       const result = output.join('\n');
+      // Never spend more than 1,800 extra characters on ranked windows.
+      // Diagnostics can independently exceed the nominal cap in either pass.
+      if (reserve === 'overflow' && result.length > Math.min(8000, text.length * 0.28) + 1800) {
+        return render(id, scores, true);
+      }
       return result.length < text.length * 0.85 ? result : text;
     },
   };

@@ -82,3 +82,9 @@ On the ten development questions `bun bench/public.ts` compares baseline BM25
 complete, 66.13% saved). The cluster row now includes reservation. This is
 not a live Clef result or a task-success measurement. Neither change is enabled
 in the extension. Validate on new sources before promotion.
+
+### v0.3.3 rollout
+
+Judge-eligible results use query windows. With valid scores, reserve the two highest windows scoring at least 0.5. If the fold exceeds the usual target by more than 1,800 characters, retry with diagnostics first and strict reservations. Mandatory diagnostics and unchanged originals remain exempt. Local-only results do not use this policy.
+
+`bun bench/cdp-report.ts` replays 12 recorded Clef 2 rankings on six new Puppeteer CDP questions (three different source files from the prior API evaluation). Baseline vs bounded: 7/18 vs 14/18 lines, 1/6 vs 4/6 complete sets, 67.41% vs 65.29% tokens saved. Strict also kept 14/18 here; bounded kept more on the earlier API set. This is evidence retention, not coding accuracy or cache savings.
