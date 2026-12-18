@@ -58,3 +58,11 @@ Each cell below shows **lines retained out of three / output tokens**. The promp
 | Query windows | 30/30 | 15/30 | 3/10 | 66.20% |
 
 The selector was developed on these tasks. Coverage is a regression check, not held-out performance. Existing Clef scores apply only to the original windows. Test new tasks and obtain fresh scores before rollout.
+
+### Query windows: first held-out run
+
+Run `bun bench/heldout-report.ts` offline. Six new questions use three pinned Puppeteer API files, with three unique implementation lines per question. Only the question and candidate windows went to Clef 2. Twelve batches took 157–421 ms each (estimated $0.01016 total). Replay verifies prompt and window hashes. Arm 0 is released selection, arm 1 experimental.
+
+- Sampled: 6/18 → 15/18. Visible after rendering: 6/18 → 6/18. Complete sets: 2/6 → 2/6. Output tokens: 12,192 → 12,135 of 66,080.
+- All nine newly sampled lines fell in windows ranked first or second, but none survived rendering. Do not promote on candidate coverage alone. Investigate the final line and marker budget without removing diagnostic guarantees.
+- This small correlated sample measures evidence visibility, not answer quality. Treat it as development data from now on.
