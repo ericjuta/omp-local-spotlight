@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -eu
+base="$HOME/.omp/plugins/node_modules/@ericjuta"
+export OPTCHAT_ENTRY="$(realpath "${OPTCHAT_ENTRY:-$base/omp-optchat/src/index.ts}")"
+export SPOTLIGHT_ENTRY="$(realpath "${SPOTLIGHT_ENTRY:-$base/omp-local-spotlight/index.ts}")"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cp "$(dirname "$0")"/{sample,fixture,check}.ts "$work/"
+cd "$work"
+unset SAMPLE SW
+export OC=1
+for MODE in local off; do
+ export MODE
+ : > requests
+ bun sample.ts 2>log || { tail -50 log >&2; exit 1; }
+ bun check.ts
+done
