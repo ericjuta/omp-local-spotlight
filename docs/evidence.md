@@ -32,15 +32,16 @@ In the [OptChat loopback test](optchat.md), the foreground request got shorter, 
 
 ## Cross-file routing regression
 
-Run `bun test test/routing.test.ts` for five seeded cases. Each case starts with a trace ID.
+The regression covers five seeded cases. Each case starts with a trace ID.
 The test checks the trace and customer in a log, the customer, pool and stale host in
 TypeScript, then the pool and primary host in JSON. It adds one tool result at a time
 and checks that earlier excerpts stay unchanged.
 
-Run `SMOKE_ROUTING=1 bun smoke/host.ts` with OMP installed for a scripted loopback
-check. It streams the three files with `sed`, checks the original text in history,
-and uses `spotlight_read` to recover an earlier telemetry gap after all three folds.
-The host can shorten other commands before this extension sees their output.
+A scripted loopback check streams the three files with `sed`, checks the original
+text in history, and uses `spotlight_read` to recover an earlier telemetry gap after
+all three folds. The host can shorten other commands before this extension sees
+their output. [Verify a release](verify.md#cross-file-routing-regression) describes
+how to run both checks.
 
 Local mode seeds this heuristic with up to 16 identifiers from the user request
 (7–64 characters, starting with a letter or underscore and containing a digit).
@@ -65,10 +66,11 @@ cases. Local retained the full chain on both sets. That did not eliminate search
 | Dependencies | Native | 1 | 10 | 21,275 | 34,995 | 1,134 | 57,404 | 5.22 |
 | Dependencies | Local | 5 | 9 | 33,589 | 57,388 | 1,132 | 92,109 | 5.57 |
 
-`bun bench/dependencies.ts` emits synthetic CSV, lockfile and INI originals,
-views and grading keys as JSON. No model runs. The task joins a failed job to
-a library, its pinned revision and its approved stable revision. We generated
-these cases after fixing the selector, without tuning it on them.
+The fixtures are synthetic CSV, lockfile and INI originals, with views and
+grading keys as JSON. No model runs. The task joins a failed job to a library,
+its pinned revision and its approved stable revision. We generated these cases
+after fixing the selector, without tuning it on them.
+[Verify a release](verify.md#dependency-repair-fixtures) gives the command.
 
 For each task we rotated mode order and sent only the intent and pre-shaped view
 to OMP `codex-lb/gpt-5.6-sol` with low reasoning and grep on the originals.

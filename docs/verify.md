@@ -22,7 +22,22 @@ Check that both smoke runs end with `"ok":true`. Each starts OMP with a disposab
 
 Compare the output with the [public coding results](public-benchmark.md) and [synthetic fixtures](evidence.md). For per-task line numbers and timing samples, run `bun bench/public.ts --json`. In the two Puppeteer reports, `arm: 0` means the original selector. The shipped judge policy uses `arm: 1` with `reserve: "overflow"`.
 
-[Run the optional OptChat integration check](optchat.md) to compare chat and compressor inputs.
+[Run the optional OptChat integration and compressor checks](optchat-check.md).
+
+## Cross-file routing regression
+
+From the same [tutorial checkout](first-result.md), run the five seeded cases, then the scripted loopback check with OMP installed:
+
+```sh
+bun test test/routing.test.ts
+SMOKE_ROUTING=1 OMP_BIN=./node_modules/.bin/omp bun smoke/host.ts
+```
+
+The routing smoke ends with JSON containing `"ok":true` and `"routing":true`, plus `original`, `folded`, `start` and `end` fields. It streams the three files with `sed`, checks the original text in history, and uses `spotlight_read` to recover an earlier telemetry gap after all three folds.
+
+## Dependency repair fixtures
+
+`bun bench/dependencies.ts` emits synthetic CSV, lockfile and INI originals, views and grading keys as JSON, with no model runs.
 
 ## Optional: send synthetic examples to a live judge
 

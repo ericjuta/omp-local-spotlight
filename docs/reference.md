@@ -12,7 +12,7 @@ Run these commands inside OMP, not your shell. Example: `/spotlight-local status
 | `on` | Default startup mode. Send eligible intent and excerpts to the authenticated provider configured as your OMP judge. This can incur charges. |
 | `off` | Stop analysis and disable recovery. |
 | `status` | Show the current mode and command help. |
-| `report` | Show today's [local telemetry](metrics.md) by mode and provider group (UTC). |
+| `report` | Show today's [local telemetry](telemetry.md) by mode and provider group (UTC). |
 | `week` | Show today and the six preceding UTC dates separately. |
 | `stats`, `debug` | Show aggregate counters, without raw tool text, credentials or paths. |
 

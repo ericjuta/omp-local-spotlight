@@ -20,7 +20,7 @@ For example, after a long test run, the chat model might see the failure and a f
 
 The marker covers lines 110–478. In this run the model requested just lines 110–112 by ID. A mode change or session reset clears those handles.
 
-**With OptChat**, the chat model can see a shorter result while the compressor still receives the original. [See what the integration test checks](docs/optchat.md).
+**With OptChat**, the chat model can see a shorter result while the compressor still receives the original. [See what the integration test checks](docs/optchat-check.md) and [why the original stays available to compression](docs/optchat.md).
 
 **With optional judge ranking**, the new selection kept 14 of 18 annotated lines visible on six coding questions, up from 7. It cut tool-result tokens by 65.3% instead of 67.4%. The [Clef 2 replay](docs/public-benchmark.md#puppeteer-cdp-validation) measures visible evidence, not coding accuracy or cost.
 
@@ -31,7 +31,8 @@ The marker covers lines 110–478. In this run the model requested just lines 11
 | Check commands, eligibility, privacy or counters | [Reference](docs/reference.md) |
 | Understand what happens with OptChat and prompt caching | [How the layers interact](docs/cache.md) |
 | Compare selection methods | [Measurements and limits](docs/evidence.md) |
-| Measure cache reads and judge overhead | [Local telemetry](docs/metrics.md) |
+| Measure cache reads and judge overhead | [Local telemetry](docs/telemetry.md) |
+| Understand the telemetry counters and limits | [Telemetry counters](docs/metrics.md) |
 | Run the release checks | [Verification](docs/verify.md) |
 
 [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/ericjuta/omp-local-spotlight/issues) — omit private prompts, credentials and tool output. Public source, no open-source license granted.

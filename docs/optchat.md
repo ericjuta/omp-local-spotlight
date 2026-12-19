@@ -1,19 +1,25 @@
-# Check what OptChat compresses
+# How Spotlight and OptChat affect the prompt
 
-Use Bash, Bun 1.4.5, OMP 19.8.2 on PATH and OptChat v0.19.0 installed globally. From this checkout run:
+A tool result can have two representations. The transcript might contain a complete build log. The chat request might contain only the error, selected lines and a marker for the missing range. The marker refers to memory in this session, not a permanent archive.
 
-```sh
-SPOTLIGHT_ENTRY="$PWD/index.ts" bash smoke/optchat/run
-```
+## Two different decisions
 
-Set `OPTCHAT_ENTRY` to OptChat's absolute `src/index.ts` if it is not in the default global plugin directory. The script creates disposable homes and stores, runs two conversations against a loopback provider per mode and deletes the request captures. It uses synthetic results and fixed summaries, not live inference.
+Spotlight chooses lines from individual tool results before the chat request. OptChat manages conversation memory across turns. A shorter result in the chat request does not prove that OptChat's compressor saw less text. The compressor can have its own input and model costs. Neither plugin needs the other.
 
-Look for four `full compressor input OK` lines per mode. In this fixture the chat model saw 111 station records with local folding and 422 with Spotlight off. OptChat's compressor received the same complete 34,086-byte source in both modes. The check reconstructs the pages and compares the source exactly. It also checks six local telemetry rows versus none in off mode.
+Folding reduced chat input here, not compressor input. The loopback check does not measure real summary quality, cache reads or cost. [optchat-check.md](optchat-check.md) shows how to run the loopback and compressor checks.
 
-Folding reduced chat input here, not compressor input. Keep the original available to compression: a summary based on folded excerpts could lose evidence after the session's recovery handles expire. This test does not measure real summary quality, cache reads or cost.
+## Why a shorter prompt can cost more
+
+A provider may reuse an identical beginning of a previous request. Changing an early tool definition or excerpt can make the rest ineligible for reuse. For example, switching from shadow to local adds the recovery tool. Keeping local active from the start avoids that particular mid-session change.
+
+Spotlight reuses decisions and recovery identifiers within the active session. Session changes discard those decisions. OptChat summaries, other extensions and provider routing can also change what the provider sees. Spotlight's `cacheHits` counts local decision reuse, **not** provider cache reads. [cache.md](cache.md) covers this behaviour.
+
+A loopback test with OMP 19.8.2, OptChat 0.19.0 and simulated summaries showed smaller foreground requests. It did not measure provider cache hits. The fixture used synthetic results and fixed summaries, not live inference. With local folding the chat model saw 111 station records instead of 422 with Spotlight off, while OptChat's compressor received the same complete 34,086-byte source in both modes. A useful comparison needs fresh input, cached input, compressor requests, recovery calls and task correctness for the same workload. [Synthetic result sizes](evidence.md) alone cannot establish a billing benefit. [verify.md](verify.md) describes the checks that run without inference credentials.
+
+If two context requests overlap while the judge is running, the second waits for the first decision for that result. Both reuse the same text and recovery ID. This protects the rendered tool prefix, not the whole provider request. It does not persist prompts across restarts.
 
 ## Should the compressor see folded pages?
 
-Run `bun bench/compressor.ts` with OptChat 0.19.0 installed globally. For a separate checkout, set `OPTCHAT_ENTRY` to its `src/index.ts`. The offline benchmark uses OptChat paging and reduction with fixed replies, not a real summary model.
+Keep the original pages available to compression. A summary based on folded excerpts could lose evidence after the session's recovery handles expire.
 
-On three coding fixtures, folding first reduced compressor input from 83,601 to 16,617 bytes and calls from nine to three. It preserved four diagnostic lines but omitted three source facts and two call sites. Recovery worked in the original session, but a later summary cannot depend on those handles. Keep the original pages. These are input sizes, not billed tokens or summary quality.
+The offline compressor benchmark on three coding fixtures is evidence for this concern. Folding first reduced compressor input from 83,601 to 16,617 bytes and calls from nine to three. It preserved four diagnostic lines but omitted three source facts and two call sites. Recovery worked in the original session, but a later summary cannot depend on those handles. These are input sizes, not billed tokens or summary quality. [optchat-check.md](optchat-check.md) shows how to run the benchmark.
