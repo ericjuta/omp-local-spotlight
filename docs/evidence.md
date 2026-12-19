@@ -102,3 +102,19 @@ On the five dependency fixtures, counting joined Local views with the OMP
 shape tokenizer gave 23,996 tokens for the saved v0.5.0 trial inputs and
 7,808 for this replay. All five evidence chains remained visible. Marker IDs
 can affect counts. These are excerpt counts, not live task or billing savings.
+
+### v0.6.0 dependency replay
+
+We reran the same five synthetic repairs with OMP `codex-lb/gpt-5.6-sol`,
+rotating mode order. The model received pre-shaped views and could grep the
+originals. This is a regression check, not a fresh holdout or a live test of
+`spotlight_read`, OptChat compression or billing.
+
+| Mode | Correct | Input | Cache reads | Output | Total | Greps | Median time |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Vanilla | 5/5 | 69,085 | 82,556 | 1,190 | 152,831 | 10 | 5.58 s |
+| Native scoreFree (no judge) | 5/5 | 16,154 | 40,111 | 1,182 | 57,447 | 10 | 5.46 s |
+| Local | 5/5 | 10,526 | 34,252 | 1,224 | 46,002 | 9 | 5.82 s |
+
+Local retained all five evidence chains and used fewer total tokens in every
+pair, but its median time was higher than either control.

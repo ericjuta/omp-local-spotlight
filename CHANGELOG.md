@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.0
+
+Local mode now keeps the matching row and shortens repetitive CSV tables when every row ends in `failed` and only one row matches a linked identifier. Mixed diagnostics, quoted records and ambiguous matches keep their previous handling. Use `spotlight_read` to recover omitted rows.
+
+In five synthetic dependency repairs, all three modes solved every case. Local used 19.9% fewer tokens than native judge-free Spotlight, including cache reads. These trials used pre-shaped inputs and do not establish billing savings. See [benchmark evidence](https://github.com/ericjuta/omp-local-spotlight/blob/v0.6.0/docs/evidence.md).
+
 ## v0.5.0
 
 - Local mode follows identifiers across tool results in the same user turn. This helps keep related log entries, source lines and configuration records together.
