@@ -124,7 +124,8 @@ return turn%3?reply(turn,'bash',{command:`sort telemetry.txt | sed 's/alpine/alp
     assert(commands.some((c: { name: string; source: string }) =>
       c.source === 'extension' && c.name === 'spotlight-local'), 'Missing /spotlight-local');
     await rpc('status', 'prompt', '/spotlight-local status');
-    assert.match(notice, process.env.SAMPLE ? /^Spotlight: sample/ : /^Spotlight: local\./);
+    assert.match(notice, process.env.SAMPLE ? /^Spotlight: sample/ : /^Spotlight: on\./);
+    if(process.env.MODE==="local") await rpc("local","prompt","/spotlight-local local");
     if(process.env.MODE==="off") await rpc("off","prompt","/spotlight-local off");
     for(let j=0;j<2;j++){
 if(j===Number(process.env.SW))await rpc('local','prompt','/spotlight-local local');

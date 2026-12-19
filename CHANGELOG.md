@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.1
+
+Local Spotlight now starts in `on` mode by default, sending eligible intent and excerpts to your configured OMP judge. Charges may apply. Add `~/.config/omp-local-spotlight/mode` with `shadow`, `local`, `sample`, `on` or `off` to choose a persistent startup mode; it takes precedence over the legacy `sample` consent file. Existing legacy sample consent still selects `sample` when no mode file is present.
+
 ## v0.6.0
 
 Local mode now keeps the matching row and shortens repetitive CSV tables when every row ends in `failed` and only one row matches a linked identifier. Mixed diagnostics, quoted records and ambiguous matches keep their previous handling. Use `spotlight_read` to recover omitted rows.

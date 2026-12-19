@@ -2,7 +2,7 @@
 
 ## Evidence visible before recovery
 
-On [six Puppeteer CDP questions](public-benchmark.md#puppeteer-cdp-validation), judge-ranked results kept 14 of 18 annotated lines visible, up from 7 with the previous selector. Four questions had all three lines visible, up from one. The model received more text: the reduction in tool-result tokens fell from 67.41% to 65.29%. This result does not describe the local default.
+On [six Puppeteer CDP questions](public-benchmark.md#puppeteer-cdp-validation), judge-ranked results kept 14 of 18 annotated lines visible, up from 7 with the previous selector. Four questions had all three lines visible, up from one. The model received more text: the reduction in tool-result tokens fell from 67.41% to 65.29%. This result does not describe structural local mode.
 
 The [earlier comparisons](public-benchmark.md#earlier-ten-question-comparison) use different files and selection policies. The native comparison uses score-free rules, not a live Stencil judge. Neither test measures whether a model solved the task.
 

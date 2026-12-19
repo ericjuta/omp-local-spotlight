@@ -18,7 +18,7 @@ OMP_BIN=./node_modules/.bin/omp bun smoke/host.ts
 SMOKE_SAMPLE=1 OMP_BIN=./node_modules/.bin/omp bun smoke/host.ts
 ```
 
-Check that both smoke runs end with `"ok":true`. Each starts OMP with a disposable home and a loopback chat provider. The first checks local startup. The second checks sampled startup. Both verify folding, recovery and unchanged transcript text. The fixture uses shell output, so neither proves a live judge call. Set `SPOTLIGHT_ENTRY` to an installed `index.ts` by absolute path to test another copy.
+Check that both smoke runs end with `"ok":true`. Each starts OMP with a disposable home and a loopback chat provider. The first checks default `on` startup, then switches to `local`. The second checks sampled startup. Both verify folding, recovery and unchanged transcript text. The fixture uses shell output, so neither proves a live judge call. Set `SPOTLIGHT_ENTRY` to an installed `index.ts` by absolute path to test another copy.
 
 Compare the output with the [public coding results](public-benchmark.md) and [synthetic fixtures](evidence.md). For per-task line numbers and timing samples, run `bun bench/public.ts --json`. In the two Puppeteer reports, `arm: 0` means the original selector. The shipped judge policy uses `arm: 1` with `reserve: "overflow"`.
 

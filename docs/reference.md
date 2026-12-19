@@ -7,16 +7,16 @@ Run these commands inside OMP, not your shell. Example: `/spotlight-local status
 | Argument | Behavior |
 | --- | --- |
 | `shadow` | Estimate structural cuts in memory. Do not replace messages or call a judge. Stop taking new work between messages after 25 ms per pass. |
-| `local` | Default unless [persistent sampling](install.md#optional-start-every-session-with-sampled-clef-2-ranking) is enabled. Apply structural cuts to new results. No judge requests. |
+| `local` | Apply structural cuts to new results. No judge requests. |
 | `sample` | Opt in to sampled Clef 2 ranking for this session. See below. |
-| `on` | Send eligible intent and excerpts to the authenticated provider configured as your OMP judge. This can incur charges. |
+| `on` | Default startup mode. Send eligible intent and excerpts to the authenticated provider configured as your OMP judge. This can incur charges. |
 | `off` | Stop analysis and disable recovery. |
 | `status` | Show the current mode and command help. |
 | `report` | Show today's [local telemetry](metrics.md) by mode and provider group (UTC). |
 | `week` | Show today and the six preceding UTC dates separately. |
 | `stats`, `debug` | Show aggregate counters, without raw tool text, credentials or paths. |
 
-A real mode change resets the in-memory state. Repeating the same ready mode preserves it. Session start, switch, branch, tree navigation and clear reset to the startup mode. On shutdown the extension releases the state. Previously sent requests cannot be recalled.
+A real mode change resets the in-memory state. Repeating the same ready mode preserves it. Session start, switch, branch, tree navigation and clear reset to the startup mode. Startup mode comes from `~/.config/omp-local-spotlight/mode` when it contains `shadow`, `local`, `sample`, `on` or `off`; otherwise a legacy `sample` consent file selects `sample`, and otherwise startup is `on`. On shutdown the extension releases the state. Previously sent requests cannot be recalled.
 
 ## What reaches each provider
 

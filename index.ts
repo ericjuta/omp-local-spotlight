@@ -7,12 +7,16 @@ import { rank, resolveJudge } from './src/judge.ts';
 import { Spotlight, type Mode } from './src/session.ts';
 
 const clef = 'cloudflare-workers-ai/@cf/cloudflare/clef-2';
-function startup(): Mode {
+const startupModes: Record<Mode, true> = { shadow: true, local: true, sample: true, on: true, off: true };
+export function startup(root = join(homedir(), '.config/omp-local-spotlight')): Mode {
   try {
-    const consentFile = join(homedir(), '.config/omp-local-spotlight/sample');
-    if (readFileSync(consentFile, 'utf8').trim() === clef) return 'sample';
-  } catch { /* Missing or unreadable consent is local-only. */ }
-  return 'local';
+    const mode = readFileSync(join(root, 'mode'), 'utf8').trim();
+    if (Object.hasOwn(startupModes, mode)) return mode as Mode;
+  } catch { /* Missing or unreadable mode falls through to legacy consent or the default. */ }
+  try {
+    if (readFileSync(join(root, 'sample'), 'utf8').trim() === clef) return 'sample';
+  } catch { /* Missing or unreadable consent is not a persistent sample choice. */ }
+  return 'on';
 }
 
 const tool = 'spotlight_read';
