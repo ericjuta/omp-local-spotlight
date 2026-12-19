@@ -1,6 +1,6 @@
 {
   "name": "@ericjuta/omp-local-spotlight",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "dependencies": { "@babel/parser": "8.1.8" },
   "private": true,
   "license": "UNLICENSED",

@@ -21,7 +21,7 @@ Do not proceed if the move failed or the original directory still exists.
 ## Install globally or upgrade
 
 ```sh
-omp plugin install --force 'git+https://github.com/ericjuta/omp-local-spotlight.git#v0.4.0'
+omp plugin install --force 'git+https://github.com/ericjuta/omp-local-spotlight.git#v0.4.1'
 omp plugin list
 ```
 

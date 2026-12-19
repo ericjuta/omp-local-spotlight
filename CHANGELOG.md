@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.1
+
+Explain how local excerpt selection differs from OMP’s built-in Spotlight and Stencil’s Whiskers model. No runtime changes.
+
 ## v0.4.0
 
 Keep a uniquely named top-level JS/TS function intact before structural or optional judge ranking. Add @babel/parser as a runtime dependency. Preserve recovery, diagnostics, untouched controls and consent settings. Restart OMP after upgrading.

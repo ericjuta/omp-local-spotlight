@@ -1,8 +1,12 @@
 # OMP Local Spotlight
 
-When a command prints hundreds of lines, your coding agent may need only the error and a few nearby lines. This plugin for [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi) sends the chat model selected excerpts and a tool to retrieve omitted lines. It leaves the original tool result in the transcript.
+Local Spotlight is a plugin for [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi) that keeps long tool results from filling the chat model’s context. It selects excerpts locally by default. The agent can still read the lines it needs later.
 
-**Local by default** means this plugin makes no extra model requests. Your chat provider still receives the conversation. The optional `on` and `sample` modes send data to a judge and may cost money. No Stencil account is required.
+OMP’s [built-in Spotlight](https://github.com/can1357/oh-my-pi/tree/main/packages/coding-agent/src/spotlight) uses Stencil’s [Whiskers](https://github.com/can1357/oh-my-pi/blob/main/packages/catalog/src/compat/rules/runtime/behavior.kdl) model to rank results. This plugin is an independent alternative. It uses the structure of the output to select lines without a Stencil account or a second model. It does not run Whiskers locally.
+
+For example, after a long test run, the chat model might see the failure and a few nearby lines. If the agent needs an earlier warning, it can request those lines with `spotlight_read`. The original result stays in the transcript.
+
+**Local refers to excerpt selection.** Your chat provider still receives the conversation. The optional `on` and `sample` modes can send excerpts to a separate model for ranking. Charges may apply.
 
 **Syntax first.** Ask for a single top-level JavaScript or TypeScript function by name. If it fits, Spotlight keeps the complete declaration and skips paid ranking. Otherwise it uses the [existing selection policy](docs/reference.md#selection-and-output-limits).
 
@@ -23,7 +27,7 @@ The marker covers lines 110–478. In this run the model requested just lines 11
 | I want to… | Start here |
 | --- | --- |
 | Recover omitted lines without a paid model | [First result](docs/first-result.md) |
-| Install v0.4.0, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
+| Install v0.4.1, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
 | Check commands, eligibility, privacy or counters | [Reference](docs/reference.md) |
 | Understand what happens with OptChat and prompt caching | [How the layers interact](docs/cache.md) |
 | Compare selection methods | [Measurements and limits](docs/evidence.md) |
