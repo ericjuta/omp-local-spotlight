@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
+import { routingCases } from '../bench/routing.ts';
 import { telemetry } from './fixture.ts';
 
 type Message = {
@@ -46,12 +47,21 @@ async function smoke(executable: string, root: string): Promise<void> {
     await mkdir(dir, {recursive:true});
     await writeFile(join(dir, "sample"), "cloudflare-workers-ai/@cf/cloudflare/clef-2\n");
   }
+  const { target, files, intent } = routingCases()[3]!;
+  const names = Object.keys(files);
+  const evidence = [[target.trace, target.customer], [target.customer, target.pool, target.stale],
+    [target.pool, target.primary]];
+  const routing = !sampled && process.env.SMOKE_ROUTING === '1';
+  if (routing) {
+    for (const [name, text] of Object.entries(files)) await writeFile(join(cwd, name), text);
+  }
   assert(telemetry.length > 24000);
   await writeFile(join(cwd, 'telemetry.txt'), telemetry + '\n');
   const config = join(root, 'config.yml');
   await writeFile(config, 'tools:\n  intentTracing: false\nproviders:\n  cacheWarming: off\nautolearn:\n  enabled: false\n');
 
   let turn = 0;
+  let recoveryId = '';
   let folded = '';
   let recovered = '';
   let start = 0;
@@ -64,7 +74,17 @@ async function smoke(executable: string, root: string): Promise<void> {
       assert.equal(request.method, 'POST');
       const body = await request.json() as Chat;
       assert.equal(body.model, 'fixture-chat');
-      switch (++turn) {
+      ++turn;
+      if (routing && turn >= 3 && turn <= 5) {
+        const view = text(body.messages.find(m => m.role === 'tool' && m.tool_call_id === `call_${turn - 1}`));
+        assert.match(view, /\[spotlight_read id=/);
+        for (const id of evidence[turn - 3]!) assert(view.includes(id), `Missing ${id} in ${names[turn - 3]}`);
+        if (turn < 5) return reply(turn, 'bash', { command: `sed -n '1,1200p' ${names[turn - 2]}` });
+        // Recover the first result after three more folds, not the latest result.
+        assert.equal(text(body.messages.find(m => m.tool_call_id === 'call_1')), folded);
+        return reply(turn, 'spotlight_read', { id: recoveryId, start, end });
+      }
+      switch (turn) {
         case 1: {
           const names = body.tools.map(t => t.function.name);
           assert(names.includes('bash') && names.includes('spotlight_read'), `Unexpected tools: ${names}`);
@@ -75,13 +95,15 @@ async function smoke(executable: string, root: string): Promise<void> {
           assert(folded.length < telemetry.length && folded.includes('telemetry station=alpine'), 'Expected excerpts');
           const gap = /\[spotlight_read id=(\S+) start=(\d+) end=(\d+)\]/.exec(folded);
           assert(gap, 'No recovery marker in the model-facing bash result');
+          recoveryId = gap[1]!;
           start = Number(gap[2]);
           end = Math.min(Number(gap[3]), start + 2);
           assert(start >= 1 && end >= start);
-          return reply(turn, 'spotlight_read', { id: gap[1], start, end });
+          if (routing) return reply(turn, 'bash', { command: `sed -n '1,1200p' ${names[0]}` });
+          return reply(turn, 'spotlight_read', { id: recoveryId, start, end });
         }
-        case 3:
-          recovered = text(body.messages.find(m => m.role === 'tool' && m.tool_call_id === 'call_2'));
+        case routing ? 6 : 3:
+          recovered = text(body.messages.find(m => m.role === 'tool' && m.tool_call_id === `call_${turn - 1}`));
           return reply(turn);
         default: throw new Error(`Unexpected chat request ${turn}`);
       }
@@ -148,10 +170,16 @@ async function smoke(executable: string, root: string): Promise<void> {
     assert.match(notice, sampled ? /^Spotlight: sample\./ : /^Spotlight: local\./);
     assert.equal(local.agentInvoked, false);
     assert.equal(turn, 0, 'Local command reached the provider');
-    const run = await rpc('exercise', 'prompt', 'Inspect the station records and recover an omitted range.');
+    const run = await rpc('exercise', 'prompt', routing ? intent : 'Inspect the station records and recover an omitted range.');
     assert.equal(run.agentInvoked, true);
-    assert.equal(turn, 3);
+    assert.equal(turn, routing ? 6 : 3);
     const { messages } = await rpc('history', 'get_messages') as { messages: Message[] };
+    if (routing) {
+      for (const [i, source] of Object.values(files).entries()) {
+        const raw = text(messages.find(m => m.role === 'toolResult' && m.toolCallId === `call_${i + 2}`));
+        assert(raw.includes(source), `Incomplete host input: ${names[i]}`);
+      }
+    }
     const original = text(messages.find(m => m.role === 'toolResult' && m.toolCallId === 'call_1'));
     assert(original.includes(telemetry), 'History lost the original telemetry');
     assert(!original.includes('[spotlight_read '), 'Fold leaked into history');
@@ -159,7 +187,7 @@ async function smoke(executable: string, root: string): Promise<void> {
     assert.equal(omitted.length, end - start + 1);
     for (const line of omitted) assert(line.includes('telemetry') && !folded.includes(line));
     assert.equal(recovered, omitted.join('\n'), 'Provider did not receive the verbatim range');
-    console.log(JSON.stringify({ ok: true, original: original.length, folded: folded.length, start, end }));
+    console.log(JSON.stringify({ ok: true, routing, original: original.length, folded: folded.length, start, end }));
   }
 
   try {

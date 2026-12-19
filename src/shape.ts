@@ -1,3 +1,7 @@
+export function identifiers(line: string): string[] {
+  return line.match(/\b[A-Za-z_][A-Za-z_0-9-]{6,63}\b/g) ?? [];
+}
+
 const chunkSize = 800;
 export const diagnostic = /\b(?:\w*error\d*|exception|\w+Exception|warn(?:ing)?|fatal|panic|fail(?:ed|ure)?|traceback|caused by|segmentation fault|assertion failed)\b|^\s*(?:at |✗|✕|× |not ok )/i;
 const outline = /^\s*(?:(?:(?:export|default|public|private|static|async|pub|abstract)\s+)*(?:class|interface|type|enum|function|def|fn|struct|impl|trait|func|module|namespace)\b|export\s+|(?:const|let)\s+\w+.*=>|#{1,6} |diff --git |@@ )/;
@@ -123,12 +127,23 @@ function sample(parts: Part[], query?: string): Chunk[] {
   return distinct.sort((a,b) => a.start - b.start);
 }
 
-export function plan(text: string, intent: string, seen: ReadonlySet<string>, queryWindows = false): {
+export function plan(text: string, intent: string, seen: ReadonlySet<string>, queryWindows = false, links?: ReadonlySet<string>): {
   items: string[];
   render: (id: string, scores?: number[], reserve?: boolean | 'overflow') => string;
 } {
   if (text.length <= 2400) return { items: [], render: () => text };
   const parts = partsOf(text, intent, seen);
+  // Prefer linked lines and one following line for nested values. Diagnostics still win.
+  if (links?.size) {
+    let hits = 0;
+    for (const [i, part] of parts.entries()) {
+      if (!identifiers(part.text).some(id => links.has(id))) continue;
+      part.priority = Math.max(part.priority, 20);
+      const next = parts[i + 1];
+      if (next && next.line === part.line + 1) next.priority = Math.max(next.priority, 15);
+      if (++hits === 8) break;
+    }
+  }
   const chunks = sample(parts, queryWindows ? intent : undefined);
   return {
     items: chunks.map(c => c.text),

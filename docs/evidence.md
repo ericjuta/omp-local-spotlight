@@ -29,3 +29,22 @@ The comparison calls OMP 19.8.2's native `shapeResult` with score-free rules and
 ## What about OptChat?
 
 In the [OptChat loopback test](optchat.md), the foreground request got shorter, but the compressor still received the same 34,086-byte input. In a separate simulation, folding pages before compression lost five of nine evidence lines. The [cache explanation](cache.md) describes why shorter inputs alone do not establish savings. [Verification](verify.md) lists the offline checks.
+
+## Cross-file routing regression
+
+Run `bun test test/routing.test.ts` for five seeded cases. Each case starts with a trace ID.
+The test checks the trace and customer in a log, the customer, pool and stale host in
+TypeScript, then the pool and primary host in JSON. It adds one tool result at a time
+and checks that earlier excerpts stay unchanged.
+
+Run `SMOKE_ROUTING=1 bun smoke/host.ts` with OMP installed for a scripted loopback
+check. It streams the three files with `sed`, checks the original text in history,
+and uses `spotlight_read` to recover an earlier telemetry gap after all three folds.
+The host can shorten other commands before this extension sees their output.
+
+Local mode seeds this heuristic with up to 16 identifiers from the user request
+(7–64 characters, starting with a letter or underscore and containing a digit).
+It follows identifiers on matching visible lines, one hop per eligible folded result,
+up to 32 identifiers in the same user turn. A match raises line priority within the
+existing budget. It does not guarantee retention. These are development fixtures,
+not blind trials or measurements of model accuracy, latency or cost.

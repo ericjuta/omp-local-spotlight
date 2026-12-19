@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { ToolCall } from '@oh-my-pi/pi-ai';
 import type { ContextEvent } from '@oh-my-pi/pi-coding-agent';
 import type { rank } from './judge.ts';
-import { plan } from './shape.ts';
+import { identifiers, plan } from './shape.ts';
 
 export type Mode = 'off' | 'shadow' | 'local' | 'on' | 'sample';
 type Messages = ContextEvent['messages'];
@@ -105,6 +105,7 @@ export class Spotlight {
     const deadline = performance.now() + (shadow ? 25 : 2000);
     const calls = new Map<string, ToolCall | null>();
     let request = '';
+    let links = new Set<string>();
     let output: Messages | undefined;
     for (const [index, message] of messages.entries()) {
       if (shadow && (this.history.size >= maxResults || this.retained >= maxChars || performance.now() >= deadline)) break;
@@ -114,6 +115,7 @@ export class Spotlight {
         const body = raw.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/gi, '').trim();
         request = message.timestamp >= this.baseline && !sensitive(body) && !secretPath.test(body) && !instructions.test(body)
           ? body.slice(0, 500) : '';
+        links = new Set(this.mode === 'local' ? identifiers(request).filter(id => /\d/.test(id)).slice(0, 16) : []);
       }
       if (message.role === 'assistant') {
         for (const block of message.content) {
@@ -159,7 +161,7 @@ export class Spotlight {
           const arm = !eligibleForJudge ? 'excluded' : draw < 0.05 ? 'control' :
             draw < 0.1925 ? 'structural' : 'judge';
           const mayRank = eligibleForJudge && (sample ? arm === 'judge' : this.mode === 'on');
-          const cacheKey = hash(sample ? arm : mayRank ? 'rank' : 'local', intent, text);
+          const cacheKey = hash(sample ? arm : mayRank ? 'rank' : 'local', intent, text, ...links);
           if (sample && arm === 'control') replacement = null;
           else {
             replacement = this.cache.get(cacheKey);
@@ -169,7 +171,7 @@ export class Spotlight {
               const id = randomUUID();
               let folded = syntaxView(text, intent, id);
               if (folded === undefined) {
-                const { items, render } = plan(text, intent, this.seen, mayRank);
+                const { items, render } = plan(text, intent, this.seen, mayRank, links);
                 const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
                 folded = render(id, scores, scores ? 'overflow' : false);
               }
@@ -210,6 +212,21 @@ export class Spotlight {
         } finally {
           this.inFlight.delete(key);
           gate.resolve();
+        }
+      }
+      // Rebuild one hop per result from visible lines, including on prefix replay.
+      // Never add these terms to judge intent or carry them across user turns.
+      if (links.size && links.size < 32) {
+        const prior = new Set(links);
+        for (const line of (replacement ?? text).split('\n')) {
+          if (line.length > 512 || line.includes('[spotlight_read ')) continue;
+          const ids = identifiers(line);
+          if (!ids.some(id => prior.has(id))) continue;
+          for (const id of ids) {
+            if (links.size >= 32) break;
+            links.add(id);
+          }
+          if (links.size >= 32) break;
         }
       }
       if (replacement && this.mode !== 'shadow') {
