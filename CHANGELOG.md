@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.5.0
+
+- Local mode follows identifiers across tool results in the same user turn. This helps keep related log entries, source lines and configuration records together.
+- A single short match can use a smaller excerpt. Ambiguous matches and protected diagnostics retain the normal budget. Use `spotlight_read` to recover omitted lines.
+- Added routing and dependency-repair fixtures and an OMP test that recovers earlier lines after later results fold.
+
+The smaller excerpts retained all 10 evidence chains in offline replay. Live comparisons of the earlier implementation were mixed. The final reduction in excerpt size has not been tested for end-to-end token savings. See [benchmark evidence](https://github.com/ericjuta/omp-local-spotlight/blob/v0.5.0/docs/evidence.md).
+
 ## v0.4.1
 
 Explain how local excerpt selection differs from OMP’s built-in Spotlight and Stencil’s Whiskers model. No runtime changes.
