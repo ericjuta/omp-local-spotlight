@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.3
+
+Separate setup and measurement procedures from explanations. Add [telemetry setup](docs/telemetry.md) and [OptChat check](docs/optchat-check.md) guides, move routing and dependency fixture commands into [verification](docs/verify.md), and link each guide from the README and reference. No runtime changes.
+
 ## v0.6.2
 
 Private-key material is now excluded from folding and judge requests even when its armor header is truncated. Any `-----BEGIN` marker or OpenSSH private-key body prefix is treated as sensitive, alongside existing credential patterns. Eligibility checks remain heuristic, not redaction.
