@@ -11,7 +11,7 @@ type Score = (intent: string, items: string[], signal: AbortSignal) => ReturnTyp
 const tools = ['read', 'bash', 'grep', 'find', 'glob'];
 const instructions = /(?:^|[\\/\s"'=])(?:agents?\.md|claude\.md|gemini\.md|instructions?|skills?|skill\.md|\.cursorrules|copilot-instructions\.md)(?:[.\\/\s"':?#]|$)|\bskill:\/\//i;
 const secretPath = /(?:^|[\\/\s"'=])(?:\.env|\.ssh|\.aws|\.gnupg|\.npmrc|\.netrc|auth\.json|credentials?|secrets?|id_(?:rsa|ed25519|ecdsa))\b|\.(?:pem|p12|pfx|key)\b|\b\w+:\/\//i;
-const secret = /-----BEGIN [^-\n]*PRIVATE KEY-----|\b(?:bearer|basic)\s+[\w+/.=-]{8,}|(?:password|passwd|api[_-]?key|authorization|secret|token)["']?\s*[:=]\s*\S|\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|AIza)[\w-]{8,}|:\/\/[^\s/:]+:[^\s/]+@/i;
+const secret = /-----BEGIN\b|\bb3BlbnNzaC1rZXktdjE|\b(?:bearer|basic)\s+[\w+/.=-]{8,}|(?:password|passwd|api[_-]?key|authorization|secret|token)["']?\s*[:=]\s*\S|\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|AIza)[\w-]{8,}|:\/\/[^\s/:]+:[^\s/]+@/i;
 const range = /:(?:raw\b|L?\d|[-+~]\d)|#L?\d|[?&](?:offset|limit|lines?|range)=/i;
 const maxChars = 4_000_000;
 const maxResults = 512;
