@@ -48,3 +48,31 @@ It follows identifiers on matching visible lines, one hop per eligible folded re
 up to 32 identifiers in the same user turn. A match raises line priority within the
 existing budget. It does not guarantee retention. These are development fixtures,
 not blind trials or measurements of model accuracy, latency or cost.
+
+### Multi-file repair pilots (2026-12-19)
+
+Each mode returned the exact requested replacement values on 5/5 tasks in each
+pilot. We graded values, not applied patches. Local used the fewest total tokens
+on the routing development cases, but native used the fewest on the new dependency
+cases. Local retained the full chain on both sets. That did not eliminate searches.
+
+| Task | View | Chain visible / 5 | Greps | Input | Cache reads | Output | Total tokens | Median seconds |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Routing | Vanilla | 5 | 11 | 86,115 | 126,778 | 1,117 | 214,010 | 5.45 |
+| Routing | Native | 0 | 22 | 20,135 | 87,301 | 2,280 | 109,716 | 9.43 |
+| Routing | Local | 5 | 9 | 24,521 | 43,553 | 1,132 | 69,206 | 5.79 |
+| Dependencies | Vanilla | 5 | 10 | 63,920 | 87,675 | 1,245 | 152,840 | 5.45 |
+| Dependencies | Native | 1 | 10 | 21,275 | 34,995 | 1,134 | 57,404 | 5.22 |
+| Dependencies | Local | 5 | 9 | 33,589 | 57,388 | 1,132 | 92,109 | 5.57 |
+
+`bun bench/dependencies.ts` emits synthetic CSV, lockfile and INI originals,
+views and grading keys as JSON. No model runs. The task joins a failed job to
+a library, its pinned revision and its approved stable revision. We generated
+these cases after fixing the selector, without tuning it on them.
+
+For each task we rotated mode order and sent only the intent and pre-shaped view
+to OMP `codex-lb/gpt-5.6-sol` with low reasoning and grep on the originals.
+Native means scoreFree, not Whiskers. Local replayed cumulative original results
+within one turn. Input excludes cache reads. Totals include all continuation calls.
+These small synthetic samples do not measure billing, OptChat compression or
+live extension recovery. The separate loopback tests exercise `spotlight_read`.
