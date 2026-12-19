@@ -56,3 +56,20 @@ test('ambiguous, absent, oversized or diagnostic links retain normal context', (
   }
   expect(render('ticket123 result\nERROR diagnostic')).toContain('ERROR diagnostic');
 });
+
+test('only compact uniform failure tables with a unique link', () => {
+  const rows = Array.from({ length: 240 }, (_, i) => `ticket${i},package${i},unix,failed`);
+  const render = (lines: string[], id = 'ticket123') =>
+    plan(lines.join('\n'), '', new Set(), false, new Set([id])).render('fixture');
+  const view = render(rows);
+  expect(view).toContain(rows[123]!);
+  expect(view).toContain('[spotlight_read');
+  expect(view.length).toBeLessThanOrEqual(1200);
+  expect(render(rows, 'missing123')).toEqual(rows.join('\n'));
+  for (const extra of ['ticket123,other,unix,failed', 'fatal: disk full',
+    'job0001,TypeError,unix,failed', 'job0002,other,unix,panic',
+    'job0003,"quoted,field",unix,failed', 'job0004,other,failed']) {
+    const mixed = [...rows, extra];
+    expect(render(mixed)).toEqual(mixed.join('\n'));
+  }
+});

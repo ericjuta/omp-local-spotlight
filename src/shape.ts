@@ -127,6 +127,20 @@ function sample(parts: Part[], query?: string): Chunk[] {
   return distinct.sort((a,b) => a.start - b.start);
 }
 
+// A repeated terminal status is not a separate error message per record.
+// Accept only simple, uniform tables; never infer fields from quoted CSV.
+function uniformFailures(parts: Part[]): boolean {
+  if (parts.length < 32) return false;
+  const width = parts[0]!.text.split(',').length;
+  return parts.every(({ text, line }, i) => {
+    if (line !== i + 1 || text.length > 256 || !text.endsWith(',failed')) return false;
+    const fields = text.split(',');
+    fields.pop();
+    return width >= 3 && fields.length === width - 1 &&
+      fields.every(field => /^[A-Za-z0-9_-]+$/.test(field) && !diagnostic.test(field));
+  });
+}
+
 export function plan(text: string, intent: string, seen: ReadonlySet<string>, queryWindows = false, links?: ReadonlySet<string>): {
   items: string[];
   render: (id: string, scores?: number[], reserve?: boolean | 'overflow') => string;
@@ -134,6 +148,7 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
   if (text.length <= 2400) return { items: [], render: () => text };
   const parts = partsOf(text, intent, seen);
   // Prefer linked lines and one following line for nested values. Diagnostics still win.
+  let matched = -1;
   let hits = 0;
   let compact = false;
   if (links?.size) {
@@ -142,6 +157,7 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
       part.priority = Math.max(part.priority, 20);
       const next = parts[i + 1];
       if (next && next.line === part.line + 1) next.priority = Math.max(next.priority, 15);
+      matched = i;
       hits++;
       // Only narrow a unique, short record. Repeated keys, large fragments
       // and competing diagnostics need the normal context budget.
@@ -149,7 +165,10 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
       if (hits === 8) break;
     }
   }
-  if (compact && parts.some(p => p.priority === 100)) compact = false;
+  if (compact && uniformFailures(parts)) {
+    // Keep the linked row protected even if the gap budget is exhausted.
+    for (const [i, part] of parts.entries()) part.priority = i === matched ? 100 : 1;
+  } else if (compact && parts.some(p => p.priority === 100)) compact = false;
   const chunks = sample(parts, queryWindows ? intent : undefined);
   return {
     items: chunks.map(c => c.text),

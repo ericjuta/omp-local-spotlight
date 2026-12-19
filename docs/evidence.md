@@ -89,3 +89,16 @@ Replaying the five routing and five dependency histories against the previous lo
 | Dependency repair | 30,950 | 24,014 | 5/5 |
 
 Every build CSV row says `failed`, so diagnostic protection keeps that file intact. Both sets are now development fixtures. These counts exclude prompts, recovery, cache reads and responses. They do not establish a live token advantage over native Spotlight.
+
+### Repeated status rows (offline, after v0.5.0)
+
+In local mode, a unique linked row can use the compact budget in a table
+of at least 32 short, unquoted, equal-width records ending in `,failed`.
+Other fields must be simple tokens without a recognized diagnostic. Mixed
+statuses, ambiguous links and free-form logs keep the usual policy.
+Omitted rows remain recoverable with `spotlight_read`.
+
+On the five dependency fixtures, counting joined Local views with the OMP
+shape tokenizer gave 23,996 tokens for the saved v0.5.0 trial inputs and
+7,808 for this replay. All five evidence chains remained visible. Marker IDs
+can affect counts. These are excerpt counts, not live task or billing savings.
