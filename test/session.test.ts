@@ -206,3 +206,21 @@ test('overlapping sends preserve a byte-identical folded prefix and one sampling
   const {id} = marker(bodyOf(longer, 1));
   expect(session.read(id, 1, 320)).toBe(text);
 });
+
+test('named syntax skips judge, keeps diagnostics and recovers; ambiguous and partial reads rank', async () => {
+  const source = ['// error: invalid status', ...Array.from({length: 130}, (_, n) => `export function item${n}() { return ${n}; }`)].join('\n');
+  for (const [intent, input, calls] of [
+    ['change item56', source, 0], ['compare item56 and item77', source, 1],
+    ['change item56', source + '\nfunction broken(', 1], ['find the bug', source, 1],
+  ] as const) {
+    const session = new Spotlight('on');
+    const messages = [call('s', 'read', {path: 'items.ts'}, intent), result('s', input, 'read')];
+    const view = bodyOf(await session.context(messages, rank, signal));
+    expect(session.stats.judgeCalls).toBe(calls);
+    expect(view).toContain('// error: invalid status');
+    if (!calls) expect(view).toContain('export function item56() { return 56; }');
+    const { id, start, end } = marker(view);
+    expect(session.read(id, start, end)).toBe(input.split('\n').slice(start - 1, end).join('\n'));
+    expect(bodyOf(messages)).toBe(input);
+  }
+});

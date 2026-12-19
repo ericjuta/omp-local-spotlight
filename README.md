@@ -4,6 +4,8 @@ When a command prints hundreds of lines, your coding agent may need only the err
 
 **Local by default** means this plugin makes no extra model requests. Your chat provider still receives the conversation. The optional `on` and `sample` modes send data to a judge and may cost money. No Stencil account is required.
 
+**Syntax first.** Ask for a single top-level JavaScript or TypeScript function by name. If it fits, Spotlight keeps the complete declaration and skips paid ranking. Otherwise it uses the [existing selection policy](docs/reference.md#selection-and-output-limits).
+
 **Before and after.** In the [first-result exercise](docs/first-result.md), the transcript kept a 34,080-character log. The chat model saw 7,955 characters, including markers like this one (ID shortened):
 
 ```text
@@ -21,7 +23,7 @@ The marker covers lines 110–478. In this run the model requested just lines 11
 | I want to… | Start here |
 | --- | --- |
 | Recover omitted lines without a paid model | [First result](docs/first-result.md) |
-| Install v0.3.4, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
+| Install v0.4.0, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
 | Check commands, eligibility, privacy or counters | [Reference](docs/reference.md) |
 | Understand what happens with OptChat and prompt caching | [How the layers interact](docs/cache.md) |
 | Compare selection methods | [Measurements and limits](docs/evidence.md) |

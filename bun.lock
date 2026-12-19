@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "@ericjuta/omp-local-spotlight",
+      "dependencies": {
+        "@babel/parser": "8.1.8",
+      },
       "devDependencies": {
         "@oh-my-pi/pi-ai": "19.8.2",
         "@oh-my-pi/pi-coding-agent": "19.8.2",

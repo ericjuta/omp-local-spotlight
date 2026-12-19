@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0
+
+Keep a uniquely named top-level JS/TS function intact before structural or optional judge ranking. Add @babel/parser as a runtime dependency. Preserve recovery, diagnostics, untouched controls and consent settings. Restart OMP after upgrading.
+
 ## v0.3.4
 
 Documentation only. Add a recovery example, distinguish the shipped ranking policy from benchmark variants, and align verification steps with CI. No runtime or configuration changes.

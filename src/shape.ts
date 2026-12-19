@@ -1,5 +1,5 @@
 const chunkSize = 800;
-const diagnostic = /\b(?:\w*error\d*|exception|\w+Exception|warn(?:ing)?|fatal|panic|fail(?:ed|ure)?|traceback|caused by|segmentation fault|assertion failed)\b|^\s*(?:at |✗|✕|× |not ok )/i;
+export const diagnostic = /\b(?:\w*error\d*|exception|\w+Exception|warn(?:ing)?|fatal|panic|fail(?:ed|ure)?|traceback|caused by|segmentation fault|assertion failed)\b|^\s*(?:at |✗|✕|× |not ok )/i;
 const outline = /^\s*(?:(?:(?:export|default|public|private|static|async|pub|abstract)\s+)*(?:class|interface|type|enum|function|def|fn|struct|impl|trait|func|module|namespace)\b|export\s+|(?:const|let)\s+\w+.*=>|#{1,6} |diff --git |@@ )/;
 const jsonKey = /^ {0,2}"[^"\n]+"\s*:/;
 
