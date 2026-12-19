@@ -134,16 +134,22 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
   if (text.length <= 2400) return { items: [], render: () => text };
   const parts = partsOf(text, intent, seen);
   // Prefer linked lines and one following line for nested values. Diagnostics still win.
+  let hits = 0;
+  let compact = false;
   if (links?.size) {
-    let hits = 0;
     for (const [i, part] of parts.entries()) {
       if (!identifiers(part.text).some(id => links.has(id))) continue;
       part.priority = Math.max(part.priority, 20);
       const next = parts[i + 1];
       if (next && next.line === part.line + 1) next.priority = Math.max(next.priority, 15);
-      if (++hits === 8) break;
+      hits++;
+      // Only narrow a unique, short record. Repeated keys, large fragments
+      // and competing diagnostics need the normal context budget.
+      compact = hits === 1 && part.text.length <= 256 && (next?.text.length ?? 0) <= 256;
+      if (hits === 8) break;
     }
   }
+  if (compact && parts.some(p => p.priority === 100)) compact = false;
   const chunks = sample(parts, queryWindows ? intent : undefined);
   return {
     items: chunks.map(c => c.text),
@@ -176,7 +182,7 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
       // Charge for splitting a gap, refund for joining two excerpts.
       const gap = marker(parts.length, parts.length).length + 1;
       let gaps = 1;
-      let budget = Math.min(8000, text.length * 0.28) - gap;
+      let budget = Math.min(compact ? 1200 : 8000, text.length * 0.28) - gap;
       for (const i of order) {
         const left = i > 0 && !keep.has(i - 1);
         const right = i + 1 < parts.length && !keep.has(i + 1);

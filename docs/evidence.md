@@ -76,3 +76,16 @@ Native means scoreFree, not Whiskers. Local replayed cumulative original results
 within one turn. Input excludes cache reads. Totals include all continuation calls.
 These small synthetic samples do not measure billing, OptChat compression or
 live extension recovery. The separate loopback tests exercise `spotlight_read`.
+
+### Compact linked excerpts (offline replay)
+
+Local mode caps the ordinary excerpt budget at 1,200 characters when exactly one fragment matches a tracked identifier, that fragment and its successor are each at most 256 characters, and there are no protected diagnostics. The usual smaller percentage limit still applies. A unique match is a heuristic, not proof of relevance.
+
+Replaying the five routing and five dependency histories against the previous local pilot views gave these OMP token counts for the joined file names and rendered excerpts only:
+
+| Cases | Previous | Compact | Complete chains |
+| --- | ---: | ---: | ---: |
+| Routing | 21,189 | 7,303 | 5/5 |
+| Dependency repair | 30,950 | 24,014 | 5/5 |
+
+Every build CSV row says `failed`, so diagnostic protection keeps that file intact. Both sets are now development fixtures. These counts exclude prompts, recovery, cache reads and responses. They do not establish a live token advantage over native Spotlight.

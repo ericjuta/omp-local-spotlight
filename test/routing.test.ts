@@ -1,3 +1,4 @@
+import { plan } from '../src/shape.ts';
 import { expect, test } from 'bun:test';
 import { routingCases } from '../bench/routing.ts';
 import { Spotlight } from '../src/session.ts';
@@ -21,6 +22,7 @@ for (const { target, files, intent } of routingCases()) {
       const view = current!.at(-1)!;
       expect(view).toContain('[spotlight_read id=');
       expect(view.length).toBeLessThan(text.length * 0.3);
+      expect(view.length).toBeLessThanOrEqual(1200);
       for (const token of expected[views.length]!) expect(view.includes(token)).toBe(true);
       views.push(view);
     }
@@ -42,4 +44,15 @@ test('a new user turn discards links from earlier results', async () => {
   if (route?.role !== 'toolResult' || route.content[0]?.type !== 'text') throw Error('Missing route view');
   expect(route.content[0].text).toContain('[spotlight_read id=');
   expect(route.content[0].text.includes(target.customer)).toBe(false);
+});
+
+test('ambiguous, absent, oversized or diagnostic links retain normal context', () => {
+  const lines = Array.from({ length: 500 }, (_, i) => `record${i} field=background`);
+  const render = (extra: string) => plan([...lines, extra].join('\n'), '', new Set(), false,
+    new Set(['ticket123'])).render('fixture');
+  for (const extra of ['unrelated', 'ticket123 a\nticket123 b', `ticket123 ${'x'.repeat(300)}`,
+    'ticket123 result\nERROR diagnostic']) {
+    expect(render(extra).length).toBeGreaterThan(2400);
+  }
+  expect(render('ticket123 result\nERROR diagnostic')).toContain('ERROR diagnostic');
 });
