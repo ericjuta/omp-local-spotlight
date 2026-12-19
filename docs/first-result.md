@@ -5,7 +5,7 @@ You will watch a scripted chat model request a large log and read back three lin
 ## Start in an empty directory
 
 ```sh
-git clone --depth 1 --branch v0.6.1 https://github.com/ericjuta/omp-local-spotlight.git
+git clone --depth 1 --branch v0.6.2 https://github.com/ericjuta/omp-local-spotlight.git
 cd omp-local-spotlight
 bun install --frozen-lockfile
 ```
