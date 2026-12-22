@@ -8,7 +8,8 @@ import { identifiers, plan } from './shape.ts';
 export type Mode = 'off' | 'shadow' | 'local' | 'on' | 'sample';
 type Messages = ContextEvent['messages'];
 type Score = (intent: string, items: string[], signal: AbortSignal) => ReturnType<typeof rank>;
-const tools = ['read', 'bash', 'grep', 'find', 'glob'];
+export const supported = ['read', 'bash', 'grep', 'find', 'glob'];
+export class RecoveryError extends Error {}
 const instructions = /(?:^|[\\/\s"'=])(?:agents?\.md|claude\.md|gemini\.md|instructions?|skills?|skill\.md|\.cursorrules|copilot-instructions\.md)(?:[.\\/\s"':?#]|$)|\bskill:\/\//i;
 const secretPath = /(?:^|[\\/\s"'=])(?:\.env|\.ssh|\.aws|\.gnupg|\.npmrc|\.netrc|auth\.json|credentials?|secrets?|id_(?:rsa|ed25519|ecdsa))\b|\.(?:pem|p12|pfx|key)\b|\b\w+:\/\//i;
 const secret = /-----BEGIN\b|\bb3BlbnNzaC1rZXktdjE|\b(?:bearer|basic)\s+[\w+/.=-]{8,}|(?:password|passwd|api[_-]?key|authorization|secret|token)["']?\s*[:=]\s*\S|\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|AIza)[\w-]{8,}|:\/\/[^\s/:]+:[^\s/]+@/i;
@@ -21,7 +22,7 @@ function sensitive(value: string) {
 }
 
 function eligible(name: string, call?: ToolCall) {
-  if (!tools.includes(name) || (call && call.name !== name)) return false;
+  if (!supported.includes(name) || (call && call.name !== name)) return false;
   const args = call?.arguments ?? {};
   if (name === 'read') {
     if (typeof args.path !== 'string' || !args.path || range.test(args.path)) return false;
@@ -42,10 +43,14 @@ export class Spotlight {
     results: 0, projected: 0, applied: 0, inputChars: 0, outputChars: 0,
     projectedChars: 0, savedChars: 0, projectedTokens: 0, savedTokens: 0,
     prefixReuses: 0, joined: 0, judgeCalls: 0, judgeMs: 0, costUsd: 0, fallbacks: 0, cacheHits: 0, reads: 0,
+    readFailures: 0, readChars: 0,
   };
   readonly arms = Object.fromEntries(['control', 'structural', 'judge', 'excluded'].map(name =>
     [name, { results: 0, inputChars: 0, savedChars: 0, reads: 0 }]));
+  readonly tools = Object.fromEntries(supported.map(name =>
+    [name, { applied: 0, savedChars: 0, reads: 0, readChars: 0 }]));
   private readonly owners = new Map<string, string>();
+  private readonly sources = new Map<string, string>();
   private readonly inFlight = new Map<string, Promise<void>>();
   private readonly history = new Map<string, string | null>();
   private readonly cache = new Map<string, string | null>();
@@ -57,15 +62,36 @@ export class Spotlight {
 
   read(id: string, start: number, end: number): string {
     const original = this.originals.get(id);
-    if (!original) throw new Error('Unknown Spotlight result');
-    const lines = original.split('\n');
-    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end < start || end > lines.length) {
-      throw new RangeError('Invalid Spotlight line range');
+    if (!original) {
+      this.stats.readFailures++;
+      throw new RecoveryError('Unknown Spotlight id. Copy it exactly from a marker in this session, or rerun the source tool.');
     }
+    const lines = original.split('\n');
+    if (original.endsWith('\n')) lines.pop();
+    const count = lines.length;
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end < start) {
+      this.stats.readFailures++;
+      throw new RecoveryError(`Invalid line range. Use 1 <= start <= end; this result has ${count} lines.`);
+    }
+    if (start > count) {
+      this.stats.readFailures++;
+      throw new RecoveryError(`Line ${start} is past the end. This result has ${count} lines.`);
+    }
+    const clamped = end > count;
+    const text = lines.slice(start - 1, Math.min(end, count)).join('\n');
     this.stats.reads++;
+    this.stats.readChars += text.length;
+    const tool = this.sources.get(id);
+    if (tool) {
+      const group = this.tools[tool];
+      if (group) {
+        group.reads++;
+        group.readChars += text.length;
+      }
+    }
     const owner = this.owners.get(id);
     if (owner) this.arms[owner].reads++;
-    return lines.slice(start - 1, end).join('\n');
+    return clamped ? `${text}\n[spotlight_read: returned lines ${start}-${count}; this result has ${count} lines]` : text;
   }
 
   private async judge(score: Score, intent: string, items: string[], signal: AbortSignal, deadline: number) {
@@ -179,7 +205,10 @@ export class Spotlight {
               this.cache.set(cacheKey, replacement);
               if (replacement) {
                 if (sample) this.owners.set(id, arm);
-                if (this.mode !== 'shadow') this.originals.set(id, text);
+                if (this.mode !== 'shadow') {
+                  this.originals.set(id, text);
+                  this.sources.set(id, message.toolName);
+                }
                 this.retained += this.mode === 'shadow' ? replacement.length : text.length;
                 for (const line of replacement.split('\n')) {
                   if (this.seen.size >= 4096) break;
@@ -206,6 +235,11 @@ export class Spotlight {
               stats.applied++;
               stats.savedChars = stats.projectedChars;
               stats.savedTokens = stats.projectedTokens;
+              const group = this.tools[message.toolName];
+              if (group) {
+                group.applied++;
+                group.savedChars += text.length - replacement.length;
+              }
             }
           }
           stats.outputChars = stats.inputChars - stats.savedChars;

@@ -40,13 +40,17 @@ Sizes below are UTF-16 code units, not tokens. A window is a group of adjacent l
 
 The selector favors recognized diagnostics, intent terms, declaration lines, JSON keys and boundary lines. It suppresses exact repeats and some previously seen lines. It does not parse an AST or guarantee valid JSON. A very long line can appear in fragments. Marker line numbers refer to the hook's input, not file line numbers.
 
-`spotlight_read({id, start, end})` returns the requested original lines, 1-based and inclusive. Read small ranges. A marker on a fragmented line refers to the whole line. The tool cannot restore bytes already removed by the host, another extension or the source tool. A mode change, session switch, clear, branch, tree navigation or shutdown clears recovery handles. Expired or invalid handles return `Spotlight text unavailable.` Rerun a narrow source read if necessary.
+`spotlight_read({id, start, end})` returns the requested original lines, 1-based and inclusive. Read small ranges. A marker on a fragmented line refers to the whole line. The tool cannot restore bytes already removed by the host, another extension or the source tool. A trailing newline does not add an extra line.
+
+If `end` is past the last line, the tool returns the lines from `start` to the last line, then a note such as `[spotlight_read: returned lines 1-320; this result has 320 lines]`. An unknown id returns `Unknown Spotlight id. Copy it exactly from a marker in this session, or rerun the source tool.` A non-integer range, a `start` below 1 or an `end` before `start` returns `Invalid line range. Use 1 <= start <= end; this result has N lines.` A `start` past the last line returns `Line N is past the end. This result has M lines.`
+
+A mode change, session switch, clear, branch, tree navigation or shutdown clears recovery handles. `Spotlight text unavailable.` appears when the recovery tool is inactive, the session state is missing or changed, or the request was aborted. Rerun a narrow source read if necessary.
 
 Selections stay stable on replay. The session caches equal intent and text in separate ranked and local groups. New work stops at 512 decisions or the four-million-character retention budget instead of evicting active recovery handles. An activation change discards the cache.
 
 ## Counters
 
-`results`, `inputChars` and `outputChars` count processed decisions, not every replay. `projected` counts possible folds; `applied` counts replacements selected in active modes. `projectedTokens` and `savedTokens` divide the character delta by four. They exclude the recovery schema, follow-up requests and provider cache effects. `cacheHits` counts reuse across calls and `reads` counts successful recovery requests.
+`results`, `inputChars` and `outputChars` count processed decisions, not every replay. `projected` counts possible folds; `applied` counts replacements selected in active modes. `projectedTokens` and `savedTokens` divide the character delta by four. They exclude the recovery schema, follow-up requests and provider cache effects. `cacheHits` counts reuse across calls. `reads` counts successful recovery requests, including clamped ones; `readFailures` counts rejected requests. `readChars` counts original characters returned, excluding the clamp note. Per-tool counters report `applied`, `savedChars`, `reads` and `readChars` for `read`, `bash`, `grep`, `find` and `glob`.
 
 `judgeCalls` counts attempts, including failures before the network. `judgeMs` sums time spent waiting. `fallbacks` includes exhausted budgets. `costUsd` uses reported cost, then host model rates with reported or estimated tokens. Missing prices and failed requests can undercount. This is neither a billing meter nor a spending cap.
 

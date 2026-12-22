@@ -1,7 +1,7 @@
 import { appendFileSync, closeSync, openSync, constants, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
-import type { Spotlight, Mode } from './session.ts';
+import { supported, type Spotlight, type Mode } from './session.ts';
 
 const count = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : 0;
 const day = () => new Date().toISOString().slice(0, 10);
@@ -15,11 +15,19 @@ export class Metrics {
     const m = message as { role?: unknown; provider?: unknown; usage?: {input?: number; output?: number; cacheRead?: number; cacheWrite?: number; cost?: {total?: number}} };
     if (m.role !== 'assistant') return;
     const totals: Record<string, number> = {};
-    for (const key of ['applied','savedChars','judgeCalls','judgeMs','costUsd','fallbacks','reads','cacheHits','prefixReuses','joined'] as const) totals[key] = spotlight.stats[key];
+    for (const key of ['applied','savedChars','judgeCalls','judgeMs','costUsd','fallbacks','reads','readFailures','readChars','cacheHits','prefixReuses','joined'] as const) totals[key] = spotlight.stats[key];
     for (const arm of ['control','structural','judge','excluded']) {
       for (const key of ['results','inputChars','savedChars','reads'] as const) totals[`${arm}_${key}`] = spotlight.arms[arm]![key];
     }
-    const delta = Object.fromEntries(Object.entries(totals).map(([k,v]) => [k,count(v - (this.previous[k] ?? 0))]));
+    for (const tool of supported) {
+      for (const key of ['applied','savedChars','reads','readChars'] as const) totals[`${tool}_${key}`] = spotlight.tools[tool][key];
+    }
+    const delta: Record<string, number> = Object.fromEntries(Object.entries(totals).map(([k,v]) => [k,count(v - (this.previous[k] ?? 0))]));
+    for (const tool of supported) {
+      for (const key of ['applied','savedChars','reads','readChars'] as const) {
+        if (delta[`${tool}_${key}`] === 0) delete delta[`${tool}_${key}`];
+      }
+    }
     this.previous = totals;
     try {
       if (readFileSync(join(this.root,'telemetry'),'utf8').trim() !== 'local-v1') return;
@@ -52,12 +60,18 @@ export class Metrics {
           const t = rows.get(key) ?? {turns:0};
           t.turns++;
           for (const k of ['input','read','write','output','reportedUsd','costUsd','judgeCalls','fallbacks','reads','savedChars']) t[k] = (t[k] ?? 0) + count(row[k]);
-          for (const k of ['judgeMs','cacheHits','prefixReuses','joined']) {
+          for (const k of ['judgeMs','cacheHits','prefixReuses','joined','readFailures','readChars']) {
             if (typeof row[k] === 'number') t[k] = (t[k] ?? 0) + count(row[k]);
           }
           for (const arm of ['control','structural','judge','excluded']) {
             for (const field of ['results','inputChars','savedChars','reads']) {
               const k = `${arm}_${field}`;
+              if (count(row[k])) t[k] = (t[k] ?? 0) + count(row[k]);
+            }
+          }
+          for (const tool of supported) {
+            for (const field of ['applied','savedChars','reads','readChars']) {
+              const k = `${tool}_${field}`;
               if (count(row[k])) t[k] = (t[k] ?? 0) + count(row[k]);
             }
           }

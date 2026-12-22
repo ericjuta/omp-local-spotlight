@@ -84,6 +84,9 @@ test('shadow projects locally, off bypasses, local folds only new results and re
   expect(await h.context(history(1))).toBeUndefined();
   const marker = await fold(h);
   expect(await h.read(marker)).toContain(output.split('\n')[marker.start - 1]!);
+  expect(await h.run('debug')).toContain('"read_applied":1');
+  expect(await h.read({ id: marker.id, start: 1, end: 9999 })).toBe(`${output}\n[spotlight_read: returned lines 1-500; this result has 500 lines]`);
+  expect(await h.read({ id: 'missing-id', start: 1, end: 1 })).toBe('Unknown Spotlight id. Copy it exactly from a marker in this session, or rerun the source tool.');
   await h.run('off');
   expect(await h.context()).toBeUndefined();
   expect(h.pi.tools).toEqual(['bash', 'read']);

@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { ExtensionAPI, ExtensionContext } from '@oh-my-pi/pi-coding-agent';
 import { rank, resolveJudge } from './src/judge.ts';
-import { Spotlight, type Mode } from './src/session.ts';
+import { RecoveryError, Spotlight, type Mode } from './src/session.ts';
 
 const clef = 'cloudflare-workers-ai/@cf/cloudflare/clef-2';
 const startupModes: Record<Mode, true> = { shadow: true, local: true, sample: true, on: true, off: true };
@@ -98,6 +98,11 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank, initial =
       }
       if (action === 'debug' || action === 'stats') {
         const counters = Object.entries(state.spotlight.stats).filter(([, value]) => Number.isFinite(value));
+        for (const [tool, group] of Object.entries(state.spotlight.tools)) {
+          for (const [key, value] of Object.entries(group)) {
+            if (value) counters.push([`${tool}_${key}`, value]);
+          }
+        }
         if (state.mode === 'sample') {
           for (const [arm, group] of Object.entries(state.spotlight.arms)) {
             for (const [key, value] of Object.entries(group)) counters.push([`${arm}_${key}`, value]);
@@ -122,7 +127,10 @@ export default function spotlightLocal(pi: ExtensionAPI, score = rank, initial =
       try {
         const state = current;
         if (state && !signal?.aborted && available(ctx, state)) text = state.spotlight.read(id, start, end);
-      } catch { /* Do not disclose host errors or data from another session. */ }
+      } catch (error) {
+        if (error instanceof RecoveryError) text = error.message;
+        /* Other errors keep the generic message and do not disclose host state or another session's data. */
+      }
       return { content: [{ type: 'text', text }], details: {} };
     },
   });
