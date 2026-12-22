@@ -212,7 +212,8 @@ export class Spotlight {
               const id = randomUUID();
               let folded = syntaxView(text, intent, id);
               if (folded === undefined) {
-                const { items, render } = plan(text, intent, mayRank ? this.sharedSeen : this.seen, mayRank);
+                const known = mayRank || (sample && eligibleForJudge) ? this.sharedSeen : this.seen;
+                const { items, render } = plan(text, intent, known, mayRank);
                 const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
                 folded = render(id, scores, scores ? 'overflow' : false);
               }

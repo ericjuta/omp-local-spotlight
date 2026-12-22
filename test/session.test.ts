@@ -169,6 +169,23 @@ test('blocked results do not change what a later allowed result sends', async ()
   expect(sent).toHaveLength(3);
   expect(sent[1]).toEqual(sent[0]!);
   expect(sent[2]).toEqual(sent[0]!);
+
+  // In sample mode an unranked structural result must not pass the influence on.
+  let seed = 7;
+  const draw = (n: number) => (seed = seed * 16807 % 2147483647) % n;
+  const pool = Array.from({ length: 500 }, () => `${draw(1e9).toString(36)} ${'detail '.repeat(1 + draw(8))}`);
+  const body = () => Array.from({ length: 420 }, () => pool[draw(pool.length)]).join('\n');
+  for (let trial = 0; trial < 40; trial++) {
+    const [blocked, structural, judged] = [body(), body(), body()];
+    sent.length = 0;
+    for (const before of [[], pair('blocked', `${blocked}\npassword=hunter2`)]) {
+      const draws = [0.1, 0.9];
+      const session = new Spotlight('sample', 0, () => draws.shift()!);
+      await session.context([...before, ...pair('structural', structural), ...pair('judged', judged)], score, signal);
+    }
+    expect(sent).toHaveLength(2);
+    expect(sent[1]).toEqual(sent[0]!);
+  }
 });
 
 test('failure or malformed scores produce a stable structural fold', async () => {
