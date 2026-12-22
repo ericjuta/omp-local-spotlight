@@ -10,24 +10,24 @@ For example, after a long test run, the chat model might see the failure and a f
 
 **Syntax first.** Ask for a single top-level JavaScript or TypeScript function by name. If it fits, Spotlight keeps the complete declaration and skips paid ranking. Otherwise it uses the [existing selection policy](docs/reference.md#selection-and-output-limits).
 
-**Before and after.** In the [first-result exercise](docs/first-result.md), the transcript kept a 34,080-character log. The chat model saw 7,955 characters, including markers like this one (ID shortened):
+**Before and after.** In the [first-result exercise](docs/first-result.md), the transcript kept a 34,080-character log. The chat model saw 7,994 characters, including markers like this one (ID shortened):
 
 ```text
-0109 telemetry station=alpine temperature=18 humidity=58 status=normal
-[spotlight_read id=… start=110 end=478]
-0479 telemetry station=alpine temperature=19 humidity=68 status=normal
+0009 telemetry station=alpine temperature=26 humidity=48 status=normal
+[spotlight_read id=… start=10 end=40]
+0041 telemetry station=alpine temperature=22 humidity=50 status=normal
 ```
 
-The marker covers lines 110–478. In this run the model requested just lines 110–112 by ID. A mode change or session reset clears those handles.
+The marker covers lines 10–40; a second marker covers lines 50–80. In this run the model requested just lines 10–12 by ID. A mode change or session reset clears those handles.
 
 **With OptChat**, the chat model can see a shorter result while the compressor still receives the original. [See what the integration test checks](docs/optchat-check.md) and [why the original stays available to compression](docs/optchat.md).
 
-**With optional judge ranking**, the new selection kept 14 of 18 annotated lines visible on six coding questions, up from 7. It cut tool-result tokens by 65.3% instead of 67.4%. The [Clef 2 replay](docs/public-benchmark.md#puppeteer-cdp-validation) measures visible evidence, not coding accuracy or cost.
+**With optional judge ranking**, the shipped policy kept 17 of 18 annotated lines visible on six coding questions, up from 7 with the v0.3.2 selector. It cut tool-result tokens by 67.47%, against 67.41% for that v0.3.2 baseline. The [Clef 2 replay](docs/public-benchmark.md#puppeteer-cdp-validation) measures visible evidence, not coding accuracy or cost.
 
 | I want to… | Start here |
 | --- | --- |
 | Recover omitted lines without a paid model | [First result](docs/first-result.md) |
-| Install v0.6.3, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
+| Install v0.6.4, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
 | Check commands, eligibility, privacy or counters | [Reference](docs/reference.md) |
 | Understand what happens with OptChat and prompt caching | [How the layers interact](docs/cache.md) |
 | Compare selection methods | [Measurements and limits](docs/evidence.md) |

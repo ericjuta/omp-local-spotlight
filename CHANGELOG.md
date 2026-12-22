@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.4
+
+Excerpts now spread across the whole output, so the end of a long result is less likely to disappear. In replay of recorded sessions, folds that hid almost all of the last quarter fell from 214 to 92, while folds that hid almost all of the first quarter rose from 37 to 51. Shell section headers and their first content line are protected when a result has at most 12 headers; diffs and test logs with more headers get no special handling. A recovery marker is never longer than the text it hides, so shorter gaps are shown in full.
+
+`spotlight_read` returns the lines that exist when `end` is past the last line, plus a note with the real count; an unknown ID now has its own message. Telemetry adds failed reads, recovered characters and per-tool counters; see [telemetry counters](docs/metrics.md). Add offline session replay with `bun bench/replay.ts`; see [verification](docs/verify.md). CI now also runs on `main` and release tags. In the six-question CDP check, the shipped policy kept 17 of 18 annotated lines visible, up from 14 in v0.6.3, and saved 67.47% of tool-result tokens, up from 65.29%. Judge eligibility, consent and modes are unchanged.
+
 ## v0.6.3
 
 Separate setup and measurement procedures from explanations. Add [telemetry setup](docs/telemetry.md) and [OptChat check](docs/optchat-check.md) guides, move routing and dependency fixture commands into [verification](docs/verify.md), and link each guide from the README and reference. No runtime changes.

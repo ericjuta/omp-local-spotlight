@@ -5,7 +5,7 @@ You will watch a scripted chat model request a large log and read back three lin
 ## Start in an empty directory
 
 ```sh
-git clone --depth 1 --branch v0.6.3 https://github.com/ericjuta/omp-local-spotlight.git
+git clone --depth 1 --branch v0.6.4 https://github.com/ericjuta/omp-local-spotlight.git
 cd omp-local-spotlight
 bun install --frozen-lockfile
 ```
@@ -22,9 +22,9 @@ OMP_BIN=./node_modules/.bin/omp bun smoke/host.ts
 Look for a final line like this. Counts and line numbers can differ.
 
 ```json
-{"ok":true,"original":34080,"folded":7955,"start":110,"end":112}
+{"ok":true,"original":34080,"folded":7994,"start":10,"end":12}
 ```
 
-Compare `original` with `folded`. The transcript kept about 34,000 characters. The model saw about 8,000. Now look at `start` and `end`: the model asked `spotlight_read` for lines 110 through 112. The script checked those lines against the original before printing `ok`.
+Compare `original` with `folded`. The transcript kept about 34,000 characters. The model saw about 8,000. Now look at `start` and `end`: the model asked `spotlight_read` for lines 10 through 12. The script checked those lines against the original before printing `ok`.
 
 You have verified recovery of the requested lines without changing your regular sessions. [Install the plugin](install.md) when you want to use it in OMP.

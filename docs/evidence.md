@@ -4,13 +4,27 @@
 
 ## Evidence visible before recovery
 
-On [six Puppeteer CDP questions](public-benchmark.md#puppeteer-cdp-validation), judge-ranked results kept 14 of 18 annotated lines visible, up from 7 with the previous selector. Four questions had all three lines visible, up from one. The model received more text: the reduction in tool-result tokens fell from 67.41% to 65.29%. This result does not describe structural local mode.
+On [six Puppeteer CDP questions](public-benchmark.md#puppeteer-cdp-validation), the shipped judge-ranked policy kept 17 of 18 annotated lines visible, up from 7 with the v0.3.2 selector. Five questions had all three lines visible, up from one. The reduction in tool-result tokens rose from 67.41% to 67.47%. This result does not describe structural local mode.
 
 The [earlier comparisons](public-benchmark.md#earlier-ten-question-comparison) use different files and selection policies. The native comparison uses score-free rules, not a live Stencil judge. Neither test measures whether a model solved the task.
 
+## Replay of recorded sessions
+
+An offline replay of one person's recorded OMP sessions (67 sessions, 634 folds, 3,676,446 input characters) with the judge disabled covers structural folding only. It measures what stays visible after folding, not task quality or speed.
+
+| Measure | v0.6.3 | v0.6.4 |
+| --- | ---: | ---: |
+| Output characters | 1,031,820 | 1,029,756 |
+| Markers no shorter than the hidden text | 732 | 0 |
+| Folds keeping under 5% of the last quarter | 214 | 92 |
+| Folds keeping under 5% of the first quarter | 37 | 51 |
+| Shell sections with no visible content | 103 of 337 | 32 of 337 |
+
+Folds that almost hide the last quarter fell sharply, and fewer shell sections appear with no body line visible. More folds almost hide the first quarter than before, and total output size changed little.
+
 ## Synthetic incident log
 
-The [retention test](../bench/retention.ts) asks two questions about one development log. Structural folding kept 1 of 8 answer lines visible. A simulated synonym scorer kept 8 of 8. The test checks that every omitted range can be recovered exactly. A separate live Clef 2 run kept 4/4 for each question at 72.4% character reduction. Its two batches took 337 and 163 ms (estimated $0.00144 total).
+The [retention test](../bench/retention.ts) asks two questions about one development log. Structural folding kept 0 of 8 answer lines visible. A simulated synonym scorer kept 8 of 8. The test checks that every omitted range can be recovered exactly. Folds were 5,002–5,063 characters, saving 72.2–72.6% including markers and excluding recovery reads. An earlier live Clef 2 run kept 4/4 for each question at 72.4% character reduction; its two batches took 337 and 163 ms (estimated $0.00144 total).
 
 ## Synthetic result sizes
 
@@ -20,9 +34,9 @@ The table shows OMP tokenizer counts for the **rendered tool result only**. All 
 
 | Synthetic output | Original | Native score-free | Local | Clef 2 replay | Live batch latency |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| TypeScript | 6,834 | 141 | 1,328 | 1,316 | 235 ms |
-| Worker log | 5,393 | 197 | 1,589 | 1,632 | 234 ms |
-| JSON | 8,996 | 181 | 1,410 | 1,412 | 310 ms |
+| TypeScript | 6,834 | 141 | 1,164 | 1,011 | 235 ms |
+| Worker log | 5,393 | 197 | 1,719 | 1,690 | 234 ms |
+| JSON | 8,996 | 181 | 1,341 | 1,407 | 310 ms |
 
 **Native score-free produced the shortest outputs.** The extension kept more surrounding material. Clef changed selection, but these three fixtures do not establish a quality improvement over local rules. We did not measure end-to-end task success, Nexus usage, cache hit rates or real billing.
 
