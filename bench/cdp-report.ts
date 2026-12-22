@@ -3,7 +3,7 @@ import scores from './cdp-scores.json';
 import {cases,hash} from './cdp.ts';
 const base='../node_modules/@oh-my-pi/pi-coding-agent/src/spotlight/shape';
 const {countTokens}=await import(`${base}/shape.ts`);
-for(const [arm,reserve,expected] of [[0,false,7],[1,false,8],[1,true,14],[1,'overflow',14]] as const){
+for(const [arm,reserve,expected] of [[0,false,9],[1,false,14],[1,true,15],[1,'overflow',17]] as const){
  let longest=0;
  let sampled=0,kept=0,complete=0,input=0,output=0;
  const rows=[];

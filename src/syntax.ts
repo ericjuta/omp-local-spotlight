@@ -23,7 +23,10 @@ export function syntaxView(text: string, intent: string, id: string): string | u
   const out: string[] = [];
   let gap = 0;
   function flush(end: number) {
-    if (gap) out.push(`[spotlight_read id=${id} start=${gap} end=${end}]`);
+    if (!gap) return;
+    const marker = `[spotlight_read id=${id} start=${gap} end=${end}]`;
+    const hidden = lines.slice(gap - 1, end).join('\n');
+    out.push(hidden.length > marker.length ? marker : hidden);
     gap = 0;
   }
   for (const [index, line] of lines.entries()) {

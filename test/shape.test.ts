@@ -39,8 +39,9 @@ test('folds repeats and already seen raw lines without changing caller state', (
   const known = '   already read   ';
   const seen = new Set([known]);
   const text = [known, ...Array(500).fill('heartbeat'), 'done'].join('\n');
+  // The known line is shorter than a marker, so hiding it would cost more.
   expect(plan(text, '', seen).render('r')).toBe([
-    '[spotlight_read id=r start=1 end=1]', 'heartbeat',
+    known, 'heartbeat',
     '[spotlight_read id=r start=3 end=501]', 'done',
   ].join('\n'));
   expect([...seen]).toEqual([known]);
@@ -84,6 +85,60 @@ test('pretty JSON retains top-level fields; single-line JSON gaps point to line 
   expect(compact).toContain('[spotlight_read id=one start=1 end=1]');
   expect(compact.startsWith('{"events":[')).toBe(true);
   expect(compact.endsWith('"cursor":"next-page"}')).toBe(true);
+});
+
+test('uniform output keeps lines from every part, not just the top', () => {
+  const lines = log.split('\n');
+  const kept = new Set(plan(log, '', new Set()).render('x'.repeat(36)).split('\n'));
+  for (let quarter = 0; quarter < 4; quarter++) {
+    const part = lines.slice(quarter * 300, (quarter + 1) * 300);
+    expect(part.filter(line => kept.has(line)).length / part.length).toBeGreaterThan(0.12);
+  }
+});
+
+test('many intent matches at the top cannot hide the end', () => {
+  const top = Array.from({ length: 600 }, (_, i) => `sample match ${i} payload`);
+  const tail = Array.from({ length: 200 }, (_, i) => `closing entry ${i} done`);
+  const view = plan([...top, ...tail].join('\n'), 'sample', new Set()).render('x'.repeat(36));
+  expect(tail.filter(line => view.split('\n').includes(line)).length).toBeGreaterThan(5);
+});
+
+test('each shell section keeps its header and first line, even when seen before', () => {
+  const names = ['status', 'package', 'plugins', 'runs'];
+  const text = names.map(name => [`=== ${name}`, '', `${name} answer`,
+    ...Array.from({ length: 120 }, (_, i) => `${name} detail ${i} of the listing`)].join('\n')).join('\n');
+  const view = plan(text, 'status', new Set(['=== plugins'])).render('x'.repeat(36)).split('\n');
+  for (const name of names) {
+    expect(view).toContain(`=== ${name}`);
+    expect(view).toContain(`${name} answer`);
+  }
+});
+
+test('header-like records and long section lines do not crowd out intent matches', () => {
+  const id = 'x'.repeat(36);
+  const go = Array.from({ length: 300 }, (_, i) => [`=== RUN   TestCase${i}`,
+    `    case_test.go:${i}: ${i % 50 === 25 ? 'timeout after' : 'finished in'} ${i}ms`,
+    `--- PASS: TestCase${i} (0.0${i}s)`]).flat();
+  const log = plan(go.join('\n'), 'Checking timeout', new Set()).render(id).split('\n');
+  for (const line of go.filter(line => line.includes('timeout'))) expect(log).toContain(line);
+
+  const settings = Array.from({ length: 150 }, (_, i) => `setting_${i} = ${i % 30 === 15 ? 'timeout' : 'value'}_${i}`);
+  const json = JSON.stringify(Array.from({ length: 900 }, (_, i) => ({ item: i, state: 'ready' })));
+  const api = plan(['=== api', json, '=== config', ...settings].join('\n'), 'Checking timeout', new Set())
+    .render(id).split('\n');
+  for (const line of settings.filter(line => line.includes('timeout'))) expect(api).toContain(line);
+});
+
+test('no marker is longer than the text it hides', () => {
+  const lines = Array.from({ length: 400 }, (_, i) => i % 3 ? `row ${i} with ordinary padding text` : '');
+  lines[200] = 'ERROR first'; lines[202] = 'ERROR second';
+  const text = lines.join('\n');
+  const markers = Array.from(plan(text, 'row', new Set()).render('x'.repeat(36))
+    .matchAll(/^\[spotlight_read id=x+ start=(\d+) end=(\d+)\]$/gm));
+  expect(markers.length).toBeGreaterThan(0);
+  for (const [marker, start, end] of markers) {
+    expect(lines.slice(Number(start) - 1, Number(end)).join('\n').length).toBeGreaterThan(marker.length);
+  }
 });
 
 test('window reservations never displace mandatory diagnostics', () => {

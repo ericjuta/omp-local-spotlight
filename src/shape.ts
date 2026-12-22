@@ -6,6 +6,8 @@ const chunkSize = 800;
 export const diagnostic = /\b(?:\w*error\d*|exception|\w+Exception|warn(?:ing)?|fatal|panic|fail(?:ed|ure)?|traceback|caused by|segmentation fault|assertion failed)\b|^\s*(?:at |✗|✕|× |not ok )/i;
 const outline = /^\s*(?:(?:(?:export|default|public|private|static|async|pub|abstract)\s+)*(?:class|interface|type|enum|function|def|fn|struct|impl|trait|func|module|namespace)\b|export\s+|(?:const|let)\s+\w+.*=>|#{1,6} |diff --git |@@ )/;
 const jsonKey = /^ {0,2}"[^"\n]+"\s*:/;
+// Separators that split one shell result into named parts, e.g. `=== tests`.
+const heading = /^\s*(?:={2,}|-{3,})/;
 
 type Part = { text: string; line: number; priority: number };
 type Chunk = { start: number; end: number; text: string; priority: number };
@@ -18,10 +20,19 @@ function partsOf(text: string, intent: string, seen: ReadonlySet<string>): Part[
   const parts: Part[] = [];
   const lines = text.split('\n');
   if (lines.at(-1) === '') lines.pop();
+  // Diffs and test logs start most records with the same characters. Protect
+  // headers only when they are few enough to leave room for everything else.
+  const sectioned = lines.filter(line => heading.test(line)).length <= 12;
+  let opening = false;
   for (const [i, raw] of lines.entries()) {
     const repeat = unique.has(raw);
     const known = seen.has(raw);
     unique.add(raw);
+    const head = sectioned && heading.test(raw);
+    // The first nonblank line shows what a section holds, not just that it exists.
+    const lead = opening && !head && !!raw.trim();
+    if (head) opening = true;
+    else if (lead) opening = false;
     let start = 0;
     do {
       let end = Math.min(start + chunkSize, raw.length);
@@ -30,8 +41,10 @@ function partsOf(text: string, intent: string, seen: ReadonlySet<string>): Part[
       const lower = value.toLowerCase();
       let priority = 0;
       if (!repeat && diagnostic.test(value)) priority = 100;
+      else if (!repeat && head) priority = 20;
       else if (!repeat && !known && value.trim()) {
-        if (terms.some(term => lower.includes(term))) priority = 6;
+        if (lead && !start) priority = 19;
+        else if (terms.some(term => lower.includes(term))) priority = 6;
         else if (outline.test(value)) priority = 5;
         else if (jsonKey.test(value)) priority = 3;
         else priority = 1;
@@ -170,6 +183,18 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
     for (const [i, part] of parts.entries()) part.priority = i === matched ? 100 : 1;
   } else if (compact && parts.some(p => p.priority === 100)) compact = false;
   const chunks = sample(parts, queryWindows ? intent : undefined);
+  // Split the output into equal regions, about one per 400 characters of target.
+  // Each gets a share below, so the end of a long result cannot disappear.
+  const target = Math.min(compact ? 1200 : 8000, text.length * 0.28);
+  const regions = Math.max(2, Math.min(12, Math.round(target / 400)));
+  const region: number[] = [];
+  const depth: number[] = [];
+  let offset = 0;
+  for (const [i, part] of parts.entries()) {
+    region.push(Math.min(regions - 1, Math.floor(offset * regions / text.length)));
+    depth.push(i > 0 && region[i] === region[i - 1] ? depth[i - 1]! + 1 : 0);
+    offset += part.text.length + 1;
+  }
   return {
     items: chunks.map(c => c.text),
     render: function render(id: string, scores?: number[], reserve: boolean | 'overflow' = queryWindows): string {
@@ -195,23 +220,52 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
           }
         }
       }
+      // Equal ranks alternate between regions instead of filling from the top.
       const order = parts.map((_, i) => i).filter(i => ranks[i])
-        .sort((a, b) => ranks[b]! - ranks[a]!);
+        .sort((a, b) => ranks[b]! - ranks[a]! || depth[a]! - depth[b]! || a - b);
+      // Strong signals and lines the judge scored at least 0.5 go first. Then each
+      // region gets its best lines from 40% of the target; rank decides the rest.
+      const strong: number[] = [];
+      const reserved: number[] = [];
+      const rest: number[] = [];
+      const used = new Array<number>(regions).fill(0);
+      for (const i of order) {
+        const r = region[i]!;
+        (ranks[i]! >= 15 || ranks[i]! - parts[i]!.priority >= 5 ? strong :
+          used[r]! < 0.4 * target / regions ? reserved : rest).push(i);
+        used[r]! += parts[i]!.text.length + 1;
+      }
       const keep = new Set<number>();
       // Charge for splitting a gap, refund for joining two excerpts.
       const gap = marker(parts.length, parts.length).length + 1;
       let gaps = 1;
-      let budget = Math.min(compact ? 1200 : 8000, text.length * 0.28) - gap;
-      for (const i of order) {
-        const left = i > 0 && !keep.has(i - 1);
-        const right = i + 1 < parts.length && !keep.has(i + 1);
-        const delta = Number(left) + Number(right) - 1;
-        const cost = parts[i]!.text.length + 1 + delta * gap;
-        // Prefer extending excerpts to paying for dozens of isolated UUIDs.
-        if ((cost > budget || (delta > 0 && gaps >= 24 && ranks[i]! < 89)) && parts[i]!.priority !== 100) continue;
-        keep.add(i);
-        gaps += delta;
-        budget -= cost;
+      let budget = target - gap;
+      const queue = [...strong, ...reserved, ...rest];
+      // Merging tiny gaps frees gap slots and budget, which a second pass spends.
+      for (let pass = 0; pass < 2; pass++) {
+        for (const i of queue) {
+          if (keep.has(i)) continue;
+          const left = i > 0 && !keep.has(i - 1);
+          const right = i + 1 < parts.length && !keep.has(i + 1);
+          const delta = Number(left) + Number(right) - 1;
+          const cost = parts[i]!.text.length + 1 + delta * gap;
+          // Prefer extending excerpts to paying for dozens of isolated UUIDs.
+          if ((cost > budget || (delta > 0 && gaps >= 24 && ranks[i]! < 89)) && parts[i]!.priority !== 100) continue;
+          keep.add(i);
+          gaps += delta;
+          budget -= cost;
+        }
+        // Show a gap whose text is no longer than the marker that would hide it.
+        for (let i = 0; i < parts.length;) {
+          if (keep.has(i)) { i++; continue; }
+          const from = i;
+          let hidden = -1;
+          while (i < parts.length && !keep.has(i)) hidden += parts[i++]!.text.length + 1;
+          if (hidden > marker(parts[from]!.line, parts[i - 1]!.line).length) continue;
+          for (let j = from; j < i; j++) keep.add(j);
+          gaps--;
+          budget += gap - hidden - 1;
+        }
       }
       const output: string[] = [];
       for (let i = 0; i < parts.length;) {
