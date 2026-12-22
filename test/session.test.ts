@@ -110,19 +110,47 @@ test('only new results, tool intent and current post-opt-in request reach the ra
 test('protected, ranged, unpaired or nontext reads and unsafe results stay untouched', async () => {
   const session = new Spotlight('on');
   const messages: Messages = [];
-  for (const path of ['AGENTS.md', 'src/CLAUDE.md', 'skill://board', '/skills/x/notes', '.env.local',
-    'keys/id_rsa', 'credentials.json', 'foo.ts:2-12', 'foo.ts:raw', 'foo.ts#L4', 'foo.ts:5-']) {
+  for (const path of ['AGENTS.md', 'src/CLAUDE.md', 'skill://board', '/skills/x/notes', 'agent://Report',
+    'vault://notes', 'foo.ts:2-12', 'foo.ts:raw', 'foo.ts#L4', 'foo.ts:5-', 'https://example.com/doc:5-9']) {
     messages.push(call(path, 'read', { path }), result(path, text, 'read'));
   }
   messages.push(call('range', 'read', { path: 'file', offset: 1 }), result('range', text, 'read'),
     result('unpaired', text, 'read'), result('unknown', text, 'custom'), result('recover', text, 'spotlight_read'),
-    result('token', text + '\nAPI_KEY=do-not-send'), result('tiny', 'short'), { ...result('err'), isError: true },
+    result('token', text + '\nghp_0123456789abcdef'), result('tiny', 'short'), { ...result('err'), isError: true },
     { ...result('mixed'), content: [{ type: 'text', text }, { type: 'image', data: 'AA==', mimeType: 'image/png' }] });
   expect(await session.context(messages, rank, signal)).toBeUndefined();
   expect(session.stats.judgeCalls).toBe(0);
   const normal = await session.context([call('ok', 'read', { path: 'src/main.ts' }), result('ok', text, 'read')], rank, signal);
   marker(bodyOf(normal));
   expect(session.stats.judgeCalls).toBe(1);
+});
+
+test('results the judge must not see still fold locally, and nothing is sent', async () => {
+  const cases: [string, Parameters<typeof call>[2], string, string?][] = [
+    ['read', { path: 'https://example.com/changelog' }, text],
+    ['read', { path: '.env.local' }, text],
+    ['read', { path: 'keys/id_rsa' }, text],
+    ['read', { path: 'credentials.json' }, text],
+    ['grep', { pattern: 'token = "abc"' }, text],
+    ['grep', { pattern: 'sample' }, text + '\nAPI_KEY=do-not-send'],
+    ['grep', { pattern: 'sample' }, text + '\nconst token = readToken();'],
+    ['grep', { pattern: 'sample' }, text + '\nSESSION_COOKIE=123'],
+    ['grep', { pattern: 'sample' }, text + '\nsee https://example.com'],
+    ['grep', { pattern: 'sample' }, text, 'find password=hunter2'],
+    ['bash', { command: 'curl https://example.com' }, text],
+    ['eval', { language: 'py', code: 'print(rows)', title: 'List rows' }, text],
+  ];
+  for (const mode of ['on', 'sample'] as const) {
+    for (const [name, args, body, intent] of cases) {
+      const session = new Spotlight(mode, 0, () => 0.9);
+      const messages: Messages = [call('a', name, args, intent), result('a', body, name)];
+      const label = `${mode} ${name} ${JSON.stringify(args)}`;
+      const { id } = marker(bodyOf(await session.context(messages, async () => { throw new Error('sent'); }, signal)));
+      expect(session.read(id, 1, body.split('\n').length), label).toBe(body);
+      expect(session.stats.judgeCalls, label).toBe(0);
+      expect(session.tools[name]!.applied, label).toBe(1);
+    }
+  }
 });
 
 test('failure or malformed scores produce a stable structural fold', async () => {
@@ -179,7 +207,7 @@ test('orphan and shell results cannot be scored; local cache cannot replace a ju
     result('orphan', text, 'grep'),
     call('shell', 'bash', {command:'cat .env; echo done'}), result('shell'),
     call('ordinary', 'bash', {command:'sort log'}), result('ordinary'),
-    call('internal', 'read', {path:'vault://notes'}), result('internal', text, 'read'),
+    call('page', 'read', {path:'https://example.com/notes'}), result('page', text, 'read'),
     ...pair('cookie', text + '\nSESSION_COOKIE=123'),
   ];
   await session.context(input, rank, signal);

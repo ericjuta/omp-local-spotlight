@@ -1,7 +1,3 @@
-export function identifiers(line: string): string[] {
-  return line.match(/\b[A-Za-z_][A-Za-z_0-9-]{6,63}\b/g) ?? [];
-}
-
 const chunkSize = 800;
 export const diagnostic = /\b(?:\w*error\d*|exception|\w+Exception|warn(?:ing)?|fatal|panic|fail(?:ed|ure)?|traceback|caused by|segmentation fault|assertion failed)\b|^\s*(?:at |✗|✕|× |not ok )/i;
 const outline = /^\s*(?:(?:(?:export|default|public|private|static|async|pub|abstract)\s+)*(?:class|interface|type|enum|function|def|fn|struct|impl|trait|func|module|namespace)\b|export\s+|(?:const|let)\s+\w+.*=>|#{1,6} |diff --git |@@ )/;
@@ -140,52 +136,16 @@ function sample(parts: Part[], query?: string): Chunk[] {
   return distinct.sort((a,b) => a.start - b.start);
 }
 
-// A repeated terminal status is not a separate error message per record.
-// Accept only simple, uniform tables; never infer fields from quoted CSV.
-function uniformFailures(parts: Part[]): boolean {
-  if (parts.length < 32) return false;
-  const width = parts[0]!.text.split(',').length;
-  return parts.every(({ text, line }, i) => {
-    if (line !== i + 1 || text.length > 256 || !text.endsWith(',failed')) return false;
-    const fields = text.split(',');
-    fields.pop();
-    return width >= 3 && fields.length === width - 1 &&
-      fields.every(field => /^[A-Za-z0-9_-]+$/.test(field) && !diagnostic.test(field));
-  });
-}
-
-export function plan(text: string, intent: string, seen: ReadonlySet<string>, queryWindows = false, links?: ReadonlySet<string>): {
+export function plan(text: string, intent: string, seen: ReadonlySet<string>, queryWindows = false): {
   items: string[];
   render: (id: string, scores?: number[], reserve?: boolean | 'overflow') => string;
 } {
   if (text.length <= 2400) return { items: [], render: () => text };
   const parts = partsOf(text, intent, seen);
-  // Prefer linked lines and one following line for nested values. Diagnostics still win.
-  let matched = -1;
-  let hits = 0;
-  let compact = false;
-  if (links?.size) {
-    for (const [i, part] of parts.entries()) {
-      if (!identifiers(part.text).some(id => links.has(id))) continue;
-      part.priority = Math.max(part.priority, 20);
-      const next = parts[i + 1];
-      if (next && next.line === part.line + 1) next.priority = Math.max(next.priority, 15);
-      matched = i;
-      hits++;
-      // Only narrow a unique, short record. Repeated keys, large fragments
-      // and competing diagnostics need the normal context budget.
-      compact = hits === 1 && part.text.length <= 256 && (next?.text.length ?? 0) <= 256;
-      if (hits === 8) break;
-    }
-  }
-  if (compact && uniformFailures(parts)) {
-    // Keep the linked row protected even if the gap budget is exhausted.
-    for (const [i, part] of parts.entries()) part.priority = i === matched ? 100 : 1;
-  } else if (compact && parts.some(p => p.priority === 100)) compact = false;
   const chunks = sample(parts, queryWindows ? intent : undefined);
   // Split the output into equal regions, about one per 400 characters of target.
   // Each gets a share below, so the end of a long result cannot disappear.
-  const target = Math.min(compact ? 1200 : 8000, text.length * 0.28);
+  const target = Math.min(8000, text.length * 0.28);
   const regions = Math.max(2, Math.min(12, Math.round(target / 400)));
   const region: number[] = [];
   const depth: number[] = [];

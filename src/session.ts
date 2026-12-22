@@ -3,33 +3,44 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { ToolCall } from '@oh-my-pi/pi-ai';
 import type { ContextEvent } from '@oh-my-pi/pi-coding-agent';
 import type { rank } from './judge.ts';
-import { identifiers, plan } from './shape.ts';
+import { plan } from './shape.ts';
 
 export type Mode = 'off' | 'shadow' | 'local' | 'on' | 'sample';
 type Messages = ContextEvent['messages'];
 type Score = (intent: string, items: string[], signal: AbortSignal) => ReturnType<typeof rank>;
-export const supported = ['read', 'bash', 'grep', 'find', 'glob'];
+export const supported = ['read', 'bash', 'eval', 'grep', 'find', 'glob'];
+// Code and shell syntax are not a security boundary, so their results are never sent.
+const unranked = ['bash', 'eval'];
 export class RecoveryError extends Error {}
 const instructions = /(?:^|[\\/\s"'=])(?:agents?\.md|claude\.md|gemini\.md|instructions?|skills?|skill\.md|\.cursorrules|copilot-instructions\.md)(?:[.\\/\s"':?#]|$)|\bskill:\/\//i;
 const secretPath = /(?:^|[\\/\s"'=])(?:\.env|\.ssh|\.aws|\.gnupg|\.npmrc|\.netrc|auth\.json|credentials?|secrets?|id_(?:rsa|ed25519|ecdsa))\b|\.(?:pem|p12|pfx|key)\b|\b\w+:\/\//i;
-const secret = /-----BEGIN\b|\bb3BlbnNzaC1rZXktdjE|\b(?:bearer|basic)\s+[\w+/.=-]{8,}|(?:password|passwd|api[_-]?key|authorization|secret|token)["']?\s*[:=]\s*\S|\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|AIza)[\w-]{8,}|:\/\/[^\s/:]+:[^\s/]+@/i;
+// Key material and recognizable credentials. Results with these are left whole.
+const credential = /-----BEGIN\b|\bb3BlbnNzaC1rZXktdjE|\b(?:bearer|basic)\s+[\w+/.=-]{8,}|\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|AIza)[\w-]{8,}|:\/\/[^\s/:]+:[^\s/]+@/i;
+// Assignments that may hold a secret, common in source code. These only block the judge.
+const assignment = /(?:password|passwd|api[_-]?key|authorization|secret|token|cookie|session[_-]?id|access[_-]?key|client[_-]?secret)["']?\s*[:=]\s*\S/i;
 const range = /:(?:raw\b|L?\d|[-+~]\d)|#L?\d|[?&](?:offset|limit|lines?|range)=/i;
 const maxChars = 4_000_000;
 const maxResults = 512;
 
-function sensitive(value: string) {
-  return secret.test(value) || /(?:cookie|session[_-]?id|access[_-]?key|client[_-]?secret)["']?\s*[:=]\s*\S/i.test(value);
+// Text that may leave the machine for ranking. Local folding does not need this.
+function shareable(value: string) {
+  return ![instructions, secretPath, credential, assignment].some(pattern => pattern.test(value));
 }
 
-function eligible(name: string, call?: ToolCall) {
+function strings(call?: ToolCall) {
+  return Object.values(call?.arguments ?? {}).filter(value => typeof value === 'string');
+}
+
+function foldable(name: string, call?: ToolCall) {
   if (!supported.includes(name) || (call && call.name !== name)) return false;
   const args = call?.arguments ?? {};
   if (name === 'read') {
     if (typeof args.path !== 'string' || !args.path || range.test(args.path)) return false;
+    // Internal documents such as agent:// reports were asked for whole.
+    if (/^(?!https?:)\w+:\/\//i.test(args.path)) return false;
     if (Object.keys(args).some(key => key !== 'path' && key !== 'i')) return false;
   }
-  return !Object.values(args).some(value => typeof value === 'string' &&
-    (instructions.test(value) || secretPath.test(value) || sensitive(value)));
+  return !strings(call).some(value => instructions.test(value));
 }
 
 function hash(...values: string[]) {
@@ -131,7 +142,6 @@ export class Spotlight {
     const deadline = performance.now() + (shadow ? 25 : 2000);
     const calls = new Map<string, ToolCall | null>();
     let request = '';
-    let links = new Set<string>();
     let output: Messages | undefined;
     for (const [index, message] of messages.entries()) {
       if (shadow && (this.history.size >= maxResults || this.retained >= maxChars || performance.now() >= deadline)) break;
@@ -139,9 +149,7 @@ export class Spotlight {
         const raw = typeof message.content === 'string' ? message.content :
           message.content.map(block => block.type === 'text' ? block.text : '').join('\n');
         const body = raw.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/gi, '').trim();
-        request = message.timestamp >= this.baseline && !sensitive(body) && !secretPath.test(body) && !instructions.test(body)
-          ? body.slice(0, 500) : '';
-        links = new Set(this.mode === 'local' ? identifiers(request).filter(id => /\d/.test(id)).slice(0, 16) : []);
+        request = message.timestamp >= this.baseline && shareable(body) ? body.slice(0, 500) : '';
       }
       if (message.role === 'assistant') {
         for (const block of message.content) {
@@ -158,7 +166,7 @@ export class Spotlight {
       if (shadow && this.history.has(shadowKey)) continue;
       if (text.includes('\0') || text.includes('[spotlight_read id=')) continue;
       const call = calls.get(message.toolCallId);
-      if (call === null || !eligible(message.toolName, call) || sensitive(text)) continue;
+      if (call === null || !foldable(message.toolName, call) || credential.test(text)) continue;
       const key = shadow ? shadowKey : hash(message.toolCallId, message.toolName, String(message.timestamp), text);
       // Concurrent sends must not resample a prefix or mint competing recovery IDs.
       const pending = this.inFlight.get(key);
@@ -174,12 +182,13 @@ export class Spotlight {
         try {
           // Never evict a decision or invalidate an outstanding recovery marker.
           if (this.history.size >= maxResults) continue;
-          const purpose = call?.intent || call?.arguments.i || message.toolName;
-          if (typeof purpose !== 'string' || sensitive(purpose) || secretPath.test(purpose) || instructions.test(purpose)) continue;
+          const purpose = call?.intent || call?.arguments.i || call?.arguments.title || message.toolName;
+          if (typeof purpose !== 'string' || instructions.test(purpose)) continue;
           const intent = [purpose.slice(0, 299), request].filter(Boolean).join('\n');
-          // Shell syntax is not a security boundary. Never send shell or orphan results.
-          const eligibleForJudge = !!call && call.name !== 'bash' &&
-            !secretPath.test(text) && !instructions.test(text);
+          // Folding stays in memory; ranking sends text out. Every string that could
+          // describe or contain a secret must be clean, and orphans have no call to check.
+          const eligibleForJudge = !!call && !unranked.includes(call.name) &&
+            [purpose, text, ...strings(call)].every(shareable);
           // Draw once per new eligible result. History includes untouched controls.
           const sample = this.mode === 'sample';
           if (sample && (this.retained + text.length > maxChars || text.split("\n", 10001).length > 10000)) continue;
@@ -187,7 +196,7 @@ export class Spotlight {
           const arm = !eligibleForJudge ? 'excluded' : draw < 0.05 ? 'control' :
             draw < 0.1925 ? 'structural' : 'judge';
           const mayRank = eligibleForJudge && (sample ? arm === 'judge' : this.mode === 'on');
-          const cacheKey = hash(sample ? arm : mayRank ? 'rank' : 'local', intent, text, ...links);
+          const cacheKey = hash(sample ? arm : mayRank ? 'rank' : 'local', intent, text);
           if (sample && arm === 'control') replacement = null;
           else {
             replacement = this.cache.get(cacheKey);
@@ -197,7 +206,7 @@ export class Spotlight {
               const id = randomUUID();
               let folded = syntaxView(text, intent, id);
               if (folded === undefined) {
-                const { items, render } = plan(text, intent, this.seen, mayRank, links);
+                const { items, render } = plan(text, intent, this.seen, mayRank);
                 const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
                 folded = render(id, scores, scores ? 'overflow' : false);
               }
@@ -246,21 +255,6 @@ export class Spotlight {
         } finally {
           this.inFlight.delete(key);
           gate.resolve();
-        }
-      }
-      // Rebuild one hop per result from visible lines, including on prefix replay.
-      // Never add these terms to judge intent or carry them across user turns.
-      if (links.size && links.size < 32) {
-        const prior = new Set(links);
-        for (const line of (replacement ?? text).split('\n')) {
-          if (line.length > 512 || line.includes('[spotlight_read ')) continue;
-          const ids = identifiers(line);
-          if (!ids.some(id => prior.has(id))) continue;
-          for (const id of ids) {
-            if (links.size >= 32) break;
-            links.add(id);
-          }
-          if (links.size >= 32) break;
         }
       }
       if (replacement && this.mode !== 'shadow') {
