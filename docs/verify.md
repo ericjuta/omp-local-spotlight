@@ -22,6 +22,10 @@ Check that both smoke runs end with `"ok":true`. Each starts OMP with a disposab
 
 Compare the output with the [public coding results](public-benchmark.md) and [synthetic fixtures](evidence.md). For per-task line numbers and timing samples, run `bun bench/public.ts --json`. In the two Puppeteer reports, `arm: 0` means the original selector. The shipped judge policy uses `arm: 1` with `reserve: "overflow"`.
 
+## Replay your own sessions
+
+`bun bench/replay.ts` replays the structural folder over recorded OMP sessions from the last 7 days. Pass `--sessions DIR` or `--since YYYY-MM-DD` to change the input. It is offline: the judge always fails, so no text leaves the machine. It prints totals only, never session text, paths, IDs or commands. CI does not run it because CI has no recorded sessions. It measures what stays visible after folding, not whether agents do better work.
+
 [Run the optional OptChat integration and compressor checks](optchat-check.md).
 
 ## Cross-file routing regression
