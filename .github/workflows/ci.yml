@@ -2,7 +2,8 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: ['feat/**', 'release/**']
+    branches: [main, 'feat/**', 'release/**']
+    tags: ['v*']
   workflow_dispatch:
 permissions:
   contents: read
