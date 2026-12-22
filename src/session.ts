@@ -12,7 +12,9 @@ export const supported = ['read', 'bash', 'eval', 'grep', 'find', 'glob'];
 // Code and shell syntax are not a security boundary, so their results are never sent.
 const unranked = ['bash', 'eval'];
 export class RecoveryError extends Error {}
-const instructions = /(?:^|[\\/\s"'=])(?:agents?\.md|claude\.md|gemini\.md|instructions?|skills?|skill\.md|\.cursorrules|copilot-instructions\.md)(?:[.\\/\s"':?#]|$)|\bskill:\/\//i;
+const instructions = /(?:^|[\\/\s"'`=])(?:agents?\.md|claude\.md|gemini\.md|instructions?|skills?|skill\.md|\.cursorrules|copilot-instructions\.md)(?:[.\\/\s"'`:?#]|$)|\bskill:\/\//i;
+// Internal documents such as agent:// reports were asked for whole.
+const internal = /\b(?!https?:)\w+:\/\//i;
 const secretPath = /(?:^|[\\/\s"'=])(?:\.env|\.ssh|\.aws|\.gnupg|\.npmrc|\.netrc|auth\.json|credentials?|secrets?|id_(?:rsa|ed25519|ecdsa))\b|\.(?:pem|p12|pfx|key)\b|\b\w+:\/\//i;
 // Key material and recognizable credentials. Results with these are left whole.
 const credential = /-----BEGIN\b|\bb3BlbnNzaC1rZXktdjE|\b(?:bearer|basic)\s+[\w+/.=-]{8,}|\b(?:sk-|gh[pousr]_|github_pat_|xox[baprs]-|AKIA|AIza)[\w-]{8,}|:\/\/[^\s/:]+:[^\s/]+@/i;
@@ -36,11 +38,11 @@ function foldable(name: string, call?: ToolCall) {
   const args = call?.arguments ?? {};
   if (name === 'read') {
     if (typeof args.path !== 'string' || !args.path || range.test(args.path)) return false;
-    // Internal documents such as agent:// reports were asked for whole.
-    if (/^(?!https?:)\w+:\/\//i.test(args.path)) return false;
     if (Object.keys(args).some(key => key !== 'path' && key !== 'i')) return false;
   }
-  return !strings(call).some(value => instructions.test(value));
+  // Code can call the recovery tool. Folding its output would hide the text again.
+  if (name === 'eval' && strings(call).some(value => value.includes('spotlight_read'))) return false;
+  return !strings(call).some(value => instructions.test(value) || internal.test(value));
 }
 
 function hash(...values: string[]) {
@@ -67,6 +69,8 @@ export class Spotlight {
   private readonly cache = new Map<string, string | null>();
   private readonly originals = new Map<string, string>();
   private readonly seen = new Set<string>();
+  // Lines from judge-eligible results only, so blocked text cannot shape what is sent.
+  private readonly sharedSeen = new Set<string>();
   private retained = 0;
 
   constructor(readonly mode: Mode, private readonly baseline = 0, private readonly draw = Math.random) {}
@@ -182,7 +186,8 @@ export class Spotlight {
         try {
           // Never evict a decision or invalidate an outstanding recovery marker.
           if (this.history.size >= maxResults) continue;
-          const purpose = call?.intent || call?.arguments.i || call?.arguments.title || message.toolName;
+          const purpose = call?.intent || call?.arguments.i ||
+            (call?.name === 'eval' && call.arguments.title) || message.toolName;
           if (typeof purpose !== 'string' || instructions.test(purpose)) continue;
           const intent = [purpose.slice(0, 299), request].filter(Boolean).join('\n');
           // Folding stays in memory; ranking sends text out. Every string that could
@@ -206,7 +211,7 @@ export class Spotlight {
               const id = randomUUID();
               let folded = syntaxView(text, intent, id);
               if (folded === undefined) {
-                const { items, render } = plan(text, intent, this.seen, mayRank);
+                const { items, render } = plan(text, intent, mayRank ? this.sharedSeen : this.seen, mayRank);
                 const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
                 folded = render(id, scores, scores ? 'overflow' : false);
               }
@@ -220,8 +225,9 @@ export class Spotlight {
                 }
                 this.retained += this.mode === 'shadow' ? replacement.length : text.length;
                 for (const line of replacement.split('\n')) {
-                  if (this.seen.size >= 4096) break;
-                  if (line.length <= 256 && !line.startsWith('[spotlight_read ')) this.seen.add(line);
+                  if (line.length > 256 || line.startsWith('[spotlight_read ')) continue;
+                  if (this.seen.size < 4096) this.seen.add(line);
+                  if (eligibleForJudge && this.sharedSeen.size < 4096) this.sharedSeen.add(line);
                 }
               }
             }

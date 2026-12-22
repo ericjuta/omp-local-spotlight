@@ -114,6 +114,13 @@ test('protected, ranged, unpaired or nontext reads and unsafe results stay untou
     'vault://notes', 'foo.ts:2-12', 'foo.ts:raw', 'foo.ts#L4', 'foo.ts:5-', 'https://example.com/doc:5-9']) {
     messages.push(call(path, 'read', { path }), result(path, text, 'read'));
   }
+  for (const [name, args] of [
+    ['bash', { command: 'cat agent://Report' }], ['grep', { pattern: 'x', path: 'local://1.log' }],
+    ['eval', { code: 'print(read("agent://Report"))' }], ['eval', { code: 'await read(`AGENTS.md`)' }],
+    ['eval', { code: 'await tool.spotlight_read({ id, start: 1, end: 700 })' }],
+  ] as const) {
+    messages.push(call(JSON.stringify(args), name, args), result(JSON.stringify(args), text, name));
+  }
   messages.push(call('range', 'read', { path: 'file', offset: 1 }), result('range', text, 'read'),
     result('unpaired', text, 'read'), result('unknown', text, 'custom'), result('recover', text, 'spotlight_read'),
     result('token', text + '\nghp_0123456789abcdef'), result('tiny', 'short'), { ...result('err'), isError: true },
@@ -151,6 +158,17 @@ test('results the judge must not see still fold locally, and nothing is sent', a
       expect(session.tools[name]!.applied, label).toBe(1);
     }
   }
+});
+
+test('blocked results do not change what a later allowed result sends', async () => {
+  const sent: string[][] = [];
+  const score: Score = async (intent, items, abort) => { sent.push([intent, ...items]); return rank(intent, items, abort); };
+  for (const before of [[], pair('blocked', `${text}\npassword=hunter2`), [result('shell')]]) {
+    await new Spotlight('on').context([...before, ...pair()], score, signal);
+  }
+  expect(sent).toHaveLength(3);
+  expect(sent[1]).toEqual(sent[0]!);
+  expect(sent[2]).toEqual(sent[0]!);
 });
 
 test('failure or malformed scores produce a stable structural fold', async () => {
