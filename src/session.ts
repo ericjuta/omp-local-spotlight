@@ -12,7 +12,7 @@ export const supported = ['read', 'bash', 'eval', 'grep', 'find', 'glob'];
 // Code and shell syntax are not a security boundary, so their results are never sent.
 const unranked = ['bash', 'eval'];
 export class RecoveryError extends Error {}
-const instructions = /(?:^|[\\/\s"'`=])(?:agents?\.md|claude\.md|gemini\.md|instructions?|skills?|skill\.md|\.cursorrules|copilot-instructions\.md)(?:[.\\/\s"'`:?#]|$)|\bskill:\/\//i;
+const instructions = /(?:^|[\\/\s"'=])(?:agents?\.md|claude\.md|gemini\.md|instructions?|skills?|skill\.md|\.cursorrules|copilot-instructions\.md)(?:[.\\/\s"':?#]|$)|\bskill:\/\//i;
 // Internal documents such as agent:// reports were asked for whole.
 const internal = /\b(?!https?:)\w+:\/\//i;
 const secretPath = /(?:^|[\\/\s"'=])(?:\.env|\.ssh|\.aws|\.gnupg|\.npmrc|\.netrc|auth\.json|credentials?|secrets?|id_(?:rsa|ed25519|ecdsa))\b|\.(?:pem|p12|pfx|key)\b|\b\w+:\/\//i;
@@ -42,7 +42,8 @@ function foldable(name: string, call?: ToolCall) {
   }
   // Code can call the recovery tool. Folding its output would hide the text again.
   if (name === 'eval' && strings(call).some(value => value.includes('spotlight_read'))) return false;
-  return !strings(call).some(value => instructions.test(value) || internal.test(value));
+  // Template strings quote paths too, but backticks in ordinary text mean nothing.
+  return !strings(call).some(value => instructions.test(value.replaceAll('`', '"')) || internal.test(value));
 }
 
 function hash(...values: string[]) {

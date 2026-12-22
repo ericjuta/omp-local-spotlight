@@ -28,21 +28,6 @@ Compare the output with the [public coding results](public-benchmark.md) and [sy
 
 [Run the optional OptChat integration and compressor checks](optchat-check.md).
 
-## Cross-file routing regression
-
-From the same [tutorial checkout](first-result.md), run the five seeded cases, then the scripted loopback check with OMP installed:
-
-```sh
-bun test test/routing.test.ts
-SMOKE_ROUTING=1 OMP_BIN=./node_modules/.bin/omp bun smoke/host.ts
-```
-
-The routing smoke ends with JSON containing `"ok":true` and `"routing":true`, plus `original`, `folded`, `start` and `end` fields. It streams the three files with `sed`, checks the original text in history, and uses `spotlight_read` to recover an earlier telemetry gap after all three folds.
-
-## Dependency repair fixtures
-
-`bun bench/dependencies.ts` emits synthetic CSV, lockfile and INI originals, views and grading keys as JSON, with no model runs.
-
 ## Optional: send synthetic examples to a live judge
 
 **These probes send data and can incur charges.** They are not part of CI. Never install either probe globally.

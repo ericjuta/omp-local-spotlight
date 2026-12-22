@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.7.0
+
+More results now fold on your machine. A URL, a secret-looking file name or a line such as `token =` used to block folding as well as judging. Now it blocks only the judge, because folding sends nothing out. Results that contain key material or a recognizable credential still stay whole. `eval` output folds too, and never goes to the judge. In a replay of recorded sessions this removed 59% more characters than v0.6.4.
+
+What the judge may receive has not widened. Over 4,365 recorded results, both versions sent the same 104 requests with identical text. Results the judge must not see also no longer affect which excerpts of later results it receives.
+
+Calls that name an internal address such as `agent://` or `local://` keep their full result.
+
+Removed: following identifiers across results and shortening tables of failures, both from `local` mode. They changed none of 622 recorded folds. Their fixtures and the `SMOKE_ROUTING` check are gone. `local` mode otherwise works as before. See [what reaches each provider](docs/reference.md#what-reaches-each-provider).
+
 ## v0.6.4
 
 Excerpts now spread across the whole output, so the end of a long result is less likely to disappear. In replay of recorded sessions, folds that hid almost all of the last quarter fell from 214 to 92, while folds that hid almost all of the first quarter rose from 37 to 51. Shell section headers and their first content line are protected when a result has at most 12 headers; diffs and test logs with more headers get no special handling. A recovery marker is never longer than the text it hides, so shorter gaps are shown in full.

@@ -27,7 +27,7 @@ The marker covers lines 10–40; a second marker covers lines 50–80. In this r
 | I want to… | Start here |
 | --- | --- |
 | Recover omitted lines without a paid model | [First result](docs/first-result.md) |
-| Install v0.6.4, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
+| Install v0.7.0, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
 | Check commands, eligibility, privacy or counters | [Reference](docs/reference.md) |
 | Understand what happens with OptChat and prompt caching | [How the layers interact](docs/cache.md) |
 | Compare selection methods | [Measurements and limits](docs/evidence.md) |
