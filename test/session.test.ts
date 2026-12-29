@@ -62,6 +62,7 @@ test('small read-only shell output stays whole; large or compound shell output f
   expect(small.length).toBeGreaterThan(2400);
   expect(small.length).toBeLessThan(8000);
   for (const command of ['git show HEAD:src/app.ts', 'git diff --stat', 'git log --oneline -5',
+    'git -C repo diff', 'git --no-pager log -5',
     'cat src/app.ts', "sed -n '1,40p' src/app.ts", 'nl -ba src/app.ts', 'head -n 40 src/app.ts', 'tail -n 40 src/app.ts']) {
     const session = new Spotlight('local');
     const output = await session.context([call('a', 'bash', { command }), result('a', small, 'bash')], rank, signal);
@@ -72,7 +73,8 @@ test('small read-only shell output stays whole; large or compound shell output f
   for (const [command, body] of [
     ['cat src/app.ts', large], ['git show HEAD:src/app.ts', large],
     ['cat a | sh', small], ['cat a > out', small], ['git show --ext-diff HEAD', small],
-    ['git diff --output=x', small], ['cat a && rm b', small], ['sort log', small],
+    ['git diff --output=x', small], ['git -c diff.external=evil diff', small],
+    ['cat a && rm b', small], ['sort log', small],
   ] as const) {
     const session = new Spotlight('local');
     const output = await session.context([call('a', 'bash', { command }), result('a', body, 'bash')], rank, signal);

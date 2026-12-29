@@ -6,12 +6,19 @@ import type { ExtensionAPI, ExtensionContext } from '@oh-my-pi/pi-coding-agent';
 import { rank } from './src/judge.ts';
 import { RecoveryError, Spotlight, type Mode } from './src/session.ts';
 
+const clef = 'cloudflare-workers-ai/@cf/cloudflare/clef-2';
 const startupModes: Record<Mode, true> = { local: true, on: true, off: true };
 export function startup(root = join(homedir(), '.config/omp-local-spotlight')): Mode {
   try {
     const mode = readFileSync(join(root, 'mode'), 'utf8').trim();
     if (Object.hasOwn(startupModes, mode)) return mode as Mode;
+    // Removed modes map to the closest no-judge behaviour on upgrade.
+    if (mode === 'shadow') return 'off';
+    if (mode === 'sample') return 'local';
   } catch { /* Missing or unreadable mode falls through to the default. */ }
+  try {
+    if (readFileSync(join(root, 'sample'), 'utf8').trim() === clef) return 'local';
+  } catch { /* Missing or unreadable consent is not a persistent mode choice. */ }
   return 'on';
 }
 

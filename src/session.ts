@@ -47,7 +47,7 @@ function foldable(name: string, call?: ToolCall) {
 }
 
 // Small read-only shell output is often cheaper to keep than to recover.
-const readOnly = /^\s*(?:git\s+(?:show|diff|log)\b|cat\b|sed\s+-n\b|nl\b|head\b|tail\b)/;
+const readOnly = /^\s*(?:git\s+(?:(?:-C\s+\S+|--no-pager)\s+)*(?:show|diff|log)\b|cat\b|sed\s+-n\b|nl\b|head\b|tail\b)/;
 const shellOps = /[;&|<>`\n]|\$\(|--(?:ext-diff|output)\b/;
 function smallRead(name: string, call: ToolCall | null | undefined, length: number) {
   if (name !== 'bash' || length >= 8000) return false;

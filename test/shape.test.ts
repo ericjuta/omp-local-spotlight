@@ -160,8 +160,28 @@ test('unified diffs keep file and hunk headers and changed lines, dropping most 
   }
   const visible = new Set(view.split('\n'));
   const context = lines.filter(l => l.startsWith(' context'));
-  expect(context.filter(l => visible.has(l)).length).toBeLessThan(context.length * 0.2);
+  const keptContext = context.filter(l => visible.has(l)).length;
+  expect(keptContext).toBeGreaterThan(0);
+  expect(keptContext).toBeLessThan(context.length * 0.6);
   expect(view).toMatch(/\[spotlight_read id=x+ start=\d+ end=\d+ of \d+ lines\]/);
+});
+
+test('text outside diff hunks keeps normal selection', () => {
+  const prose = Array.from({ length: 20 }, (_, i) => [
+    `## Section ${i}`,
+    `Paragraph ${i} describes the deployment process and its ordinary checks.`,
+    `- bullet ${i} is an ordinary list item`,
+    `Closing note ${i} with more details about the process.`,
+  ].join('\n'));
+  const diffBlock = ['```diff', 'diff --git a/x.ts b/x.ts', '--- a/x.ts', '+++ b/x.ts',
+    '@@ -1,3 +1,3 @@', ' keep', '-old', '+new', ' tail', '```'].join('\n');
+  const text = [...prose.slice(0, 10), diffBlock, ...prose.slice(10)].join('\n');
+  expect(text.length).toBeGreaterThan(2400);
+  const view = plan(text, 'qqq zzz', new Set()).render('x'.repeat(36));
+  const visible = new Set(view.split('\n'));
+  const paragraphs = text.split('\n').filter(l => l.startsWith('Paragraph '));
+  expect(paragraphs.filter(l => visible.has(l)).length).toBeGreaterThan(0);
+  for (const line of ['diff --git a/x.ts b/x.ts', '@@ -1,3 +1,3 @@', '-old', '+new']) expect(view).toContain(line);
 });
 
 test('window reservations never displace mandatory diagnostics', () => {

@@ -22,12 +22,13 @@ test('defaults to on and lets a mode file override it', () => {
   withRoot({ mode: 'local\n' }, root => expect(startup(root)).toBe('local'));
 });
 
-test('accepts every documented startup mode and ignores invalid or legacy files', () => {
+test('accepts every documented startup mode and maps removed modes to no-judge behaviour', () => {
   for (const mode of ['local', 'on', 'off'] as const) {
     withRoot({ mode: `${mode}\n` }, root => expect(startup(root)).toBe(mode));
   }
-  withRoot({ sample: `${clef}\n`, mode: 'invalid\n' }, root => expect(startup(root)).toBe('on'));
-  withRoot({ sample: `${clef}\n` }, root => expect(startup(root)).toBe('on'));
-  withRoot({ mode: 'shadow\n' }, root => expect(startup(root)).toBe('on'));
-  withRoot({ mode: 'sample\n' }, root => expect(startup(root)).toBe('on'));
+  withRoot({ sample: `${clef}\n`, mode: 'invalid\n' }, root => expect(startup(root)).toBe('local'));
+  withRoot({ sample: `${clef}\n` }, root => expect(startup(root)).toBe('local'));
+  withRoot({ mode: 'shadow\n' }, root => expect(startup(root)).toBe('off'));
+  withRoot({ mode: 'sample\n' }, root => expect(startup(root)).toBe('local'));
+  withRoot({ mode: 'invalid\n' }, root => expect(startup(root)).toBe('on'));
 });

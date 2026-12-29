@@ -19,18 +19,39 @@ function partsOf(text: string, intent: string, seen: ReadonlySet<string>): Part[
   // Diffs and test logs start most records with the same characters. Protect
   // headers only when they are few enough to leave room for everything else.
   const sectioned = lines.filter(line => heading.test(line)).length <= 12;
-  // Unified diffs: keep file and hunk headers and changed lines; drop most context.
-  const diff = /^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@/m.test(text) &&
-    (/^diff --git /m.test(text) || (/^--- /m.test(text) && /^\+\+\+ /m.test(text)));
+  // Unified diff hunks: headers and changed lines rank above context. Lines
+  // outside hunks (commit messages, prose around a quoted diff) keep normal rules.
+  const hunk = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
+  let oldLeft = 0, newLeft = 0;
+  let diffMode = false;
   let opening = false;
   for (const [i, raw] of lines.entries()) {
     const repeat = unique.has(raw);
     const known = seen.has(raw);
     unique.add(raw);
     const head = sectioned && heading.test(raw);
-    const diffHeader = diff && /^(?:diff --git |index |--- |\+\+\+ |@@ |new file mode |deleted file mode |similarity index |rename (?:from|to) |copy (?:from|to) |Binary files )/.test(raw);
-    const changed = diff && !diffHeader && /^[+\\-]/.test(raw);
-    const context = diff && !diffHeader && !changed;
+    const hunkMatch = hunk.exec(raw);
+    let diffHeader = false, changed = false, context = false;
+    if (hunkMatch) {
+      oldLeft = Number(hunkMatch[2] ?? 1);
+      newLeft = Number(hunkMatch[4] ?? 1);
+      diffHeader = true;
+      diffMode = true;
+    } else if (oldLeft > 0 || newLeft > 0) {
+      const first = raw[0];
+      if (first === ' ') { oldLeft--; newLeft--; context = true; }
+      else if (first === '-') { oldLeft--; changed = true; }
+      else if (first === '+') { newLeft--; changed = true; }
+      else if (first === '\\') changed = true;
+      else { oldLeft = 0; newLeft = 0; diffMode = false; }
+      if (oldLeft <= 0 && newLeft <= 0) diffMode = false;
+    }
+    if (!hunkMatch && !changed && !context) {
+      if (/^diff --git /.test(raw)) { diffHeader = true; diffMode = true; }
+      else if (/^--- /.test(raw) && /^\+\+\+ /.test(lines[i + 1] ?? '')) { diffHeader = true; diffMode = true; }
+      else if (/^\+\+\+ /.test(raw) && /^--- /.test(lines[i - 1] ?? '')) diffHeader = true;
+      else if (diffMode && /^(?:index |new file mode |deleted file mode |similarity index |rename (?:from|to) |copy (?:from|to) |Binary files )/.test(raw)) diffHeader = true;
+    }
     // The first nonblank line shows what a section holds, not just that it exists.
     const lead = opening && !head && !!raw.trim();
     if (head) opening = true;
@@ -43,10 +64,10 @@ function partsOf(text: string, intent: string, seen: ReadonlySet<string>): Part[
       const lower = value.toLowerCase();
       let priority = 0;
       if (!repeat && diagnostic.test(value)) priority = 100;
-      else if (head || diffHeader) priority = 20;
+      else if ((!repeat && head) || diffHeader) priority = 20;
       else if (changed) priority = 12;
       else if (!repeat && !known && value.trim()) {
-        if (context) priority = terms.some(term => lower.includes(term)) ? 6 : 0;
+        if (context) priority = terms.some(term => lower.includes(term)) ? 6 : 1;
         else {
           if (lead && !start) priority = 19;
           else if (terms.some(term => lower.includes(term))) priority = 6;

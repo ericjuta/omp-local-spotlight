@@ -6,8 +6,8 @@
 - Telemetry adds `fullReads`: successful recovery reads that returned at least 90% of the result's lines. Older rows remain readable.
 - Small read-only shell output stays whole: a single `git show`, `git diff`, `git log`, `cat`, `sed -n`, `nl`, `head` or `tail` command producing under 8,000 UTF-16 units is not folded. Compound commands, pipes, redirection, `--ext-diff` and `--output` still fold.
 - Unified diffs keep file and hunk headers and `+`/`-` lines, dropping most context lines unless they match the intent or fit the leftover budget.
-- Removed the `sample` and `shadow` modes. `local`, `on` and `off` remain. A legacy `sample` consent file is ignored; a mode file naming `sample` or `shadow` falls back to `on`. Older telemetry rows with those modes still count toward turns and tokens.
-- The kept share grew from 28% / 8,000 units to 40% / 12,000 units. In replay of 406 sessions, folds hiding almost all of the first quarter fell from 670 to 234 and the last quarter from 2,173 to 758; output characters rose from 29.7M to 42.7M. On the six CDP questions the shipped judge policy kept 18/18 lines (6/6 complete sets) versus 17/18, at 56.93% token savings versus 67.47%. See [evidence](docs/evidence.md).
+- Removed the `sample` and `shadow` modes. `local`, `on` and `off` remain. A mode file naming `shadow` starts in `off` and one naming `sample` starts in `local`; a legacy `sample` consent file starts in `local`, so upgrading never widens judge access. Older telemetry rows with those modes still count toward turns and tokens.
+- The kept share grew from 28% / 8,000 units to 40% / 12,000 units. In replay of 406 sessions, folds hiding almost all of the first quarter fell from 670 to 226 and the last quarter from 2,173 to 747; output characters rose from 29.7M to 42.8M. On the six CDP questions the shipped judge policy kept 18/18 lines (6/6 complete sets) versus 17/18, at 56.93% token savings versus 67.47%. See [evidence](docs/evidence.md).
 
 ## v0.7.0
 

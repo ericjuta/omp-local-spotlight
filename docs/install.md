@@ -48,6 +48,6 @@ mkdir -p ~/.config/omp-local-spotlight
 printf '%s\n' local > ~/.config/omp-local-spotlight/mode
 ```
 
-Use `local` to keep excerpt selection structural and avoid judge requests. `on` sends eligible intent and excerpts to the judge configured in OMP; review [what reaches each provider](reference.md#what-reaches-each-provider) first. The legacy `sample` consent file is ignored, and a mode file that names the removed `sample` or `shadow` mode falls back to `on`.
+Use `local` to keep excerpt selection structural and avoid judge requests. `on` sends eligible intent and excerpts to the judge configured in OMP; review [what reaches each provider](reference.md#what-reaches-each-provider) first. Upgrading never widens judge access: a mode file that names the removed `shadow` mode starts in `off`, and one naming `sample` starts in `local`. A legacy `sample` consent file also starts in `local`.
 
 Restart OMP and check `/spotlight-local status` for the chosen mode. This confirms selection, not a successful judge call. To remove the persistent choice, delete `~/.config/omp-local-spotlight/mode` and restart all OMP processes. Uninstalling the plugin alone leaves these files in place.

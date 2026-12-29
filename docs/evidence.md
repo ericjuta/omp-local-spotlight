@@ -31,16 +31,16 @@ An offline replay of the week's recorded OMP sessions with the judge disabled co
 | Measure | v0.7.0 | v0.8.0 |
 | --- | ---: | ---: |
 | Sessions | 406 | 406 |
-| Folds | 12,815 | 12,768 |
-| Input characters | 106,250,190 | 106,061,403 |
-| Output characters | 29,726,765 | 42,700,053 |
+| Folds | 12,815 | 12,774 |
+| Input characters | 106,250,190 | 106,086,055 |
+| Output characters | 29,726,765 | 42,778,142 |
 | Markers no shorter than the hidden text | 0 | 0 |
-| Folds keeping under 5% of the last quarter | 2,173 | 758 |
-| Folds keeping under 5% of the first quarter | 670 | 234 |
-| Shell sections with no visible content | 695 of 2,940 | 516 of 2,949 |
+| Folds keeping under 5% of the last quarter | 2,173 | 747 |
+| Folds keeping under 5% of the first quarter | 670 | 226 |
+| Shell sections with no visible content | 695 of 2,940 | 500 of 2,950 |
 | Recovery calls (failed) | 4,878 (5) | 4,878 (5) |
 
-Folds hiding almost all of either quarter fell by about 70%, and empty shell sections fell by about 30%. Quarters kept 23/20/21/19% of input in v0.7.0 and 32/30/30/29% in v0.8.0. Output characters rose 44% because the kept share grew from 28% / 8,000 units to 40% / 12,000 units and each marker carries the original line count. Folds fell by 47 because small read-only shell output is no longer folded. This measures visibility, not task quality; live `fullReads` telemetry is the check on whether larger excerpts reduce whole-result recovery.
+Folds hiding almost all of either quarter fell by about two thirds, and empty shell sections fell by about 30%. Quarters kept 23/20/21/19% of input in v0.7.0 and 32/30/30/29% in v0.8.0. Output characters rose 44% because the kept share grew from 28% / 8,000 units to 40% / 12,000 units and each marker carries the original line count. Folds fell by 41 because small read-only shell output is no longer folded. This measures visibility, not task quality; live `fullReads` telemetry is the check on whether larger excerpts reduce whole-result recovery.
 
 ## Synthetic incident log
 
