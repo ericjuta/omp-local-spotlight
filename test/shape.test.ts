@@ -24,11 +24,12 @@ test('every gap is recoverable by exact inclusive line numbers, even with CRLF',
   expect(result).toContain(lines.slice(600, 603).join('\n'));
   const restored: string[] = [];
   for (const line of result.split('\n')) {
-    const m = /^\[spotlight_read id=abc start=(\d+) end=(\d+)\]$/.exec(line);
+    const m = /^\[spotlight_read id=abc start=(\d+) end=(\d+) of (\d+) lines?\]$/.exec(line);
     if (!m) restored.push(line);
     else {
       expect(Number(m[1])).toBe(restored.length + 1);
       expect(Number(m[2])).toBeLessThanOrEqual(lines.length);
+      expect(Number(m[3])).toBe(lines.length);
       restored.push(...lines.slice(Number(m[1]) - 1, Number(m[2])));
     }
   }
@@ -42,7 +43,7 @@ test('folds repeats and already seen raw lines without changing caller state', (
   // The known line is shorter than a marker, so hiding it would cost more.
   expect(plan(text, '', seen).render('r')).toBe([
     known, 'heartbeat',
-    '[spotlight_read id=r start=3 end=501]', 'done',
+    '[spotlight_read id=r start=3 end=501 of 502 lines]', 'done',
   ].join('\n'));
   expect([...seen]).toEqual([known]);
 });
@@ -82,7 +83,7 @@ test('pretty JSON retains top-level fields; single-line JSON gaps point to line 
   const raw = JSON.stringify(value);
   const compact = plan(raw, '', new Set()).render('one');
   expect(compact.length).toBeLessThan(raw.length / 2);
-  expect(compact).toContain('[spotlight_read id=one start=1 end=1]');
+  expect(compact).toContain('[spotlight_read id=one start=1 end=1 of 1 line]');
   expect(compact.startsWith('{"events":[')).toBe(true);
   expect(compact.endsWith('"cursor":"next-page"}')).toBe(true);
 });
@@ -134,11 +135,33 @@ test('no marker is longer than the text it hides', () => {
   lines[200] = 'ERROR first'; lines[202] = 'ERROR second';
   const text = lines.join('\n');
   const markers = Array.from(plan(text, 'row', new Set()).render('x'.repeat(36))
-    .matchAll(/^\[spotlight_read id=x+ start=(\d+) end=(\d+)\]$/gm));
+    .matchAll(/^\[spotlight_read id=x+ start=(\d+) end=(\d+) of \d+ lines?\]$/gm));
   expect(markers.length).toBeGreaterThan(0);
   for (const [marker, start, end] of markers) {
     expect(lines.slice(Number(start) - 1, Number(end)).join('\n').length).toBeGreaterThan(marker.length);
   }
+});
+
+test('unified diffs keep file and hunk headers and changed lines, dropping most context', () => {
+  const lines = ['diff --git a/src/app.ts b/src/app.ts', 'index 1111111..2222222 100644', '--- a/src/app.ts', '+++ b/src/app.ts'];
+  for (let hunk = 0; hunk < 12; hunk++) {
+    lines.push(`@@ -${hunk * 40 + 1},30 +${hunk * 40 + 1},32 @@ function section${hunk}()`);
+    for (let i = 0; i < 14; i++) lines.push(` context line ${hunk} ${i} ${'padding '.repeat(6)}`);
+    lines.push(`-removed line ${hunk}`);
+    lines.push(`+added line ${hunk}`);
+    for (let i = 0; i < 14; i++) lines.push(` context after ${hunk} ${i} ${'padding '.repeat(6)}`);
+  }
+  const text = lines.join('\n');
+  const id = 'x'.repeat(36);
+  const view = plan(text, 'inspect changes', new Set()).render(id);
+  expect(view.length).toBeLessThan(text.length * 0.5);
+  for (const line of lines.filter(l => /^(?:diff --git |index |--- |\+\+\+ |@@ |-removed |\+added )/.test(l))) {
+    expect(view).toContain(line);
+  }
+  const visible = new Set(view.split('\n'));
+  const context = lines.filter(l => l.startsWith(' context'));
+  expect(context.filter(l => visible.has(l)).length).toBeLessThan(context.length * 0.2);
+  expect(view).toMatch(/\[spotlight_read id=x+ start=\d+ end=\d+ of \d+ lines\]/);
 });
 
 test('window reservations never displace mandatory diagnostics', () => {

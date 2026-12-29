@@ -6,28 +6,28 @@ OMP’s [built-in Spotlight](https://github.com/can1357/oh-my-pi/tree/main/packa
 
 For example, after a long test run, the chat model might see the failure and a few nearby lines. If the agent needs an earlier warning, it can request those lines with `spotlight_read`. The original result stays in the transcript.
 
-**Local refers to excerpt selection.** Your chat provider still receives the conversation. A new installation starts in `on`, which sends eligible excerpts and intent to your configured OMP judge for ranking. Charges may apply. Set `local` mode persistently to avoid judge requests; `sample` mixes structural and Clef 2 ranking.
+**Local refers to excerpt selection.** Your chat provider still receives the conversation. A new installation starts in `on`, which sends eligible excerpts and intent to your configured OMP judge for ranking. Charges may apply. Set `local` mode persistently to avoid judge requests.
 
 **Syntax first.** Ask for a single top-level JavaScript or TypeScript function by name. If it fits, Spotlight keeps the complete declaration and skips paid ranking. Otherwise it uses the [existing selection policy](docs/reference.md#selection-and-output-limits).
 
-**Before and after.** In the [first-result exercise](docs/first-result.md), the transcript kept a 34,080-character log. The chat model saw 7,994 characters, including markers like this one (ID shortened):
+**Before and after.** In the [first-result exercise](docs/first-result.md), the transcript kept a 34,094-character log. The chat model saw 12,139 characters, including markers like this one (ID shortened):
 
 ```text
-0009 telemetry station=alpine temperature=26 humidity=48 status=normal
-[spotlight_read id=… start=10 end=40]
+0013 telemetry station=alpine temperature=22 humidity=48 status=normal
+[spotlight_read id=… start=14 end=40 of 480 lines]
 0041 telemetry station=alpine temperature=22 humidity=50 status=normal
 ```
 
-The marker covers lines 10–40; a second marker covers lines 50–80. In this run the model requested just lines 10–12 by ID. A mode change or session reset clears those handles.
+The marker covers lines 14–40 and states that the result has 480 lines. In this run the model requested just lines 14–16 by ID. A mode change or session reset clears those handles.
 
 **With OptChat**, the chat model can see a shorter result while the compressor still receives the original. [See what the integration test checks](docs/optchat-check.md) and [why the original stays available to compression](docs/optchat.md).
 
-**With optional judge ranking**, the shipped policy kept 17 of 18 annotated lines visible on six coding questions, up from 7 with the v0.3.2 selector. It cut tool-result tokens by 67.47%, against 67.41% for that v0.3.2 baseline. The [Clef 2 replay](docs/public-benchmark.md#puppeteer-cdp-validation) measures visible evidence, not coding accuracy or cost.
+**With optional judge ranking**, the shipped policy kept all 18 annotated lines visible on six coding questions (all six sets complete), up from 7 with the v0.3.2 selector. It cut tool-result tokens by 56.93%, against 67.41% for that v0.3.2 baseline, because v0.8.0 keeps a larger share of each result. The [Clef 2 replay](docs/public-benchmark.md#puppeteer-cdp-validation) measures visible evidence, not coding accuracy or cost.
 
 | I want to… | Start here |
 | --- | --- |
 | Recover omitted lines without a paid model | [First result](docs/first-result.md) |
-| Install v0.7.0, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
+| Install v0.8.0, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
 | Check commands, eligibility, privacy or counters | [Reference](docs/reference.md) |
 | Understand what happens with OptChat and prompt caching | [How the layers interact](docs/cache.md) |
 | Compare selection methods | [Measurements and limits](docs/evidence.md) |

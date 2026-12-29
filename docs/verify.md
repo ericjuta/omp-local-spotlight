@@ -5,7 +5,7 @@
 From the [tutorial checkout](first-result.md), use Bun 1.4.5. Installation may need network access. The benchmarks use local rules or recorded scores.
 
 ```sh
-unset SPOTLIGHT_ENTRY SMOKE_SAMPLE
+unset SPOTLIGHT_ENTRY
 bun install --frozen-lockfile
 bun run typecheck
 bun test
@@ -15,10 +15,9 @@ bun bench/public.ts
 bun bench/heldout-report.ts
 bun bench/cdp-report.ts
 OMP_BIN=./node_modules/.bin/omp bun smoke/host.ts
-SMOKE_SAMPLE=1 OMP_BIN=./node_modules/.bin/omp bun smoke/host.ts
 ```
 
-Check that both smoke runs end with `"ok":true`. Each starts OMP with a disposable home and a loopback chat provider. The first checks default `on` startup, then switches to `local`. The second checks sampled startup. Both verify folding, recovery and unchanged transcript text. The fixture uses shell output, so neither proves a live judge call. Set `SPOTLIGHT_ENTRY` to an installed `index.ts` by absolute path to test another copy.
+Check that the smoke run ends with `"ok":true`. It starts OMP with a disposable home and a loopback chat provider, checks default `on` startup, then switches to `local`. It verifies folding, recovery and unchanged transcript text. The fixture uses shell output, so it does not prove a live judge call. Set `SPOTLIGHT_ENTRY` to an installed `index.ts` by absolute path to test another copy.
 
 Compare the output with the [public coding results](public-benchmark.md) and [synthetic fixtures](evidence.md). For per-task line numbers and timing samples, run `bun bench/public.ts --json`. In the two Puppeteer reports, `arm: 0` means the original selector. The shipped judge policy uses `arm: 1` with `reserve: "overflow"`.
 

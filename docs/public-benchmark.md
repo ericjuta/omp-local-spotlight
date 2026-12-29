@@ -9,12 +9,13 @@ The [CDP replay](../bench/cdp-report.ts) compares four policies on six questions
 | Policy | Lines offered to judge | Lines visible | Complete sets | Rendered tool-result tokens | Tokens saved |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | v0.3.2 baseline (historical) | 4/18 | 7/18 | 1/6 | 10,978 | 67.41% |
-| v0.6.4 original selector | 4/18 | 9/18 | 3/6 | 10,465 | 68.93% |
-| v0.6.4 query windows alone | 18/18 | 14/18 | 4/6 | 10,404 | 69.11% |
-| v0.6.4 query windows, diagnostics first | 18/18 | 15/18 | 4/6 | 10,524 | 68.76% |
-| **v0.6.4 shipped: bounded reservation** | **18/18** | **17/18** | **5/6** | **10,957** | **67.47%** |
+| v0.6.4 original selector (historical) | 4/18 | 9/18 | 3/6 | 10,465 | 68.93% |
+| v0.6.4 query windows alone (historical) | 18/18 | 14/18 | 4/6 | 10,404 | 69.11% |
+| v0.6.4 query windows, diagnostics first (historical) | 18/18 | 15/18 | 4/6 | 10,524 | 68.76% |
+| v0.6.4 shipped: bounded reservation (historical) | 18/18 | 17/18 | 5/6 | 10,957 | 67.47% |
+| **v0.8.0 shipped: 40% / 12k target** | **18/18** | **18/18** | **6/6** | **14,507** | **56.93%** |
 
-The shipped [judge policy](reference.md#selection-and-output-limits) kept ten more evidence lines than the v0.3.2 baseline (17 of 18 instead of 7) with 21 fewer tool-result tokens (10,957 instead of 10,978). The strict variant kept two fewer lines with 433 fewer tokens here. Bounded reservation kept more evidence on the earlier API set. Local-only folding uses neither reservation. The v0.3.2 baseline row was measured with the v0.3.2 renderer; the current script's original-selector row differs because excerpt rendering changed.
+The shipped [judge policy](reference.md#selection-and-output-limits) keeps all 18 evidence lines (six complete sets) versus 7 for the v0.3.2 baseline. The v0.8.0 target keeps more evidence and more surrounding text than v0.6.4: 14,507 tool-result tokens (56.93% saved) against 10,957 (67.47%). The strict variant kept two fewer lines with 433 fewer tokens here. Local-only folding uses neither reservation. The v0.3.2 baseline row was measured with the v0.3.2 renderer; the current script's original-selector row differs because excerpt rendering changed.
 
 The replay uses 12 recorded Clef 2 batches, one per selector and question. It checks the SHA-256 of each question and candidate list before applying scores. The three query-window rows share scores. Structural priorities can retain lines never sent to the judge. This is a small test of selection, not a comparison of agent success, cache reuse or bills.
 
@@ -25,12 +26,13 @@ The [API replay](../bench/heldout-report.ts) uses six questions that informed th
 | Policy | Lines offered to judge | Lines visible | Complete sets | Rendered tool-result tokens | Tokens saved |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | v0.3.2 baseline (historical) | 6/18 | 6/18 | 2/6 | 12,192 | 81.55% |
-| v0.6.4 original selector | 6/18 | 6/18 | 2/6 | 11,522 | 82.56% |
-| v0.6.4 query windows alone | 15/18 | 6/18 | 2/6 | 11,413 | 82.73% |
-| v0.6.4 query windows, diagnostics first | 15/18 | 9/18 | 3/6 | 11,309 | 82.89% |
-| **v0.6.4 shipped: bounded reservation** | **15/18** | **15/18** | **5/6** | **11,806** | **82.13%** |
+| v0.6.4 original selector (historical) | 6/18 | 6/18 | 2/6 | 11,522 | 82.56% |
+| v0.6.4 query windows alone (historical) | 15/18 | 6/18 | 2/6 | 11,413 | 82.73% |
+| v0.6.4 query windows, diagnostics first (historical) | 15/18 | 9/18 | 3/6 | 11,309 | 82.89% |
+| v0.6.4 shipped: bounded reservation (historical) | 15/18 | 15/18 | 5/6 | 11,806 | 82.13% |
+| **v0.8.0 shipped: 40% / 12k target** | **15/18** | **15/18** | **5/6** | **16,175** | **75.52%** |
 
-All nine newly sampled lines landed in windows ranked first or second, but none survived the original rendering step. Reserving space for those windows increased the longest result from 7,935 to 9,505 UTF-16 code units. The v0.3.2 baseline row was measured with the v0.3.2 renderer; the current script's original-selector row differs because excerpt rendering changed.
+All nine newly sampled lines landed in windows ranked first or second, but none survived the original rendering step. Reserving space for those windows increased the longest result from 7,935 to 9,505 UTF-16 code units. The v0.8.0 target keeps the same 15/18 evidence lines and 5/6 complete sets with more surrounding text. The v0.3.2 baseline row was measured with the v0.3.2 renderer; the current script's original-selector row differs because excerpt rendering changed.
 
 ## Earlier ten-question comparison
 
@@ -41,26 +43,26 @@ Linux x86-64, Bun 1.4.5, OMP 19.8.2. The runner checks output stability on every
 | Method | Rendered tool-result tokens | Tokens saved | Lines retained | All 3 lines | p50 ms | p95 ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Unmodified | 38,255 | 0% | 30/30 | 10/10 | — | — |
-| Native scoreFree | 7,705 | 79.86% | 6/30 (20%) | 1/10 | 1.252 | 3.694 |
-| Local structural | 12,455 | 67.44% | 10/30 (33.33%) | 1/10 | 0.624 | 1.497 |
-| Local + BM25 proxy | 11,472 | 70.01% | 14/30 (46.67%) | 3/10 | 0.749 | 1.69 |
-| Local + query windows (BM25) | 11,991 | 68.66% | 19/30 (63.33%) | 4/10 | 0.895 | 1.937 |
-| Local + Clef 2 replay | 12,034 | 68.54% | 16/30 (53.33%) | 3/10 | 0.589 | 1.451 |
+| Native scoreFree | 7,705 | 79.86% | 6/30 (20%) | 1/10 | 3.577 | 12.196 |
+| Local structural | 15,788 | 58.73% | 13/30 (43.33%) | 1/10 | 0.97 | 2.424 |
+| Local + BM25 proxy | 14,360 | 62.46% | 17/30 (56.67%) | 4/10 | 1.225 | 3.999 |
+| Local + query windows (BM25) | 15,668 | 59.04% | 22/30 (73.33%) | 6/10 | 1.356 | 3.734 |
+| Local + Clef 2 replay | 14,989 | 60.82% | 18/30 (60%) | 4/10 | 0.963 | 3.122 |
 
 Each cell below shows **lines retained out of three / rendered tool-result tokens**. The prompts are hand-written maintenance questions about real implementations, not upstream issue reports or a random sample. Each question counts separately, including repeated files.
 
 | Task | Input tokens | Native | Structural | BM25 | Clef 2 replay |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| ws fragment payload limits | 4,952 | 0 / 1163 | 3 / 1718 | 1 / 1538 | 1 / 1552 |
-| ws incoming mask handling | 4,952 | 1 / 1163 | 2 / 1706 | 1 / 1400 | 2 / 1684 |
-| ws compression threshold | 4,447 | 0 / 1078 | 2 / 1456 | 3 / 1240 | 3 / 1379 |
-| ws redirect headers | 10,023 | 0 / 687 | 0 / 2426 | 0 / 2426 | 0 / 2426 |
-| ws inflate limit | 3,892 | 1 / 788 | 1 / 1426 | 1 / 1434 | 1 / 1375 |
-| YAML block style | 3,189 | 3 / 938 | 0 / 1170 | 3 / 986 | 3 / 1090 |
-| YAML keep chomping | 1,768 | 1 / 568 | 0 / 685 | 0 / 729 | 0 / 725 |
-| YAML folded indentation | 1,768 | 0 / 568 | 0 / 688 | 0 / 689 | 1 / 711 |
-| ANSI hard wrapping | 1,632 | 0 / 376 | 0 / 543 | 3 / 516 | 3 / 500 |
-| ANSI hyperlink continuation | 1,632 | 0 / 376 | 2 / 637 | 2 / 514 | 2 / 592 |
+| ws fragment payload limits | 4,952 | 0 / 1163 | 3 / 2057 | 3 / 2006 | 1 / 1863 |
+| ws incoming mask handling | 4,952 | 1 / 1163 | 2 / 1780 | 1 / 1452 | 2 / 1848 |
+| ws compression threshold | 4,447 | 0 / 1078 | 2 / 1907 | 3 / 1549 | 3 / 1573 |
+| ws redirect headers | 10,023 | 0 / 687 | 0 / 2571 | 0 / 2571 | 0 / 2571 |
+| ws inflate limit | 3,892 | 1 / 788 | 1 / 1860 | 1 / 1890 | 1 / 1835 |
+| YAML block style | 3,189 | 3 / 938 | 1 / 1690 | 3 / 1617 | 3 / 1632 |
+| YAML keep chomping | 1,768 | 1 / 568 | 1 / 1104 | 0 / 1063 | 1 / 1062 |
+| YAML folded indentation | 1,768 | 0 / 568 | 1 / 1062 | 1 / 925 | 1 / 1070 |
+| ANSI hard wrapping | 1,632 | 0 / 376 | 0 / 856 | 3 / 683 | 3 / 744 |
+| ANSI hyperlink continuation | 1,632 | 0 / 376 | 2 / 901 | 2 / 604 | 3 / 791 |
 
 ## What the numbers mean
 
@@ -72,4 +74,4 @@ Each cell below shows **lines retained out of three / rendered tool-result token
 
 ### Query windows with a simulated judge
 
-The runner also reports `cluster`, which combines query windows with **diagnostics-first** reservations. With the same BM25 proxy, candidate coverage rose from 21/30 to 30/30, visible lines from 14/30 to 19/30, and complete sets from 3/10 to 4/10. Token savings fell from 70.01% to 68.66%. This is a development check, not a Clef 2 result. The recorded Clef 2 scores above apply only to the original candidate lists.
+The runner also reports `cluster`, which combines query windows with **diagnostics-first** reservations. With the same BM25 proxy, candidate coverage rose from 21/30 to 30/30, visible lines from 17/30 to 22/30, and complete sets from 4/10 to 6/10. Token savings fell from 62.46% to 59.04%. This is a development check, not a Clef 2 result. The recorded Clef 2 scores above apply only to the original candidate lists.

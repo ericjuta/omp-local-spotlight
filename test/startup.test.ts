@@ -16,17 +16,18 @@ function withRoot(files: Record<string, string>, check: (root: string) => void) 
   }
 }
 
-test('defaults to on, keeps legacy sample consent and lets a mode file override it', () => {
+test('defaults to on and lets a mode file override it', () => {
   withRoot({}, root => expect(startup(root)).toBe('on'));
-  withRoot({ sample: `${clef}\n` }, root => expect(startup(root)).toBe('sample'));
-  withRoot({ sample: `${clef}\n`, mode: 'on\n' }, root => expect(startup(root)).toBe('on'));
-  withRoot({ sample: `${clef}\n`, mode: 'local\n' }, root => expect(startup(root)).toBe('local'));
+  withRoot({ mode: 'on\n' }, root => expect(startup(root)).toBe('on'));
+  withRoot({ mode: 'local\n' }, root => expect(startup(root)).toBe('local'));
 });
 
-test('accepts every documented startup mode and ignores invalid mode text', () => {
-  for (const mode of ['shadow', 'local', 'sample', 'on', 'off'] as const) {
+test('accepts every documented startup mode and ignores invalid or legacy files', () => {
+  for (const mode of ['local', 'on', 'off'] as const) {
     withRoot({ mode: `${mode}\n` }, root => expect(startup(root)).toBe(mode));
   }
-  withRoot({ sample: `${clef}\n`, mode: 'invalid\n' }, root => expect(startup(root)).toBe('sample'));
-  withRoot({ mode: 'invalid\n' }, root => expect(startup(root)).toBe('on'));
+  withRoot({ sample: `${clef}\n`, mode: 'invalid\n' }, root => expect(startup(root)).toBe('on'));
+  withRoot({ sample: `${clef}\n` }, root => expect(startup(root)).toBe('on'));
+  withRoot({ mode: 'shadow\n' }, root => expect(startup(root)).toBe('on'));
+  withRoot({ mode: 'sample\n' }, root => expect(startup(root)).toBe('on'));
 });

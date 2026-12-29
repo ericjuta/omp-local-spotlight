@@ -25,26 +25,60 @@ function bodyOf(messages: Messages | undefined, index = -1) {
 }
 
 function marker(body: string) {
-  const match = /\[spotlight_read id=(\S+) start=(\d+) end=(\d+)\]/.exec(body);
+  const match = /\[spotlight_read id=(\S+) start=(\d+) end=(\d+) of (\d+) lines?\]/.exec(body);
   if (!match) throw new Error('Missing recovery marker');
-  return { id: match[1]!, start: Number(match[2]), end: Number(match[3]) };
+  return { id: match[1]!, start: Number(match[2]), end: Number(match[3]), of: Number(match[4]) };
 }
 
-test('off is inert; shadow reports projections only; local applies without scoring', async () => {
+test('off is inert; local applies without scoring', async () => {
   const input = [result()];
   const off = new Spotlight('off');
   expect(await off.context(input, rank, signal)).toBeUndefined();
   expect(off.stats.results).toBe(0);
-  const shadow = new Spotlight('shadow');
-  expect(await shadow.context(input, rank, signal)).toBeUndefined();
-  expect(shadow.stats).toMatchObject({ projected: 1, applied: 0, savedChars: 0, judgeCalls: 0 });
-  expect(shadow.stats.projectedTokens).toBeGreaterThan(0);
   const local = new Spotlight('local');
   const folded = bodyOf(await local.context(input, rank, signal));
   const saved = text.length - folded.length;
   expect(saved).toBeGreaterThan(0);
   expect(local.stats).toMatchObject({ applied: 1, savedChars: saved, savedTokens: Math.round(saved / 4), judgeCalls: 0 });
-  expect(shadow.stats.projectedChars).toBe(saved);
+});
+
+test('optional end returns through the last line and full reads are counted', async () => {
+  const session = new Spotlight('local');
+  const folded = bodyOf(await session.context([result()], rank, signal));
+  const { id, of } = marker(folded);
+  expect(of).toBe(320);
+  expect(session.read(id, 300)).toBe(text.split('\n').slice(299).join('\n'));
+  expect(session.stats).toMatchObject({ reads: 1, fullReads: 0 });
+  expect(session.read(id, 1)).toBe(text);
+  expect(session.stats).toMatchObject({ reads: 2, fullReads: 1 });
+  expect(session.read(id, 40, 320)).toBe(text.split('\n').slice(39).join('\n'));
+  expect(session.stats).toMatchObject({ reads: 3, fullReads: 1 });
+  expect(() => session.read(id, 1, 0)).toThrow(RecoveryError);
+  expect(session.stats.readFailures).toBe(1);
+});
+
+test('small read-only shell output stays whole; large or compound shell output folds', async () => {
+  const small = Array.from({ length: 120 }, (_, i) => `diff --git a/file${i}.ts b/file${i}.ts`).join('\n');
+  expect(small.length).toBeGreaterThan(2400);
+  expect(small.length).toBeLessThan(8000);
+  for (const command of ['git show HEAD:src/app.ts', 'git diff --stat', 'git log --oneline -5',
+    'cat src/app.ts', "sed -n '1,40p' src/app.ts", 'nl -ba src/app.ts', 'head -n 40 src/app.ts', 'tail -n 40 src/app.ts']) {
+    const session = new Spotlight('local');
+    const output = await session.context([call('a', 'bash', { command }), result('a', small, 'bash')], rank, signal);
+    expect(output, command).toBeUndefined();
+    expect(session.stats.results, command).toBe(0);
+  }
+  const large = Array.from({ length: 300 }, (_, i) => `diff --git a/file${i}.ts b/file${i}.ts`).join('\n');
+  for (const [command, body] of [
+    ['cat src/app.ts', large], ['git show HEAD:src/app.ts', large],
+    ['cat a | sh', small], ['cat a > out', small], ['git show --ext-diff HEAD', small],
+    ['git diff --output=x', small], ['cat a && rm b', small], ['sort log', small],
+  ] as const) {
+    const session = new Spotlight('local');
+    const output = await session.context([call('a', 'bash', { command }), result('a', body, 'bash')], rank, signal);
+    expect(output, command).toBeDefined();
+    expect(session.stats.results, command).toBe(1);
+  }
 });
 
 test('immutable replacements, stable history, exact session-only recovery and aggregate accounting', async () => {
@@ -147,16 +181,14 @@ test('results the judge must not see still fold locally, and nothing is sent', a
     ['bash', { command: 'curl https://example.com' }, text],
     ['eval', { language: 'py', code: 'print(rows)', title: 'List rows' }, text],
   ];
-  for (const mode of ['on', 'sample'] as const) {
-    for (const [name, args, body, intent] of cases) {
-      const session = new Spotlight(mode, 0, () => 0.9);
-      const messages: Messages = [call('a', name, args, intent), result('a', body, name)];
-      const label = `${mode} ${name} ${JSON.stringify(args)}`;
-      const { id } = marker(bodyOf(await session.context(messages, async () => { throw new Error('sent'); }, signal)));
-      expect(session.read(id, 1, body.split('\n').length), label).toBe(body);
-      expect(session.stats.judgeCalls, label).toBe(0);
-      expect(session.tools[name]!.applied, label).toBe(1);
-    }
+  for (const [name, args, body, intent] of cases) {
+    const session = new Spotlight('on');
+    const messages: Messages = [call('a', name, args, intent), result('a', body, name)];
+    const label = `${name} ${JSON.stringify(args)}`;
+    const { id } = marker(bodyOf(await session.context(messages, async () => { throw new Error('sent'); }, signal)));
+    expect(session.read(id, 1, body.split('\n').length), label).toBe(body);
+    expect(session.stats.judgeCalls, label).toBe(0);
+    expect(session.tools[name]!.applied, label).toBe(1);
   }
 });
 
@@ -169,23 +201,6 @@ test('blocked results do not change what a later allowed result sends', async ()
   expect(sent).toHaveLength(3);
   expect(sent[1]).toEqual(sent[0]!);
   expect(sent[2]).toEqual(sent[0]!);
-
-  // In sample mode an unranked structural result must not pass the influence on.
-  let seed = 7;
-  const draw = (n: number) => (seed = seed * 16807 % 2147483647) % n;
-  const pool = Array.from({ length: 500 }, () => `${draw(1e9).toString(36)} ${'detail '.repeat(1 + draw(8))}`);
-  const body = () => Array.from({ length: 420 }, () => pool[draw(pool.length)]).join('\n');
-  for (let trial = 0; trial < 40; trial++) {
-    const [blocked, structural, judged] = [body(), body(), body()];
-    sent.length = 0;
-    for (const before of [[], pair('blocked', `${blocked}\npassword=hunter2`)]) {
-      const draws = [0.1, 0.9];
-      const session = new Spotlight('sample', 0, () => draws.shift()!);
-      await session.context([...before, ...pair('structural', structural), ...pair('judged', judged)], score, signal);
-    }
-    expect(sent).toHaveLength(2);
-    expect(sent[1]).toEqual(sent[0]!);
-  }
 });
 
 test('failure or malformed scores produce a stable structural fold', async () => {
@@ -253,24 +268,8 @@ test('orphan and shell results cannot be scored; local cache cannot replace a ju
   expect(session.stats.cacheHits).toBe(earlier);
 });
 
-test('sample boundaries, cache separation, stable controls, recovery and shell exclusion', async () => {
-  const draws = [0, 0.05, 0.1925];
-  const s = new Spotlight('sample', 0, () => draws.shift()!);
-  const messages = [...pair('c'), ...pair('s'), ...pair('j'), result('shell')];
-  const first = await s.context(messages, rank, signal);
-  expect(bodyOf(first, 1)).toBe(text);
-  expect(first).toEqual(await s.context(messages, rank, signal));
-  expect(s.stats.judgeCalls).toBe(1);
-  expect(Object.values(s.arms).map(a => a.results)).toEqual([1,1,1,1]);
-  const id = bodyOf(first, 5).match(/spotlight_read id=([^ ]+)/)![1];
-  expect(s.read(id, 1, 1)).toBe(text.split('\n')[0]);
-  expect(s.arms.judge.reads).toBe(1);
-  expect(s.arms.structural.reads).toBe(0);
-});
-
-test('overlapping sends preserve a byte-identical folded prefix and one sampling decision', async () => {
-  let draws = 0;
-  const session = new Spotlight('sample', 0, () => ++draws === 1 ? 0.8 : 0.01);
+test('overlapping sends preserve a byte-identical folded prefix and one decision', async () => {
+  const session = new Spotlight('on');
   const gate = Promise.withResolvers<void>();
   const slow: Score = async (...args) => { await gate.promise; return rank(...args); };
   const first = session.context(pair(), slow, signal);
@@ -279,7 +278,6 @@ test('overlapping sends preserve a byte-identical folded prefix and one sampling
   const prefix = await first;
   const longer = await second;
   expect(JSON.stringify(longer?.slice(0, 2))).toBe(JSON.stringify(prefix));
-  expect(draws).toBe(1);
   expect(session.stats).toMatchObject({ judgeCalls: 1, joined: 1, prefixReuses: 1 });
   const {id} = marker(bodyOf(longer, 1));
   expect(session.read(id, 1, 320)).toBe(text);

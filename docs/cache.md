@@ -8,7 +8,7 @@ Spotlight chooses lines from individual tool results before the chat request. Op
 
 ## Why a shorter prompt can cost more
 
-A provider may reuse an identical beginning of a previous request. Changing an early tool definition or excerpt can make the rest ineligible for reuse. For example, switching from shadow to local adds the recovery tool. Keeping local active from the start avoids that particular mid-session change.
+A provider may reuse an identical beginning of a previous request. Changing an early tool definition or excerpt can make the rest ineligible for reuse. For example, switching from off to local adds the recovery tool. Keeping local active from the start avoids that particular mid-session change.
 
 Spotlight reuses decisions and recovery identifiers within the active session. Session changes discard those decisions. OptChat summaries, other extensions and provider routing can also change what the provider sees. Spotlight's `cacheHits` counts local decision reuse, **not** provider cache reads.
 

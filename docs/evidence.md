@@ -4,7 +4,7 @@
 
 ## Evidence visible before recovery
 
-On [six Puppeteer CDP questions](public-benchmark.md#puppeteer-cdp-validation), the shipped judge-ranked policy kept 17 of 18 annotated lines visible, up from 7 with the v0.3.2 selector. Five questions had all three lines visible, up from one. The reduction in tool-result tokens rose from 67.41% to 67.47%. This result does not describe structural local mode.
+On [six Puppeteer CDP questions](public-benchmark.md#puppeteer-cdp-validation), the shipped judge-ranked policy kept all 18 annotated lines visible (all six sets complete), up from 7 with the v0.3.2 selector. Tool-result tokens fell 56.93% (14,507 of 33,686), less than v0.6.4's 67.47% because v0.8.0 keeps a larger share of each result. This result does not describe structural local mode.
 
 The [earlier comparisons](public-benchmark.md#earlier-ten-question-comparison) use different files and selection policies. The native comparison uses score-free rules, not a live Stencil judge. Neither test measures whether a model solved the task.
 
@@ -24,9 +24,27 @@ Folds that almost hide the last quarter fell sharply, and fewer shell sections a
 
 A later replay of the same person's sessions compared v0.6.4 with v0.7.0, which also folds `eval` output and results the judge must not see. Folds rose from 650 to 906, and the characters removed rose from 2,747,696 to 4,372,023. A separate check ran 4,365 recorded results through both versions with a recording scorer. Both sent the same 104 ranking requests with identical text.
 
+### v0.8.0 replay (406 sessions, Dec 23–29)
+
+An offline replay of the week's recorded OMP sessions with the judge disabled compares v0.7.0 with v0.8.0 on the same input. Recovery calls are recorded in the sessions, so they cannot differ between versions.
+
+| Measure | v0.7.0 | v0.8.0 |
+| --- | ---: | ---: |
+| Sessions | 406 | 406 |
+| Folds | 12,815 | 12,768 |
+| Input characters | 106,250,190 | 106,061,403 |
+| Output characters | 29,726,765 | 42,700,053 |
+| Markers no shorter than the hidden text | 0 | 0 |
+| Folds keeping under 5% of the last quarter | 2,173 | 758 |
+| Folds keeping under 5% of the first quarter | 670 | 234 |
+| Shell sections with no visible content | 695 of 2,940 | 516 of 2,949 |
+| Recovery calls (failed) | 4,878 (5) | 4,878 (5) |
+
+Folds hiding almost all of either quarter fell by about 70%, and empty shell sections fell by about 30%. Quarters kept 23/20/21/19% of input in v0.7.0 and 32/30/30/29% in v0.8.0. Output characters rose 44% because the kept share grew from 28% / 8,000 units to 40% / 12,000 units and each marker carries the original line count. Folds fell by 47 because small read-only shell output is no longer folded. This measures visibility, not task quality; live `fullReads` telemetry is the check on whether larger excerpts reduce whole-result recovery.
+
 ## Synthetic incident log
 
-The [retention test](../bench/retention.ts) asks two questions about one development log. Structural folding kept 0 of 8 answer lines visible. A simulated synonym scorer kept 8 of 8. The test checks that every omitted range can be recovered exactly. Folds were 5,002–5,063 characters, saving 72.2–72.6% including markers and excluding recovery reads. An earlier live Clef 2 run kept 4/4 for each question at 72.4% character reduction; its two batches took 337 and 163 ms (estimated $0.00144 total).
+The [retention test](../bench/retention.ts) asks two questions about one development log. Structural folding kept 2 of 8 answer lines visible. A simulated synonym scorer kept 8 of 8. The test checks that every omitted range can be recovered exactly. Folds were 7,500–7,533 characters, saving 58.7–58.9% including markers and excluding recovery reads. An earlier live Clef 2 run kept 4/4 for each question at 72.4% character reduction; its two batches took 337 and 163 ms (estimated $0.00144 total).
 
 ## Synthetic result sizes
 
@@ -36,9 +54,9 @@ The table shows OMP tokenizer counts for the **rendered tool result only**. All 
 
 | Synthetic output | Original | Native score-free | Local | Clef 2 replay | Live batch latency |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| TypeScript | 6,834 | 141 | 1,164 | 1,011 | 235 ms |
-| Worker log | 5,393 | 197 | 1,719 | 1,690 | 234 ms |
-| JSON | 8,996 | 181 | 1,341 | 1,407 | 310 ms |
+| TypeScript | 6,834 | 141 | 1,234 | 1,036 | 235 ms |
+| Worker log | 5,393 | 197 | 2,431 | 2,405 | 234 ms |
+| JSON | 8,996 | 181 | 1,411 | 1,419 | 310 ms |
 
 **Native score-free produced the shortest outputs.** The extension kept more surrounding material. Clef changed selection, but these three fixtures do not establish a quality improvement over local rules. We did not measure end-to-end task success, Nexus usage, cache hit rates or real billing.
 

@@ -19,12 +19,18 @@ function partsOf(text: string, intent: string, seen: ReadonlySet<string>): Part[
   // Diffs and test logs start most records with the same characters. Protect
   // headers only when they are few enough to leave room for everything else.
   const sectioned = lines.filter(line => heading.test(line)).length <= 12;
+  // Unified diffs: keep file and hunk headers and changed lines; drop most context.
+  const diff = /^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@/m.test(text) &&
+    (/^diff --git /m.test(text) || (/^--- /m.test(text) && /^\+\+\+ /m.test(text)));
   let opening = false;
   for (const [i, raw] of lines.entries()) {
     const repeat = unique.has(raw);
     const known = seen.has(raw);
     unique.add(raw);
     const head = sectioned && heading.test(raw);
+    const diffHeader = diff && /^(?:diff --git |index |--- |\+\+\+ |@@ |new file mode |deleted file mode |similarity index |rename (?:from|to) |copy (?:from|to) |Binary files )/.test(raw);
+    const changed = diff && !diffHeader && /^[+\\-]/.test(raw);
+    const context = diff && !diffHeader && !changed;
     // The first nonblank line shows what a section holds, not just that it exists.
     const lead = opening && !head && !!raw.trim();
     if (head) opening = true;
@@ -37,14 +43,18 @@ function partsOf(text: string, intent: string, seen: ReadonlySet<string>): Part[
       const lower = value.toLowerCase();
       let priority = 0;
       if (!repeat && diagnostic.test(value)) priority = 100;
-      else if (!repeat && head) priority = 20;
+      else if (head || diffHeader) priority = 20;
+      else if (changed) priority = 12;
       else if (!repeat && !known && value.trim()) {
-        if (lead && !start) priority = 19;
-        else if (terms.some(term => lower.includes(term))) priority = 6;
-        else if (outline.test(value)) priority = 5;
-        else if (jsonKey.test(value)) priority = 3;
-        else priority = 1;
-        if ((i === 0 && !start) || (i >= lines.length - 2 && end === raw.length)) priority += 4;
+        if (context) priority = terms.some(term => lower.includes(term)) ? 6 : 0;
+        else {
+          if (lead && !start) priority = 19;
+          else if (terms.some(term => lower.includes(term))) priority = 6;
+          else if (outline.test(value)) priority = 5;
+          else if (jsonKey.test(value)) priority = 3;
+          else priority = 1;
+          if ((i === 0 && !start) || (i >= lines.length - 2 && end === raw.length)) priority += 4;
+        }
       }
       parts.push({ text: value, line: i + 1, priority });
       start = end;
@@ -142,10 +152,11 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
 } {
   if (text.length <= 2400) return { items: [], render: () => text };
   const parts = partsOf(text, intent, seen);
+  const count = parts.at(-1)?.line ?? 0;
   const chunks = sample(parts, queryWindows ? intent : undefined);
   // Split the output into equal regions, about one per 400 characters of target.
   // Each gets a share below, so the end of a long result cannot disappear.
-  const target = Math.min(8000, text.length * 0.28);
+  const target = Math.min(12000, text.length * 0.4);
   const regions = Math.max(2, Math.min(12, Math.round(target / 400)));
   const region: number[] = [];
   const depth: number[] = [];
@@ -158,8 +169,9 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
   return {
     items: chunks.map(c => c.text),
     render: function render(id: string, scores?: number[], reserve: boolean | 'overflow' = queryWindows): string {
+      const suffix = ` of ${count} line${count === 1 ? '' : 's'}`;
       const marker = (start: number, end: number) =>
-        `[spotlight_read id=${id} start=${start} end=${end}]`;
+        `[spotlight_read id=${id} start=${start} end=${end}${suffix}]`;
       const ranks = parts.map(p => p.priority);
       chunks.forEach(({ start, end }, index) => {
         const score = scores?.[index] ?? 0;
@@ -196,8 +208,9 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
         used[r]! += parts[i]!.text.length + 1;
       }
       const keep = new Set<number>();
-      // Charge for splitting a gap, refund for joining two excerpts.
-      const gap = marker(parts.length, parts.length).length + 1;
+      // Charge for splitting a gap, refund for joining two excerpts. The line-count
+      // suffix is informational and does not shrink the excerpt budget.
+      const gap = `[spotlight_read id=${id} start=${count} end=${count}]`.length + 1;
       let gaps = 1;
       let budget = target - gap;
       const queue = [...strong, ...reserved, ...rest];
@@ -224,10 +237,11 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
           if (hidden > marker(parts[from]!.line, parts[i - 1]!.line).length) continue;
           for (let j = from; j < i; j++) keep.add(j);
           gaps--;
-          budget += gap - hidden - 1;
+          budget += Math.max(0, gap - hidden - 1);
         }
       }
       const output: string[] = [];
+      let suffixCount = 0;
       for (let i = 0; i < parts.length;) {
         if (keep.has(i)) {
           const first = parts[i++]!;
@@ -238,12 +252,15 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
           const start = parts[i++]!.line;
           while (i < parts.length && !keep.has(i)) i++;
           output.push(marker(start, parts[i - 1]!.line));
+          suffixCount++;
         }
       }
       const result = output.join('\n');
-      // Never spend more than 1,800 extra characters on ranked windows.
+      // Never spend more than 1,800 extra characters on ranked windows. The
+      // line-count suffix is informational and does not count toward the cap.
       // Diagnostics can independently exceed the nominal cap in either pass.
-      if (reserve === 'overflow' && result.length > Math.min(8000, text.length * 0.28) + 1800) {
+      const length = result.length - suffixCount * suffix.length;
+      if (reserve === 'overflow' && length > Math.min(12000, text.length * 0.4) + 1800) {
         return render(id, scores, true);
       }
       return result.length < text.length * 0.85 ? result : text;

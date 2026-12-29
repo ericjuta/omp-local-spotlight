@@ -79,7 +79,7 @@ for (const { name, tool, args, intent, text, gold } of cases) {
   const result = output?.at(-1);
   assert(result?.role === 'toolResult' && result.content[0]?.type === 'text');
   const folded = result.content[0].text;
-  const restored = folded.replace(/^\[spotlight_read id=(\S+) start=(\d+) end=(\d+)\]$/gm,
+  const restored = folded.replace(/^\[spotlight_read id=(\S+) start=(\d+) end=(\d+) of \d+ lines?\]$/gm,
     (_, id, start, end) => session.read(id, +start, +end));
   assert(session.stats.reads > 0 && restored === text, `${name}: incomplete session recovery`);
   const visible = new Set(folded.split('\n'));

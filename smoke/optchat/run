@@ -7,7 +7,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cp "$(dirname "$0")"/{sample,fixture,check}.ts "$work/"
 cd "$work"
-unset SAMPLE SW
+unset SW
 export OC=1
 for MODE in local off; do
  export MODE

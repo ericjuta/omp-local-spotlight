@@ -15,10 +15,7 @@ export class Metrics {
     const m = message as { role?: unknown; provider?: unknown; usage?: {input?: number; output?: number; cacheRead?: number; cacheWrite?: number; cost?: {total?: number}} };
     if (m.role !== 'assistant') return;
     const totals: Record<string, number> = {};
-    for (const key of ['applied','savedChars','judgeCalls','judgeMs','costUsd','fallbacks','reads','readFailures','readChars','cacheHits','prefixReuses','joined'] as const) totals[key] = spotlight.stats[key];
-    for (const arm of ['control','structural','judge','excluded']) {
-      for (const key of ['results','inputChars','savedChars','reads'] as const) totals[`${arm}_${key}`] = spotlight.arms[arm]![key];
-    }
+    for (const key of ['applied','savedChars','judgeCalls','judgeMs','costUsd','fallbacks','reads','readFailures','readChars','fullReads','cacheHits','prefixReuses','joined'] as const) totals[key] = spotlight.stats[key];
     for (const tool of supported) {
       for (const key of ['applied','savedChars','reads','readChars'] as const) totals[`${tool}_${key}`] = spotlight.tools[tool][key];
     }
@@ -55,19 +52,14 @@ export class Metrics {
         if (!line) continue;
         try {
           const row = JSON.parse(line);
-          if (row.v !== 1 || !['sample','on','local','shadow'].includes(row.mode) || typeof row.nexus !== 'boolean') continue;
+          // sample and shadow are legacy row modes written before v0.8.0.
+          if (row.v !== 1 || !['on','local','sample','shadow'].includes(row.mode) || typeof row.nexus !== 'boolean') continue;
           const key = `${row.nexus?'Nexus':'other'}/${row.mode}`;
           const t = rows.get(key) ?? {turns:0};
           t.turns++;
           for (const k of ['input','read','write','output','reportedUsd','costUsd','judgeCalls','fallbacks','reads','savedChars']) t[k] = (t[k] ?? 0) + count(row[k]);
-          for (const k of ['judgeMs','cacheHits','prefixReuses','joined','readFailures','readChars']) {
+          for (const k of ['judgeMs','cacheHits','prefixReuses','joined','readFailures','readChars','fullReads']) {
             if (typeof row[k] === 'number') t[k] = (t[k] ?? 0) + count(row[k]);
-          }
-          for (const arm of ['control','structural','judge','excluded']) {
-            for (const field of ['results','inputChars','savedChars','reads']) {
-              const k = `${arm}_${field}`;
-              if (count(row[k])) t[k] = (t[k] ?? 0) + count(row[k]);
-            }
           }
           for (const tool of supported) {
             for (const field of ['applied','savedChars','reads','readChars']) {

@@ -13,7 +13,7 @@ type Fold = { inputChars: number; outputChars: number; text: string };
 type RawMessage = { role?: unknown; content?: unknown; timestamp?: unknown };
 type RawRow = { timestamp?: unknown; message?: RawMessage } | null;
 
-const markerPattern = /^\[spotlight_read id=\S+ start=(\d+) end=(\d+)\]$/;
+const markerPattern = /^\[spotlight_read id=\S+ start=(\d+) end=(\d+) of \d+ lines?\]$/;
 const failurePattern = /^(?:Spotlight text unavailable|Unknown Spotlight id|Invalid line range|Line \d+ is past the end)/;
 const notePattern = /\n\[spotlight_read: returned lines [^\]]*\]$/;
 

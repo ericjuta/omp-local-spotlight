@@ -24,7 +24,7 @@ export function syntaxView(text: string, intent: string, id: string): string | u
   let gap = 0;
   function flush(end: number) {
     if (!gap) return;
-    const marker = `[spotlight_read id=${id} start=${gap} end=${end}]`;
+    const marker = `[spotlight_read id=${id} start=${gap} end=${end} of ${lines.length} line${lines.length === 1 ? '' : 's'}]`;
     const hidden = lines.slice(gap - 1, end).join('\n');
     out.push(hidden.length > marker.length ? marker : hidden);
     gap = 0;

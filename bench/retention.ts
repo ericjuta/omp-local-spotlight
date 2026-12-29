@@ -69,7 +69,7 @@ async function measure({ intent, facts }: typeof cases[number], mode: 'local' | 
   const sampled = gold.filter(line => candidates.some(item => item.includes(line))).length;
 
   // Expand every actual marker through the session, not a fixture lookup.
-  const restored = output.replace(/^\[spotlight_read id=(\S+) start=(\d+) end=(\d+)\]$/gm,
+  const restored = output.replace(/^\[spotlight_read id=(\S+) start=(\d+) end=(\d+) of \d+ lines?\]$/gm,
     (_, id, start, end) => session.read(id, Number(start), Number(end)));
   assert(session.stats.reads > 0);
   assert(restored === text, `${intent}: ${mode} recovery did not reproduce the source`);

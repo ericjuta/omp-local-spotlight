@@ -5,7 +5,7 @@ import type { ContextEvent } from '@oh-my-pi/pi-coding-agent';
 import type { rank } from './judge.ts';
 import { plan } from './shape.ts';
 
-export type Mode = 'off' | 'shadow' | 'local' | 'on' | 'sample';
+export type Mode = 'off' | 'local' | 'on';
 type Messages = ContextEvent['messages'];
 type Score = (intent: string, items: string[], signal: AbortSignal) => ReturnType<typeof rank>;
 export const supported = ['read', 'bash', 'eval', 'grep', 'find', 'glob'];
@@ -46,6 +46,15 @@ function foldable(name: string, call?: ToolCall) {
   return !strings(call).some(value => instructions.test(value.replaceAll('`', '"')) || internal.test(value));
 }
 
+// Small read-only shell output is often cheaper to keep than to recover.
+const readOnly = /^\s*(?:git\s+(?:show|diff|log)\b|cat\b|sed\s+-n\b|nl\b|head\b|tail\b)/;
+const shellOps = /[;&|<>`\n]|\$\(|--(?:ext-diff|output)\b/;
+function smallRead(name: string, call: ToolCall | null | undefined, length: number) {
+  if (name !== 'bash' || length >= 8000) return false;
+  const command = call?.arguments?.command;
+  return typeof command === 'string' && readOnly.test(command) && !shellOps.test(command);
+}
+
 function hash(...values: string[]) {
   const digest = createHash('sha256');
   for (const value of values) digest.update(`${value.length}:`).update(value, 'utf16le');
@@ -54,16 +63,13 @@ function hash(...values: string[]) {
 
 export class Spotlight {
   readonly stats = {
-    results: 0, projected: 0, applied: 0, inputChars: 0, outputChars: 0,
-    projectedChars: 0, savedChars: 0, projectedTokens: 0, savedTokens: 0,
-    prefixReuses: 0, joined: 0, judgeCalls: 0, judgeMs: 0, costUsd: 0, fallbacks: 0, cacheHits: 0, reads: 0,
-    readFailures: 0, readChars: 0,
+    results: 0, applied: 0, inputChars: 0, outputChars: 0,
+    savedChars: 0, savedTokens: 0,
+    prefixReuses: 0, joined: 0, judgeCalls: 0, judgeMs: 0, costUsd: 0, fallbacks: 0, cacheHits: 0,
+    reads: 0, readFailures: 0, readChars: 0, fullReads: 0,
   };
-  readonly arms = Object.fromEntries(['control', 'structural', 'judge', 'excluded'].map(name =>
-    [name, { results: 0, inputChars: 0, savedChars: 0, reads: 0 }]));
   readonly tools = Object.fromEntries(supported.map(name =>
     [name, { applied: 0, savedChars: 0, reads: 0, readChars: 0 }]));
-  private readonly owners = new Map<string, string>();
   private readonly sources = new Map<string, string>();
   private readonly inFlight = new Map<string, Promise<void>>();
   private readonly history = new Map<string, string | null>();
@@ -74,9 +80,9 @@ export class Spotlight {
   private readonly sharedSeen = new Set<string>();
   private retained = 0;
 
-  constructor(readonly mode: Mode, private readonly baseline = 0, private readonly draw = Math.random) {}
+  constructor(readonly mode: Mode, private readonly baseline = 0) {}
 
-  read(id: string, start: number, end: number): string {
+  read(id: string, start: number, end?: number): string {
     const original = this.originals.get(id);
     if (!original) {
       this.stats.readFailures++;
@@ -85,7 +91,7 @@ export class Spotlight {
     const lines = original.split('\n');
     if (original.endsWith('\n')) lines.pop();
     const count = lines.length;
-    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end < start) {
+    if (!Number.isSafeInteger(start) || start < 1 || (end !== undefined && (!Number.isSafeInteger(end) || end < start))) {
       this.stats.readFailures++;
       throw new RecoveryError(`Invalid line range. Use 1 <= start <= end; this result has ${count} lines.`);
     }
@@ -93,10 +99,12 @@ export class Spotlight {
       this.stats.readFailures++;
       throw new RecoveryError(`Line ${start} is past the end. This result has ${count} lines.`);
     }
-    const clamped = end > count;
-    const text = lines.slice(start - 1, Math.min(end, count)).join('\n');
+    const last = end === undefined ? count : Math.min(end, count);
+    const clamped = end !== undefined && end > count;
+    const text = lines.slice(start - 1, last).join('\n');
     this.stats.reads++;
     this.stats.readChars += text.length;
+    if ((last - start + 1) / count >= 0.9) this.stats.fullReads++;
     const tool = this.sources.get(id);
     if (tool) {
       const group = this.tools[tool];
@@ -105,8 +113,6 @@ export class Spotlight {
         group.readChars += text.length;
       }
     }
-    const owner = this.owners.get(id);
-    if (owner) this.arms[owner].reads++;
     return clamped ? `${text}\n[spotlight_read: returned lines ${start}-${count}; this result has ${count} lines]` : text;
   }
 
@@ -143,13 +149,11 @@ export class Spotlight {
 
   async context(messages: Messages, score: Score, signal: AbortSignal): Promise<Messages | undefined> {
     if (this.mode === 'off') return;
-    const shadow = this.mode === 'shadow';
-    const deadline = performance.now() + (shadow ? 25 : 2000);
+    const deadline = performance.now() + 2000;
     const calls = new Map<string, ToolCall | null>();
     let request = '';
     let output: Messages | undefined;
     for (const [index, message] of messages.entries()) {
-      if (shadow && (this.history.size >= maxResults || this.retained >= maxChars || performance.now() >= deadline)) break;
       if (message.role === 'user' && !message.synthetic) {
         const raw = typeof message.content === 'string' ? message.content :
           message.content.map(block => block.type === 'text' ? block.text : '').join('\n');
@@ -166,13 +170,11 @@ export class Spotlight {
       const block = message.content[0];
       const text = block.text;
       if (text.length <= 2400 || text.length > 500_000) continue;
-      // A shadow replay can never change model input, so avoid rehashing old outputs.
-      const shadowKey = `${message.timestamp}:${message.toolName}:${message.toolCallId}:${text.length}`;
-      if (shadow && this.history.has(shadowKey)) continue;
       if (text.includes('\0') || text.includes('[spotlight_read id=')) continue;
       const call = calls.get(message.toolCallId);
-      if (call === null || !foldable(message.toolName, call) || credential.test(text)) continue;
-      const key = shadow ? shadowKey : hash(message.toolCallId, message.toolName, String(message.timestamp), text);
+      if (call === null || !foldable(message.toolName, call) || credential.test(text) ||
+        smallRead(message.toolName, call, text.length)) continue;
+      const key = hash(message.toolCallId, message.toolName, String(message.timestamp), text);
       // Concurrent sends must not resample a prefix or mint competing recovery IDs.
       const pending = this.inFlight.get(key);
       if (pending) {
@@ -195,68 +197,46 @@ export class Spotlight {
           // describe or contain a secret must be clean, and orphans have no call to check.
           const eligibleForJudge = !!call && !unranked.includes(call.name) &&
             [purpose, text, ...strings(call)].every(shareable);
-          // Draw once per new eligible result. History includes untouched controls.
-          const sample = this.mode === 'sample';
-          if (sample && (this.retained + text.length > maxChars || text.split("\n", 10001).length > 10000)) continue;
-          const draw = sample && eligibleForJudge ? this.draw() : 1;
-          const arm = !eligibleForJudge ? 'excluded' : draw < 0.05 ? 'control' :
-            draw < 0.1925 ? 'structural' : 'judge';
-          const mayRank = eligibleForJudge && (sample ? arm === 'judge' : this.mode === 'on');
-          const cacheKey = hash(sample ? arm : mayRank ? 'rank' : 'local', intent, text);
-          if (sample && arm === 'control') replacement = null;
+          const mayRank = eligibleForJudge && this.mode === 'on';
+          const cacheKey = hash(mayRank ? 'rank' : 'local', intent, text);
+          replacement = this.cache.get(cacheKey);
+          if (replacement !== undefined) this.stats.cacheHits++;
           else {
-            replacement = this.cache.get(cacheKey);
-            if (replacement !== undefined) this.stats.cacheHits++;
-            else {
-              if (this.retained + text.length > maxChars || text.split('\n', 10001).length > 10000) continue;
-              const id = randomUUID();
-              let folded = syntaxView(text, intent, id);
-              if (folded === undefined) {
-                const known = mayRank || (sample && eligibleForJudge) ? this.sharedSeen : this.seen;
-                const { items, render } = plan(text, intent, known, mayRank);
-                const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
-                folded = render(id, scores, scores ? 'overflow' : false);
-              }
-              replacement = folded.length < text.length ? folded : null;
-              this.cache.set(cacheKey, replacement);
-              if (replacement) {
-                if (sample) this.owners.set(id, arm);
-                if (this.mode !== 'shadow') {
-                  this.originals.set(id, text);
-                  this.sources.set(id, message.toolName);
-                }
-                this.retained += this.mode === 'shadow' ? replacement.length : text.length;
-                for (const line of replacement.split('\n')) {
-                  if (line.length > 256 || line.startsWith('[spotlight_read ')) continue;
-                  if (this.seen.size < 4096) this.seen.add(line);
-                  if (eligibleForJudge && this.sharedSeen.size < 4096) this.sharedSeen.add(line);
-                }
+            if (this.retained + text.length > maxChars || text.split('\n', 10001).length > 10000) continue;
+            const id = randomUUID();
+            let folded = syntaxView(text, intent, id);
+            if (folded === undefined) {
+              const known = mayRank ? this.sharedSeen : this.seen;
+              const { items, render } = plan(text, intent, known, mayRank);
+              const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
+              folded = render(id, scores, scores ? 'overflow' : false);
+            }
+            replacement = folded.length < text.length ? folded : null;
+            this.cache.set(cacheKey, replacement);
+            if (replacement) {
+              this.originals.set(id, text);
+              this.sources.set(id, message.toolName);
+              this.retained += text.length;
+              for (const line of replacement.split('\n')) {
+                if (line.length > 256 || line.startsWith('[spotlight_read ')) continue;
+                if (this.seen.size < 4096) this.seen.add(line);
+                if (eligibleForJudge && this.sharedSeen.size < 4096) this.sharedSeen.add(line);
               }
             }
-          }
-          if (sample) {
-            const group = this.arms[arm];
-            group.results++;
-            group.inputChars += text.length;
-            if (replacement) group.savedChars += text.length - replacement.length;
           }
           this.history.set(key, replacement);
           const stats = this.stats;
           stats.results++;
           stats.inputChars += text.length;
           if (replacement) {
-            stats.projected++;
-            stats.projectedChars += text.length - replacement.length;
-            stats.projectedTokens = Math.round(stats.projectedChars / 4);
-            if (this.mode !== 'shadow') {
-              stats.applied++;
-              stats.savedChars = stats.projectedChars;
-              stats.savedTokens = stats.projectedTokens;
-              const group = this.tools[message.toolName];
-              if (group) {
-                group.applied++;
-                group.savedChars += text.length - replacement.length;
-              }
+            const saved = text.length - replacement.length;
+            stats.applied++;
+            stats.savedChars += saved;
+            stats.savedTokens = Math.round(stats.savedChars / 4);
+            const group = this.tools[message.toolName];
+            if (group) {
+              group.applied++;
+              group.savedChars += saved;
             }
           }
           stats.outputChars = stats.inputChars - stats.savedChars;
@@ -265,7 +245,7 @@ export class Spotlight {
           gate.resolve();
         }
       }
-      if (replacement && this.mode !== 'shadow') {
+      if (replacement) {
         output ??= messages.slice();
         output[index] = { ...message, content: [{ ...block, text: replacement }] };
       }

@@ -62,29 +62,30 @@ async function fold(h: ReturnType<typeof host>) {
   const message = result?.messages[2];
   const text = message?.role === 'toolResult' ? message.content : undefined;
   if (!Array.isArray(text) || text[0]?.type !== 'text') throw new Error('Expected a replacement tool result');
-  const match = /\[spotlight_read id=(\S+) start=(\d+) end=(\d+)\]/.exec(text[0]!.text);
+  const match = /\[spotlight_read id=(\S+) start=(\d+) end=(\d+) of \d+ lines?\]/.exec(text[0]!.text);
   if (!match) throw new Error('Missing recovery marker');
   return { id: match[1]!, start: Number(match[2]), end: Number(match[2]) };
 }
 
-test('shadow projects locally, off bypasses, local folds only new results and recovers verbatim', async () => {
+test('off bypasses, local folds only new results and recovers verbatim', async () => {
   let calls = 0;
   const h = host(async () => { calls++; throw new Error(); });
   await h.lifecycle();
-  await h.run('shadow');
-  expect(await h.context()).toBeUndefined();
-  const counters = await h.run('stats');
-  expect(await h.run('debug')).toBe(counters);
-  const stats = Object.values(JSON.parse(counters));
-  expect(stats.every(Number.isFinite)).toBe(true);
-  expect(stats.some(n => Number(n) > 0)).toBe(true);
+  expect(await h.run('status')).toContain('Spotlight: local.');
+  await h.run('off');
+  expect(await h.context(history())).toBeUndefined();
   expect(h.pi.tools).toEqual(['bash', 'read']);
   await h.run('local');
   expect(h.pi.tools).toEqual(['bash', 'read', 'spotlight_read']);
   expect(await h.context(history(1))).toBeUndefined();
   const marker = await fold(h);
+  const counters = await h.run('stats');
+  expect(await h.run('debug')).toBe(counters);
+  const stats = Object.values(JSON.parse(counters));
+  expect(stats.every(Number.isFinite)).toBe(true);
+  expect(stats.some(n => Number(n) > 0)).toBe(true);
+  expect(counters).toContain('"read_applied":1');
   expect(await h.read(marker)).toContain(output.split('\n')[marker.start - 1]!);
-  expect(await h.run('debug')).toContain('"read_applied":1');
   expect(await h.read({ id: marker.id, start: 1, end: 9999 })).toBe(`${output}\n[spotlight_read: returned lines 1-500; this result has 500 lines]`);
   expect(await h.read({ id: 'missing-id', start: 1, end: 1 })).toBe('Unknown Spotlight id. Copy it exactly from a marker in this session, or rerun the source tool.');
   await h.run('off');
@@ -125,32 +126,31 @@ test('mode changes abort scoring and discard late replacements', async () => {
   await h.run('on');
   const result = h.context();
   const signal = await started.promise;
-  await h.run('shadow');
+  await h.run('local');
   expect(signal.aborted).toBe(true);
   finish.resolve();
   expect(await result).toBeUndefined();
-  expect(h.pi.tools).toEqual(['bash', 'read']);
+  expect(await h.run('status')).toContain('Spotlight: local.');
 });
 
 test('no recovery tool means no scoring or replacement, including delayed or rejected activation', async () => {
   let calls = 0;
   const h = host(async () => { calls++; throw new Error(); });
-  await h.lifecycle();
-  await h.run('shadow');
   const activation = Promise.withResolvers<void>();
-  h.pi.setActiveTools = async () => activation.promise;
-  const enable = h.run('on');
+  const activate = h.pi.setActiveTools;
+  h.pi.setActiveTools = async (names: string[]) => { await activation.promise; return activate(names); };
+  const starting = h.lifecycle();
   await Promise.resolve();
-  expect(await h.context()).toBeUndefined();
+  expect(await h.context(history(1))).toBeUndefined();
   activation.resolve();
-  await enable;
-  expect(await h.context()).toBeUndefined();
+  await starting;
+  expect(h.pi.tools).toEqual(['bash', 'read', 'spotlight_read']);
   h.pi.setActiveTools = async () => { throw new Error('restricted'); };
   await h.run('on');
-  expect(await h.context()).toBeUndefined();
+  expect(await h.context(history(1))).toBeUndefined();
   h.pi.getActiveTools = () => { throw new Error('host error'); };
   await h.run('on');
-  expect(await h.context()).toBeUndefined();
+  expect(await h.context(history(1))).toBeUndefined();
   expect(calls).toBe(0);
 });
 

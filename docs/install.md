@@ -21,11 +21,11 @@ Do not proceed if the move failed or the original directory still exists.
 ## Install globally or upgrade
 
 ```sh
-omp plugin install --force 'git+https://github.com/ericjuta/omp-local-spotlight.git#v0.7.0'
+omp plugin install --force 'git+https://github.com/ericjuta/omp-local-spotlight.git#v0.8.0'
 omp plugin list
 ```
 
-Start a new `omp` process. Enter `/spotlight-local status` inside OMP. A new installation shows `Spotlight: on.` It sends eligible intent and excerpts to the judge configured in OMP; charges may apply. Use `/spotlight-local local` for a session without judge requests, or set a [persistent startup mode](#persistent-startup-mode). If you previously enabled [persistent sampling](#persistent-startup-mode), expect `Spotlight: sample.` Upgrading does not revoke consent. Use `/spotlight-local stats` after a long tool result. A zero `applied` count can mean the result did not qualify; check the [limits](reference.md).
+Start a new `omp` process. Enter `/spotlight-local status` inside OMP. A new installation shows `Spotlight: on.` It sends eligible intent and excerpts to the judge configured in OMP; charges may apply. Use `/spotlight-local local` for a session without judge requests, or set a [persistent startup mode](#persistent-startup-mode). Use `/spotlight-local stats` after a long tool result. A zero `applied` count can mean the result did not qualify; check the [limits](reference.md).
 
 If the command is missing, check that the plugin appears in `omp plugin list`, extension loading is enabled and you restarted OMP. If it appears twice, check for a manual copy or a second `-e` entry. Do not enable native Spotlight for a clean comparison.
 
@@ -41,13 +41,13 @@ Restart OMP. To restore a manual installation instead, move the backup back to i
 
 ## Persistent startup mode
 
-This applies across projects. Without a mode file, a new installation starts in `on` and may send eligible user intent and tool excerpts to your configured judge, with possible charges. To choose a different startup mode, write `shadow`, `local`, `sample`, `on` or `off` to `~/.config/omp-local-spotlight/mode`. The mode file takes precedence over the legacy `sample` consent file.
+This applies across projects. Without a mode file, a new installation starts in `on` and may send eligible user intent and tool excerpts to your configured judge, with possible charges. To choose a different startup mode, write `local`, `on` or `off` to `~/.config/omp-local-spotlight/mode`.
 
 ```sh
 mkdir -p ~/.config/omp-local-spotlight
 printf '%s\n' local > ~/.config/omp-local-spotlight/mode
 ```
 
-Use `local` to keep excerpt selection structural and avoid judge requests. Use `sample` only if you permit sending eligible intent and excerpts to Cloudflare and accept possible charges; review [sampling and exclusions](reference.md#sampled-ranking) and set the OMP judge role to `cloudflare-workers-ai/@cf/cloudflare/clef-2`. The legacy consent file `~/.config/omp-local-spotlight/sample` still selects `sample` when no mode file exists.
+Use `local` to keep excerpt selection structural and avoid judge requests. `on` sends eligible intent and excerpts to the judge configured in OMP; review [what reaches each provider](reference.md#what-reaches-each-provider) first. The legacy `sample` consent file is ignored, and a mode file that names the removed `sample` or `shadow` mode falls back to `on`.
 
-Restart OMP and check `/spotlight-local status` for the chosen mode. This confirms selection, not a successful judge call. To remove the persistent choice, delete `~/.config/omp-local-spotlight/mode` (and any legacy `sample` file) and restart all OMP processes. Uninstalling the plugin alone leaves these files in place.
+Restart OMP and check `/spotlight-local status` for the chosen mode. This confirms selection, not a successful judge call. To remove the persistent choice, delete `~/.config/omp-local-spotlight/mode` and restart all OMP processes. Uninstalling the plugin alone leaves these files in place.
