@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.9.0
+
+- Results ranked on your machine now show more of what the agent goes on to use. In 107 recorded session trees kept out of tuning, folds kept 47.9% of the identifiers the agent used next, up from 41.0%, in slightly less text (38.4% of the input, was 38.6%). This covers `local` mode and, in `on` mode, everything the judge may not see, which is most results. See [evidence](docs/evidence.md#what-the-agent-went-on-to-use).
+- Lines are ranked by the rare words of the request and of the call's own arguments, and by one-off records among routine ones. This happens in memory: call arguments are never sent for ranking.
+- Excerpts are longer and fewer. Replayed sessions carry about half as many recovery markers, and folds that hide almost all of a result's last quarter fell from 319 to 162. More folds nearly hide the first quarter (410, was 111).
+- Lines that only mention errors no longer push everything else out. Past eight diagnostic lines, only lines that report a failure (`FAILED`, `error TS2345:`, `npm error` and similar) bypass the budget, up to 100 lines and 12,000 characters. Source code that throws or handles errors competes for space like any other line, so some of those lines are now hidden behind a marker.
+- A changed line in a diff always shows its file. In diffs of 40 files or more, about a third of the visible changed lines used to appear without their file's name. `git log -p` lines also bring their commit.
+- When the judge fails or times out, local ranking takes over instead of plain structure.
+- What the judge may receive has not widened. Which excerpts it is offered can differ from v0.8.3 after a diff or a failed judge call, because the lines already shown differ.
+- `bench/use.ts` compares two versions on your own recorded sessions, offline.
+
 ## v0.8.3
 
 - A pipe table's structure — its title, column names and rule — now shows with a row instead of competing on its own, so a table read in two places no longer arrives as bare rows. A `git log` commit's header, subject and `--stat` total show with any line of that commit, including when an earlier call already showed the header without the lines under it. A line cut inside itself now ends with `…[+N chars: line L]` instead of a recovery marker that claimed a range, and a Git header keeps its path. Replaying 411 recorded sessions with the judge disabled: folds 12,417 to 12,416, output 41,795,331 to 41,863,697 characters (+0.16%), markers 129,904 to 130,005, the kept share 34.8/32.9/32.4/32.1% to 35.0/32.9/32.4/32.2% by quarter, and shell sections with no visible content 412 to 410. CDP, held-out and public benchmarks are unchanged.

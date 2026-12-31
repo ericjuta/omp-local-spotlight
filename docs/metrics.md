@@ -8,7 +8,7 @@ See [telemetry.md](telemetry.md) for enabling, viewing and stopping telemetry.
 - `savedChars` is gross: it counts every replaced character. `savedChars - readChars` is an approximate net, because a recovery can include visible or repeated lines already present in the folded output.
 - `reportedUsd` sums reported assistant costs; `costUsd` sums available judge costs. Missing numbers contribute zero. Neither is an invoice. Separate compressor calls may be absent.
 
-Compare matched workloads, routes and first versus continuation requests separately before attributing any change to folding. These aggregates alone cannot do that. A judge call can fall back to structural selection.
+Compare matched workloads, routes and first versus continuation requests separately before attributing any change to folding. These aggregates alone cannot do that. A judge call can fall back to local ranking.
 
 Daily JSONL files under `~/.config/omp-local-spotlight/metrics/` contain numeric counts, schema version, mode and a Nexus flag. From v0.8.1 each row also names the release that wrote it (`plugin`) and carries a random per-process tag (`run`), which groups one run's rows and says nothing about its content. No prompts, paths, content-derived identifiers, model names or result text. Activity volume is still private. Files stop growing around 8 MiB per UTC day and remain until deleted. Recording is best effort at assistant turn end: switching modes, exiting early or disk errors can lose data.
 

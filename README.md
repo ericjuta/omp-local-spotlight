@@ -1,8 +1,8 @@
 # OMP Local Spotlight
 
-Local Spotlight is a plugin for [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi) that keeps long tool results from filling the chat model’s context. It selects excerpts with structural rules and can also ask your configured OMP judge to rank eligible excerpts. The agent can still read the lines it needs later.
+Local Spotlight is a plugin for [Oh My Pi (OMP)](https://github.com/can1357/oh-my-pi) that keeps long tool results from filling the chat model’s context. It ranks lines on your machine by what the call was looking for, and can also ask your configured OMP judge to rank eligible excerpts. The agent can still read the lines it needs later.
 
-OMP’s [built-in Spotlight](https://github.com/can1357/oh-my-pi/tree/main/packages/coding-agent/src/spotlight) uses Stencil’s [Whiskers](https://github.com/can1357/oh-my-pi/blob/main/packages/catalog/src/compat/rules/runtime/behavior.kdl) model to rank results. This plugin is an independent alternative. It uses the structure of the output to select lines without a Stencil account or a second model. It does not run Whiskers locally.
+OMP’s [built-in Spotlight](https://github.com/can1357/oh-my-pi/tree/main/packages/coding-agent/src/spotlight) uses Stencil’s [Whiskers](https://github.com/can1357/oh-my-pi/blob/main/packages/catalog/src/compat/rules/runtime/behavior.kdl) model to rank results. This plugin is an independent alternative. It uses the structure of the output and the words of the request to select lines without a Stencil account or a second model. It does not run Whiskers locally.
 
 For example, after a long test run, the chat model might see the failure and a few nearby lines. If the agent needs an earlier warning, it can request those lines with `spotlight_read`. The original result stays in the transcript.
 
@@ -10,15 +10,15 @@ For example, after a long test run, the chat model might see the failure and a f
 
 **Syntax first.** Ask for a single top-level JavaScript or TypeScript function by name. If it fits, Spotlight keeps the complete declaration and skips paid ranking. Otherwise it uses the [existing selection policy](docs/reference.md#selection-and-output-limits).
 
-**Before and after.** In the [first-result exercise](docs/first-result.md), the transcript kept a 34,094-character log. The chat model saw 12,145 characters, including markers like this one (ID shortened):
+**Before and after.** In the [first-result exercise](docs/first-result.md), the transcript kept a 34,094-character log. The chat model saw 12,138 characters, including markers like this one (ID shortened):
 
 ```text
-0013 telemetry station=alpine temperature=22 humidity=48 status=normal
-[spotlight_read id=… start=15 end=40 of 480 lines]
-0041 telemetry station=alpine temperature=22 humidity=50 status=normal
+0020 telemetry station=alpine temperature=19 humidity=59 status=normal
+[spotlight_read id=… start=21 end=33 of 480 lines]
+0034 telemetry station=alpine temperature=24 humidity=43 status=normal
 ```
 
-The marker covers lines 15–40 and states that the result has 480 lines. In this run the model requested just lines 15–17 by ID. A mode change or session reset clears those handles.
+The marker covers lines 21–33 and states that the result has 480 lines. In this run the model requested just lines 21–23 by ID. A mode change or session reset clears those handles.
 
 **With OptChat**, the chat model can see a shorter result while the compressor still receives the original. [See what the integration test checks](docs/optchat-check.md) and [why the original stays available to compression](docs/optchat.md).
 
@@ -27,7 +27,7 @@ The marker covers lines 15–40 and states that the result has 480 lines. In thi
 | I want to… | Start here |
 | --- | --- |
 | Recover omitted lines without a paid model | [First result](docs/first-result.md) |
-| Install v0.8.1, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
+| Install v0.9.0, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
 | Check commands, eligibility, privacy or counters | [Reference](docs/reference.md) |
 | Understand what happens with OptChat and prompt caching | [How the layers interact](docs/cache.md) |
 | Compare selection methods | [Measurements and limits](docs/evidence.md) |

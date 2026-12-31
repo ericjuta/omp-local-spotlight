@@ -38,13 +38,14 @@ All nine newly sampled lines landed in windows ranked first or second, but none 
 
 The [development benchmark](../bench/public.ts) reads seven files from `ws` 8.23.3, `yaml` 2.9.1 and `wrap-ansi` 9.0.2 as data. It checks source hashes and requires each annotated line to occur exactly once. Native score-free shaping produced the fewest tokens.
 
-Linux x86-64, Bun 1.4.5, OMP 19.9.1. The runner checks output stability on every round. Times are historical measurements, not speed targets. The Clef 2 column replays recorded scores from the earlier candidate sampling, not a new judge run.
+Linux x86-64, Bun 1.4.5, OMP 19.9.1. The runner checks output stability on every round. The `Local structural` row is the selector without a query, which sessions no longer use on its own; `Local ranking` is what a session does without a judge. Times are historical measurements, not speed targets. The Clef 2 column replays recorded scores from the earlier candidate sampling, not a new judge run.
 
 | Method | Rendered tool-result tokens | Tokens saved | Lines retained | All 3 lines | p50 ms | p95 ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Unmodified | 38,255 | 0% | 30/30 | 10/10 | — | — |
 | Native scoreFree | 7,705 | 79.86% | 6/30 (20%) | 1/10 | 3.577 | 12.196 |
 | Local structural | 15,788 | 58.73% | 13/30 (43.33%) | 1/10 | 0.97 | 2.424 |
+| **Local ranking (v0.9.0)** | **16,034** | **58.09%** | **19/30 (63.33%)** | **4/10** | 1.502 | 5.623 |
 | Local + BM25 proxy | 14,360 | 62.46% | 17/30 (56.67%) | 4/10 | 1.225 | 3.999 |
 | Local + query windows (BM25) | 15,668 | 59.04% | 22/30 (73.33%) | 6/10 | 1.356 | 3.734 |
 | Local + Clef 2 replay | 14,989 | 60.82% | 18/30 (60%) | 4/10 | 0.963 | 3.122 |

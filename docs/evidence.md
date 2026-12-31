@@ -8,6 +8,27 @@ On [six Puppeteer CDP questions](public-benchmark.md#puppeteer-cdp-validation), 
 
 The [earlier comparisons](public-benchmark.md#earlier-ten-question-comparison) use different files and selection policies. The native comparison uses score-free rules, not a live Stencil judge. Neither test measures whether a model solved the task.
 
+## What the agent went on to use
+
+[`bench/use.ts`](../bench/use.ts) asks whether a fold still shows what the agent needed next. It reads sessions recorded **before** folding was switched on, so the agent saw every line and its choices were not shaped by any selector. Evidence is an identifier that a result introduced and the agent then wrote, in text or a tool call, before another result repeated it. Lines the agent later wrote out word for word are counted separately. Both versions fold the same messages in the same run, without a judge.
+
+The final check used 107 session trees that no tuning run had touched:
+
+| Measure | v0.8.3 | v0.9.0 |
+| --- | ---: | ---: |
+| Folds with evidence | 623 | 623 |
+| Identifiers still shown (of 1,512) | 41.0% | **47.9%** |
+| Quoted lines still shown (of 195) | 40.0% | 42.1% |
+| Output as a share of input | 38.6% | 38.4% |
+
+v0.9.0 showed more evidence in 166 folds and less in 102. By tool, identifiers rose from 41.0% to 46.8% for `bash`, 39.2% to 49.0% for `read` and 39.1% to 48.4% for `grep`. The change in quoted lines is too small for this sample to settle; for `bash` alone it fell from 37.9% to 35.0% of 140. The development set (600 sessions, 2,201 folds) showed 41.7% to 49.9% for identifiers and 37.4% to 42.2% for quoted lines.
+
+v0.8.3 showed 41.0% of the evidence in 38.6% of the text, little better than choosing lines at random. Two habits caused most of that: many small excerpts spent the budget on markers, and every line containing a word such as `error` bypassed the budget, which in source code is a large share of the file.
+
+This has a price. Of the distinct shell-output lines that contain an error word, v0.9.0 shows 69%, where v0.8.3 showed all of them. A sample of the hidden ones was source code that throws or handles errors and repeated log warnings. Lines that report a failure keep their bypass.
+
+These are one person's sessions. The measure rewards rare identifiers, misses evidence the agent used in its own words, and does not show whether tasks went better.
+
 ## Replay of recorded sessions
 
 An offline replay of one person's recorded OMP sessions (67 sessions, 634 folds, 3,676,446 input characters) with the judge disabled covers structural folding only. It measures what stays visible after folding, not task quality or speed.
@@ -79,9 +100,27 @@ The same session set replayed with the judge disabled against v0.8.2 and v0.8.3,
 
 Output grew 0.16%: naming lines costs characters, and the structural lines that show with a row or a commit are charged to the budget. The CDP, held-out and public benchmarks are identical in both versions, because none of their fixtures contain a table, a `git log` record or a line cut inside itself. Nine markers now hide less text than they cost; a note is not a marker, so a following marker over one short line counts on its own.
 
+### v0.9.0 replay (Dec 29–31)
+
+The judge is disabled. The second run followed the first while sessions were still being written, so its input is 0.6% larger; compare shares rather than totals.
+
+| Measure | v0.8.3 | v0.9.0 |
+| --- | ---: | ---: |
+| Sessions | 376 | 379 |
+| Folds | 8,544 | 8,601 |
+| Input characters | 74,492,393 | 74,947,314 |
+| Output characters | 29,902,052 | 29,464,884 |
+| Markers | 90,234 | 47,503 |
+| Kept by quarter | 34.8 / 32.9 / 32.5 / 32.1% | 39.5 / 31.5 / 31.7 / 39.8% |
+| Folds keeping under 5% of the first quarter | 111 | 410 |
+| Folds keeping under 5% of the last quarter | 319 | 162 |
+| Shell sections with no visible content | 154 of 1,273 | 128 of 1,287 |
+
+Half as many markers means longer unbroken excerpts. More folds nearly hide the first quarter than before.
+
 ## Synthetic incident log
 
-The [retention test](../bench/retention.ts) asks two questions about one development log. Structural folding kept 2 of 8 answer lines visible. A simulated synonym scorer kept 8 of 8. The test checks that every omitted range can be recovered exactly. Folds were 7,500–7,533 characters, saving 58.7–58.9% including markers and excluding recovery reads. An earlier live Clef 2 run kept 4/4 for each question at 72.4% character reduction; its two batches took 337 and 163 ms (estimated $0.00144 total).
+The [retention test](../bench/retention.ts) asks two questions about one development log. Local ranking keeps 8 of 8 answer lines visible since v0.9.0, because each is a one-off among routine records; earlier versions kept 6. A simulated synonym scorer also keeps 8 of 8. The test checks that every omitted range can be recovered exactly. Folds are about 7,450 characters, saving about 59% including markers and excluding recovery reads. An earlier live Clef 2 run kept 4/4 for each question at 72.4% character reduction; its two batches took 337 and 163 ms (estimated $0.00144 total).
 
 ## Synthetic result sizes
 
