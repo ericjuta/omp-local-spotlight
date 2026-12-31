@@ -83,9 +83,58 @@ test('pretty JSON retains top-level fields; single-line JSON gaps point to line 
   const raw = JSON.stringify(value);
   const compact = plan(raw, '', new Set()).render('one');
   expect(compact.length).toBeLessThan(raw.length / 2);
-  expect(compact).toContain('[spotlight_read id=one start=1 end=1 of 1 line]');
+  // A cut inside the one line names that line instead of claiming a range.
+  expect(compact).toMatch(/…\[\+[\d,]+ chars: line 1\]/);
   expect(compact.startsWith('{"events":[')).toBe(true);
   expect(compact.endsWith('"cursor":"next-page"}')).toBe(true);
+});
+
+test('a line cut inside itself names the rest by line and keeps a Git path whole', () => {
+  const long = `{"payload":"${'x'.repeat(20000)}"}`;
+  const cut = plan(long, '', new Set()).render('x'.repeat(36));
+  expect(cut).toMatch(/…\[\+[\d,]+ chars: line 1\]/);
+  expect(cut.startsWith('{"payload":"')).toBe(true);
+  expect(cut).not.toContain('[spotlight_read id=');
+  const path = `a/${'nested/'.repeat(60)}src/target-file.ts`;
+  const header = [`diff --git ${path} ${path.replace(/^a\//, 'b/')}`, 'index 1111111..2222222 100644'];
+  const body = Array.from({ length: 300 }, (_, i) => `+added line ${i} of the change with padding text`);
+  const view = plan([...header, ...body].join('\n'), '', new Set()).render('x'.repeat(36));
+  expect(view).toContain('target-file.ts');
+});
+
+test('a table row brings its column names; the structure is never chosen alone', () => {
+  const structure = ['## Measured runs', '', '| case | kept | saved |', '| --- | --- | --- |'];
+  const rows = Array.from({ length: 120 }, (_, i) => `| case ${i} | ${i * 7} | ${i * 3} |`);
+  const prose = Array.from({ length: 200 }, (_, i) => `Ordinary note ${i} about the run and its settings.`);
+  const text = [...structure, ...rows.slice(0, 30), '', ...prose, '', ...rows.slice(30)].join('\n');
+  const view = plan(text, 'qqq zzz', new Set()).render('x'.repeat(36)).split('\n');
+  for (const line of structure.slice(2)) expect(view).toContain(line);
+  expect(view.some(line => line.startsWith('| case '))).toBe(true);
+});
+
+test('a commit keeps its header and subject even when an earlier call showed them', () => {
+  const commits = Array.from({ length: 40 }, (_, i) => [
+    `commit ${String(i).repeat(40).slice(0, 40)}`,
+    `Author: Dev ${i} <dev${i}@example.com>`,
+    `Date:   Mon Jan ${i % 28 + 1} 10:00:00 2026 +0000`,
+    '',
+    `    change ${i} reworks the parser and its tests`,
+    '',
+    ` src/file${i}.ts | 12 ++++++------`,
+    ' 1 file changed, 6 insertions(+), 6 deletions(-)',
+  ].join('\n'));
+  const text = commits.join('\n\n');
+  const seen = new Set(commits.slice(0, 20).flatMap(commit => commit.split('\n')));
+  const view = plan(text, 'parser', seen).render('x'.repeat(36));
+  const visible = new Set(view.split('\n'));
+  let subjects = 0;
+  for (const line of view.split('\n')) {
+    const match = /^ {4}change (\d+) reworks/.exec(line);
+    if (!match) continue;
+    subjects++;
+    expect(visible.has(commits[Number(match[1])]!.split('\n')[0]!)).toBe(true);
+  }
+  expect(subjects).toBeGreaterThan(0);
 });
 
 test('uniform output keeps lines from every part, not just the top', () => {

@@ -4,18 +4,58 @@ const outline = /^\s*(?:(?:(?:export|default|public|private|static|async|pub|abs
 const jsonKey = /^ {0,2}"[^"\n]+"\s*:/;
 // Separators that split one shell result into named parts, e.g. `=== tests`.
 const heading = /^\s*(?:={2,}|-{3,})/;
+// A table's column names say what its rows hold, so they show with a row
+// instead of on their own. A `git log` commit header and a Git file header
+// name the lines under them the same way, even when an earlier call showed
+// them without those lines.
+const tableRule = /^\|(?:\s*:?-+:?\s*\|)+$/;
+const markdownHeading = /^(#{1,6}) \S/;
+const commitLine = /^commit [0-9a-f]{7,40}\b/;
+const commitHeader = /^(?:Merge|Author|AuthorDate|Commit|CommitDate|Date):/;
+const statTotal = /^ \d+ files? changed\b/;
 
 type Part = { text: string; line: number; priority: number };
 type Chunk = { start: number; end: number; text: string; priority: number };
 
+/** Per line, the column-names line of the pipe table it belongs to; -1 outside tables. */
+function tableOf(lines: readonly string[]): number[] {
+  const table = new Array<number>(lines.length).fill(-1);
+  let names = -1;
+  for (const [i, line] of lines.entries()) {
+    const row = line.trim();
+    if (!row.startsWith('|')) names = -1;
+    else if (i && tableRule.test(row) && lines[i - 1]!.trimStart().startsWith('|')) names = i - 1;
+    else if (names >= 0) {
+      // The first row claims the structure over it: its title, when a heading is
+      // the first nonblank line above the column names, and the blank lines between.
+      if (table[names + 1] !== names) {
+        let title = names - 1;
+        while (title >= 0 && !lines[title]!.trim()) title--;
+        table.fill(names, title >= 0 && markdownHeading.test(lines[title]!) ? title : names, names + 2);
+      }
+      table[i] = names;
+    }
+  }
+  return table;
+}
+
+/** Whether line `i` is a table's structure: its title, column names, rule or the blanks between. */
+function tableStructure(table: readonly number[], i: number): boolean {
+  const names = table[i]!;
+  return names >= 0 && i <= names + 1;
+}
+
 // Only oversized lines (e.g. minified JSON) need sub-line excerpts. Each
 // fragment retains the original line number, even across multiple gaps.
-function partsOf(text: string, intent: string, seen: ReadonlySet<string>): Part[] {
+function partsOf(
+  lines: readonly string[],
+  intent: string,
+  seen: ReadonlySet<string>,
+  table: readonly number[],
+): Part[] {
   const terms = [...new Set(intent.toLowerCase().match(/[\p{L}\p{N}_-]{3,}/gu))].slice(-24);
   const unique = new Set<string>();
   const parts: Part[] = [];
-  const lines = text.split('\n');
-  if (lines.at(-1) === '') lines.pop();
   // Diffs and test logs start most records with the same characters. Protect
   // headers only when they are few enough to leave room for everything else.
   const sectioned = lines.filter(line => heading.test(line)).length <= 12;
@@ -56,6 +96,8 @@ function partsOf(text: string, intent: string, seen: ReadonlySet<string>): Part[
     const lead = opening && !head && !!raw.trim();
     if (head) opening = true;
     else if (lead) opening = false;
+    // Structure names the lines under it; it is shown with them, not chosen alone.
+    const structure = tableStructure(table, i);
     let start = 0;
     do {
       let end = Math.min(start + chunkSize, raw.length);
@@ -64,6 +106,7 @@ function partsOf(text: string, intent: string, seen: ReadonlySet<string>): Part[
       const lower = value.toLowerCase();
       let priority = 0;
       if (!repeat && diagnostic.test(value)) priority = 100;
+      else if (structure) priority = 0;
       else if ((!repeat && head) || diffHeader) priority = 20;
       else if (changed) priority = 12;
       else if (!repeat && !known && value.trim()) {
@@ -172,7 +215,11 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
   render: (id: string, scores?: number[], reserve?: boolean | 'overflow') => string;
 } {
   if (text.length <= 2400) return { items: [], render: () => text };
-  const parts = partsOf(text, intent, seen);
+  const lines = text.split('\n');
+  if (lines.at(-1) === '') lines.pop();
+  const table = tableOf(lines);
+  const parts = partsOf(lines, intent, seen, table);
+  const named = attachments(lines, parts, table);
   const count = parts.at(-1)?.line ?? 0;
   const chunks = sample(parts, queryWindows ? intent : undefined);
   // Split the output into equal regions, about one per 400 characters of target.
@@ -235,6 +282,19 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
       let gaps = 1;
       let budget = target - gap;
       const queue = [...strong, ...reserved, ...rest];
+      // Show a gap whose text is no longer than the marker that would hide it.
+      const mergeTinyGaps = () => {
+        for (let i = 0; i < parts.length;) {
+          if (keep.has(i)) { i++; continue; }
+          const from = i;
+          let hidden = -1;
+          while (i < parts.length && !keep.has(i)) hidden += parts[i++]!.text.length + 1;
+          if (hidden > marker(parts[from]!.line, parts[i - 1]!.line).length) continue;
+          for (let j = from; j < i; j++) keep.add(j);
+          gaps--;
+          budget += Math.max(0, gap - hidden - 1);
+        }
+      };
       // Merging tiny gaps frees gap slots and budget, which a second pass spends.
       for (let pass = 0; pass < 2; pass++) {
         for (const i of queue) {
@@ -261,6 +321,7 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
           budget += Math.max(0, gap - hidden - 1);
         }
       }
+      mergeTinyGaps();
       const output: string[] = [];
       let suffixCount = 0;
       for (let i = 0; i < parts.length;) {
