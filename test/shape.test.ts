@@ -241,3 +241,133 @@ test('window reservations never displace mandatory diagnostics', () => {
     expect(errors.every(line => lines.has(line))).toBe(true);
   }
 });
+
+test('local ranking prefers rare query words over words every line shares', () => {
+  const lines = Array.from({ length: 300 }, (_, i) => `const value_${'abcdefghij'[i % 10]}${i} = handler(request, options); // step`);
+  lines[173] = 'const limit = quotaFor(request, tenant); // step';
+  const text = lines.join('\n');
+  expect(plan(text, '', new Set(), false, 'request handler quotaFor').render('r')).toContain(lines[173]!);
+});
+
+test('local ranking shows one-off records among routine ones without a matching query', () => {
+  const lines = Array.from({ length: 300 }, (_, i) => `event=${i} worker heartbeat within normal limits`);
+  for (const i of [61, 147, 233]) lines[i] = `event=${i} ledger replayed debit ${'abc'[i % 3]} after restart`;
+  const view = plan(lines.join('\n'), '', new Set(), false, 'heartbeat').render('r');
+  for (const i of [61, 147, 233]) expect(view).toContain(lines[i]!);
+});
+
+test('a few diagnostics bypass the budget; a text about errors does not', () => {
+  const line = (i: number) => `  step ${'abcdefghijklmnop'[i % 16]}${i} copies one more block of ordinary content`;
+  const few = Array.from({ length: 400 }, (_, i) => i % 50 === 25 ? `ERROR ${i} ${'x'.repeat(700)}` : line(i));
+  const kept = plan(few.join('\n'), '', new Set(), false, 'content').render('r');
+  for (const i of few.keys()) if (i % 50 === 25) expect(kept).toContain(few[i]!);
+  const themed = Array.from({ length: 400 }, (_, i) => `throw new ParseError(${i}, "${'abcdefghijklmnop'[i % 16]}${i}")`);
+  const text = themed.join('\n');
+  expect(plan(text, '', new Set(), false, 'content').render('r').length).toBeLessThan(text.length * 0.45);
+});
+
+test('leftover budget extends excerpts but never spends it on repeated lines', () => {
+  const lines = Array.from({ length: 400 }, (_, i) => i < 200 ? `unique ${'abcdefghijklmnop'[i % 16]}${i} statement about the run` : 'heartbeat ok');
+  const view = plan(lines.join('\n'), '', new Set(), false, 'statement').render('r').split('\n');
+  expect(view.filter(line => line === 'heartbeat ok').length).toBeLessThanOrEqual(2);
+  expect(view.filter(line => line.startsWith('[spotlight_read ')).length).toBeLessThanOrEqual(12);
+});
+
+test('a changed line of a large diff never shows without the file it belongs to', () => {
+  const lines = Array.from({ length: 100 }, (_, f) => [
+    `diff --git a/src/mod${f}.ts b/src/mod${f}.ts`, `index 1111111..2222222 100644`, `--- a/src/mod${f}.ts`, `+++ b/src/mod${f}.ts`,
+    '@@ -1,6 +1,12 @@', ...Array.from({ length: 6 }, (_, i) => [` context ${f} ${i} some surrounding code`, `+const added_${f}_${i} = compute(${i});`]).flat(),
+  ]).flat();
+  for (const query of [undefined, 'review the change']) {
+    let file = '', changed = 0;
+    for (const line of plan(lines.join('\n'), '', new Set(), false, query).render('r').split('\n')) {
+      if (line.startsWith('diff --git ')) file = /mod\d+/.exec(line)![0];
+      const owner = /^\+const added_(\d+)_/.exec(line);
+      if (!owner) continue;
+      changed++;
+      expect(file).toBe(`mod${owner[1]}`);
+    }
+    expect(changed).toBeGreaterThan(20);
+  }
+});
+
+test('local ranking keeps part of every quarter when all matches sit in one', () => {
+  const lines = Array.from({ length: 600 }, (_, i) =>
+    `${i < 100 ? 'needle setting' : 'other statement'} ${'abcdefghijklmnop'[i % 16]}${i} with some more ordinary text`);
+  const view = plan(lines.join('\n'), '', new Set(), true, 'needle setting').render('r').split('\n');
+  for (let quarter = 0; quarter < 4; quarter++) {
+    expect(lines.slice(quarter * 150, quarter * 150 + 150).filter(line => view.includes(line)).length).toBeGreaterThan(5);
+  }
+});
+
+test('common failure formats stay visible among many mentions of errors', () => {
+  const formats: ((i: number) => string)[] = [
+    i => `  ${i}:7  error  Unexpected value ${i}  no-undef`, i => `/src/a${i}.js:${i}:3: Unexpected [Error/no-undef]`, i => `Step ${i} failed: exit status 1`,
+    i => `  ● suite ${i} › case failed`, i => `time=t${i} level=error msg="lost ${i}"`, i => `{"level":"error","msg":"lost ${i}"}`,
+    i => `npm error code E${i}`, i => `[error] lost block ${i}`, i => `12:00:01 error lost block ${i}`, i => `src/a${i}.ts(3,1): error TS2345: bad ${i}`,
+    i => `ValueError: bad value ${i}`, i => `not ok ${i} - failed case`, i => `test_${i} FAILED`, i => `(fail) case ${i} [1ms]`,
+  ];
+  for (const format of formats) {
+    const lines = Array.from({ length: 1200 }, (_, i) => i % 30 === 7 ? format(i) : `record ${(i * 7919).toString(36)} copied to ${(i * 104729).toString(36)}`);
+    const view = plan(lines.join('\n'), '', new Set(), true, 'copy records').render('r').split('\n');
+    const shown = lines.filter((line, i) => i % 30 === 7 && view.includes(line)).length;
+    expect([format(7), shown]).toEqual([format(7), 40]);
+  }
+});
+
+test('more failures than the limit still show the first ones', () => {
+  const lines = Array.from({ length: 1500 }, (_, i) => i % 10 === 3 ? `test_${i} FAILED in setup` : `test_${i} PASSED`);
+  const view = plan(lines.join('\n'), '', new Set(), true, 'run tests').render('r').split('\n');
+  expect(view.filter(line => line.includes('FAILED')).length).toBeGreaterThanOrEqual(100);
+});
+
+test('short sectioned output keeps every section start and its last line', () => {
+  const sections = ['build', 'lint', 'types', 'deploy', 'smoke'].flatMap((name, s) =>
+    [`=== ${name}`, ...Array.from({ length: 12 }, (_, i) => `${name} detail ${'abcdefghijkl'[i]}${s} with the ordinary text of a step`)]);
+  const view = plan([...sections, 'exit 3'].join('\n'), '', new Set(), true, 'check the pipeline').render('r').split('\n');
+  expect(view.at(-1)).toBe('exit 3');
+  for (const [i, line] of sections.entries()) if (line.startsWith('===')) {
+    expect(view).toContain(line);
+    expect(view).toContain(sections[i + 1]!);
+  }
+});
+
+test('a patch line in git log -p brings its commit and its file', () => {
+  const commits = Array.from({ length: 30 }, (_, c) => [
+    `commit ${String(c).padStart(8, 'a')}`, 'Author: A <a@example.com>', '', `    Subject number ${c}`, '',
+    `diff --git a/src/m${c}.ts b/src/m${c}.ts`, `--- a/src/m${c}.ts`, `+++ b/src/m${c}.ts`, '@@ -1,8 +1,16 @@',
+    ...Array.from({ length: 8 }, (_, i) => [` context ${c} ${i} surrounding code`, `+const added_${c}_${i} = compute(${i});`]).flat(), '',
+  ]).flat();
+  const view = plan(commits.join('\n'), '', new Set(), true, 'review changes').render('r').split('\n');
+  let changed = 0;
+  for (const line of view) {
+    const owner = /^\+const added_(\d+)_/.exec(line);
+    if (!owner) continue;
+    changed++;
+    expect(view).toContain(`    Subject number ${owner[1]}`);
+    expect(view).toContain(`diff --git a/src/m${owner[1]}.ts b/src/m${owner[1]}.ts`);
+  }
+  expect(changed).toBeGreaterThan(10);
+});
+
+test('failures lead unrelated one-off lines in a routine log, however many there are', () => {
+  const lines = Array.from({ length: 1500 }, (_, i) => i % 9 === 4 ? `collected plugin ${(i * 7919).toString(36)} from cache` : `test ${i} PASSED`);
+  const failed = Array.from({ length: 12 }, (_, i) => 60 + i * 117);
+  for (const i of failed) lines[i] = `test_${(i * 7919).toString(36)} FAILED in setup`;
+  const view = plan(lines.join('\n'), '', new Set(), true, 'run tests').render('r');
+  for (const i of failed) expect(view).toContain(lines[i]!);
+});
+
+test('leftover budget does not run into blank or wordless lines', () => {
+  const rows = Array.from({ length: 60 }, (_, i) => `row ${'abcdefghijklmnop'[i % 16]}${i},value,note`);
+  for (const filler of ['', ',,,,,,']) {
+    const view = plan([...rows, ...Array(3000).fill(filler)].join('\n'), '', new Set(), true, 'row').render('r').split('\n');
+    expect(view.filter(line => line === filler).length).toBeLessThan(5);
+  }
+});
+
+test('one long line full of the word error does not bypass the budget', () => {
+  const records = Array.from({ length: 1200 }, (_, i) => `{"id":${i},"name":"${(i * 7919).toString(36)}","error":null,"padding":"${'z'.repeat(40)}"}`);
+  const text = `[${records.join(',')}]`;
+  expect(plan(text, '', new Set(), true, 'records').render('r').length).toBeLessThan(16_000);
+});

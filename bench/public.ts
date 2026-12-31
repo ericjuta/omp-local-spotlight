@@ -1,4 +1,5 @@
 // bun bench/public.ts [--json] — read locked npm sources as data, never execute them.
+import { lexicalScores } from '../src/lexical.ts';
 import { recorded } from './public-scores.ts';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -28,31 +29,11 @@ const tasks: [string, keyof typeof files, string, number[]][] = [
   ['links', 'wrap', 'Trace how hyperlink URLs are detected, closed and reopened across newlines.', [184, 192, 204]],
 ];
 
-// Offline judge proxy: BM25 over just the sampled windows. No per-task rules.
-function words(text: string) {
-  return text.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().match(/[a-z0-9]{3,}/g) ?? [];
-}
-function judge(intent: string, items: string[]) {
-  const docs = items.map(words);
-  const avg = docs.reduce((n, d) => n + d.length, 0) / docs.length || 1;
-  const scores = docs.map(() => 0);
-  for (const word of new Set(words(intent))) {
-    const counts = docs.map(d => d.filter(w => w === word).length);
-    const df = counts.filter(Boolean).length;
-    const idf = Math.log(1 + (docs.length - df + 0.5) / (df + 0.5));
-    counts.forEach((tf, i) => {
-      scores[i] += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * docs[i].length / avg));
-    });
-  }
-  const max = Math.max(...scores, 1e-9);
-  return scores.map(s => s / max);
-}
-
 const base = '../node_modules/@oh-my-pi/pi-coding-agent/src/spotlight/shape';
 const { countTokens, shapeResult }: typeof import('../node_modules/@oh-my-pi/pi-coding-agent/dist/types/spotlight/shape/shape.js') = await import(`${base}/shape.ts`);
 const { newShapeState }: typeof import('../node_modules/@oh-my-pi/pi-coding-agent/dist/types/spotlight/shape/state.js') = await import(`${base}/state.ts`);
 const id = '5ee72a1c-cc97-4d97-877a-7c54ddd12b24';
-const modes = ['native', 'structural', 'bm25', 'cluster', 'clefReplay'] as const;
+const modes = ['native', 'structural', 'local', 'bm25', 'cluster', 'clefReplay'] as const;
 const warmups = 3, repeats = 30;
 const rows: { task: string; mode: string; input: number; tokens: number; hits: number; gold: number[]; kept: number[]; sampled: number[]; times: number[] }[] = [];
 function percentile(times: number[], p: number) {
@@ -96,14 +77,19 @@ for (const [task, key, intent, gold] of tasks) {
       newShapeState(), { save: async () => 'local://1.log' },
     )).text,
     structural: () => plan(text, intent, new Set()).render(id),
+    // What a session does without a judge: the call's words rank lines, then windows.
+    local: () => {
+      const { items, render } = plan(text, intent, new Set(), true, intent);
+      return render(id, lexicalScores(intent, items), 'overflow');
+    },
     clefReplay: () => plan(text, intent, new Set()).render(id,replay.scores),
     cluster: () => {
       const local = plan(text, intent, new Set(), true);
-      return local.render(id, judge(intent, local.items));
+      return local.render(id, lexicalScores(intent, local.items));
     },
     bm25: () => {
       const local = plan(text, intent, new Set());
-      return local.render(id, judge(intent, local.items));
+      return local.render(id, lexicalScores(intent, local.items));
     },
   };
   const samples = modes.map(() => ({ output: '', times: [] as number[] }));

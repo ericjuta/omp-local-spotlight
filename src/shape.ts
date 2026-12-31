@@ -14,7 +14,68 @@ const commitLine = /^commit [0-9a-f]{7,40}\b/;
 const commitHeader = /^(?:Merge|Author|AuthorDate|Commit|CommitDate|Date):/;
 const statTotal = /^ \d+ files? changed\b/;
 
-type Part = { text: string; line: number; priority: number };
+// Lines that report a failure, rather than mention one. Code that throws or
+// handles errors rarely looks like this.
+const failures = [
+  // `error TS2345:`, `src/a.ts:3:1: error:`, `TypeError: …`, `npm error …`
+  /^\s*(?:\S+:\d+(?::\d+)?:?\s+)?(?:fatal|panic|error|warning)(?:\s*\[?\w+\]?)?:|: (?:fatal )?error(?:\s+\w+)?: |^\s*(?:\w+\.)*\w*(?:Error|Exception): |^npm (?:error|ERR!)/,
+  // Test runners: `FAILED`, `not ok 3`, `(fail) …`, `● … failed`
+  /\b(?:ERROR|FATAL|PANIC|FAIL(?:ED|URE)?)\b(?!\s*[=(,])|^\s*(?:not ok |✗|✕|× |● |\(fail\) |Traceback )/,
+  // Linters and logs: `3:1  error  …`, `[error]`, `level=error`, `12:00:01 error`
+  /^\s*(?:\S+?:)?\d+:\d+:?\s+(?:error|warning)\b|[[(<](?:error|fatal|panic)[/\])>]|\blevel"?\s*[=:]\s*"?(?:error|fatal|panic)\b|\d{2}:\d{2}:\d{2}\S*\s+(?:error|fatal|panic)\b/i,
+  /\bfailed(?::| with\b| after\b|$)|\bexit(?:ed with)? (?:code|status) [1-9]|\bsegmentation fault\b|\bassertion failed\b/i,
+];
+// Past this many diagnostic lines, "error" is what the text is about, as in
+// source code, and no longer marks the line that matters. Lines that report a
+// failure still bypass the budget, up to a count and a size.
+const rareDiagnostics = 8;
+const maxFailures = 100;
+const maxFailureChars = 12_000;
+// Records that differ only in their numbers are routine past this many.
+const routineCount = 4;
+
+// How many lines either side count toward what a line answers.
+const reach = 6;
+
+/**
+ * Per line, how well it and the lines around it answer the query, from 0 to 1.
+ * Words on few lines count most, so a term that every line contains picks none.
+ */
+function relevance(lines: readonly string[], query: string): number[] {
+  const word = /[\p{L}\p{N}_]{3,}/gu;
+  const asked = new Set(query.toLowerCase().match(word));
+  const counts = new Map<string, number>();
+  const matched = lines.map(line => {
+    const found = new Set<string>();
+    for (const [term] of line.toLowerCase().matchAll(word)) if (asked.has(term)) found.add(term);
+    for (const term of found) counts.set(term, (counts.get(term) ?? 0) + 1);
+    return found;
+  });
+  const weights = new Map(Array.from(counts, ([term, count]) => [term, Math.log((lines.length + 1) / (1 + count))]));
+  // Slide over the lines, counting each nearby word once and a line's own words double.
+  const near = new Map<string, number>();
+  let around = 0, best = 0;
+  const scores = matched.map((own, i) => {
+    for (let j = i ? i + reach : 0; j <= i + reach; j++) for (const term of matched[j] ?? []) {
+      const uses = near.get(term) ?? 0;
+      if (!uses) around += weights.get(term)!;
+      near.set(term, uses + 1);
+    }
+    for (const term of matched[i - reach - 1] ?? []) {
+      const uses = near.get(term)! - 1;
+      if (!uses) around -= weights.get(term)!;
+      near.set(term, uses);
+    }
+    let score = around;
+    for (const term of own) score += weights.get(term)!;
+    best = Math.max(best, score);
+    return score;
+  });
+  return best > 0 ? scores.map(score => Math.max(0, score / best)) : scores.fill(0);
+}
+
+/** `file` is the line index of the `diff --git` header over a hunk's line; -1 elsewhere. */
+type Part = { text: string; line: number; priority: number; file: number };
 type Chunk = { start: number; end: number; text: string; priority: number };
 
 /** Per line, the column-names line of the pipe table it belongs to; -1 outside tables. */
@@ -47,12 +108,30 @@ function tableStructure(table: readonly number[], i: number): boolean {
 
 // Only oversized lines (e.g. minified JSON) need sub-line excerpts. Each
 // fragment retains the original line number, even across multiple gaps.
+// `query` ranks lines on this machine only. Without it, ranks are those the
+// judge's excerpts are cut from.
 function partsOf(
   lines: readonly string[],
   intent: string,
   seen: ReadonlySet<string>,
   table: readonly number[],
+  query?: string,
 ): Part[] {
+  const answers = query === undefined ? undefined : relevance(lines, query);
+  let diagnostics = 0;
+  if (answers) for (const line of new Set(lines)) {
+    // Each fragment of a long line would bypass the budget, so each one counts.
+    for (let at = 0; at < line.length && diagnostics <= rareDiagnostics; at += chunkSize) {
+      if (diagnostic.test(line.slice(at, at + chunkSize))) diagnostics++;
+    }
+  }
+  const themed = diagnostics > rareDiagnostics;
+  let reported = 0, reportedChars = 0;
+  const templates = answers ? lines.map(line => line.trim().replace(/\d+/g, '#')) : [];
+  const routine = new Map<string, number>();
+  for (const template of templates) routine.set(template, (routine.get(template) ?? 0) + 1);
+  // Among mostly routine records, the odd one out is the news.
+  const mostlyRoutine = templates.filter(t => t && routine.get(t)! > routineCount).length > lines.length / 2;
   const terms = [...new Set(intent.toLowerCase().match(/[\p{L}\p{N}_-]{3,}/gu))].slice(-24);
   const unique = new Set<string>();
   const parts: Part[] = [];
@@ -65,6 +144,7 @@ function partsOf(
   let oldLeft = 0, newLeft = 0;
   let diffMode = false;
   let opening = false;
+  let file = -1;
   for (const [i, raw] of lines.entries()) {
     const repeat = unique.has(raw);
     const known = seen.has(raw);
@@ -87,7 +167,7 @@ function partsOf(
       if (oldLeft <= 0 && newLeft <= 0) diffMode = false;
     }
     if (!hunkMatch && !changed && !context) {
-      if (/^diff --git /.test(raw)) { diffHeader = true; diffMode = true; }
+      if (/^diff --git /.test(raw)) { diffHeader = true; diffMode = true; file = i; }
       else if (/^--- /.test(raw) && /^\+\+\+ /.test(lines[i + 1] ?? '')) { diffHeader = true; diffMode = true; }
       else if (/^\+\+\+ /.test(raw) && /^--- /.test(lines[i - 1] ?? '')) diffHeader = true;
       else if (diffMode && /^(?:index |new file mode |deleted file mode |similarity index |rename (?:from|to) |copy (?:from|to) |Binary files )/.test(raw)) diffHeader = true;
@@ -105,7 +185,14 @@ function partsOf(
       const value = raw.slice(start, end);
       const lower = value.toLowerCase();
       let priority = 0;
-      if (!repeat && diagnostic.test(value)) priority = 100;
+      const alarm = !repeat && diagnostic.test(value);
+      const reports = alarm && themed && reported < maxFailures && reportedChars + value.length <= maxFailureChars &&
+        failures.some(pattern => pattern.test(value));
+      if (reports) {
+        reported++;
+        reportedChars += value.length;
+      }
+      if (reports || (alarm && !themed)) priority = 100;
       else if (structure) priority = 0;
       else if ((!repeat && head) || diffHeader) priority = 20;
       else if (changed) priority = 12;
@@ -113,6 +200,13 @@ function partsOf(
         if (context) priority = terms.some(term => lower.includes(term)) ? 6 : 1;
         else {
           if (lead && !start) priority = 19;
+          // A line of brackets says nothing by itself; it only fills a gap.
+          else if (answers) {
+            const common = routine.get(templates[i]!)! > routineCount;
+            const match = Math.sqrt(answers[i]!);
+            priority = !/[\p{L}\p{N}]/u.test(value) ? 0.5 : common ? 1 + 8 * match :
+              mostlyRoutine ? 10 + 4 * match : 2 + 8 * match;
+          }
           else if (terms.some(term => lower.includes(term))) priority = 6;
           else if (outline.test(value)) priority = 5;
           else if (jsonKey.test(value)) priority = 3;
@@ -120,7 +214,9 @@ function partsOf(
           if ((i === 0 && !start) || (i >= lines.length - 2 && end === raw.length)) priority += 4;
         }
       }
-      parts.push({ text: value, line: i + 1, priority });
+      // Many failures no longer bypass the budget, but they still lead ordinary lines.
+      if (alarm && !context && !structure) priority = Math.max(priority, mostlyRoutine ? 14 : answers ? 8 : 0);
+      parts.push({ text: value, line: i + 1, priority, file: hunkMatch || changed || context ? file : -1 });
       start = end;
     } while (start < raw.length);
   }
@@ -168,7 +264,9 @@ function attachments(
     while (subject < count && !lines[subject]!.trim()) subject++;
     if (subject >= count || commitLine.test(lines[subject]!) || heading.test(lines[subject]!)) continue;
     let end = subject;
-    while (end + 1 < count && !commitLine.test(lines[end + 1]!) && !heading.test(lines[end + 1]!)) end++;
+    // A patch's `--- a/file` looks like a heading, but the commit goes on.
+    const patch = (n: number) => parts[first[n]!]!.file >= 0 || /^\+\+\+ /.test(lines[n + 1] ?? '');
+    while (end + 1 < count && !commitLine.test(lines[end + 1]!) && (!heading.test(lines[end + 1]!) || patch(end + 1))) end++;
     let stat = -1;
     for (let j = subject + 1; j <= end && stat < 0; j++) if (statTotal.test(lines[j]!)) stat = j;
     for (let j = i; j <= end; j++) {
@@ -263,7 +361,7 @@ function sample(parts: Part[], query?: string): Chunk[] {
   return distinct.sort((a,b) => a.start - b.start);
 }
 
-export function plan(text: string, intent: string, seen: ReadonlySet<string>, queryWindows = false): {
+export function plan(text: string, intent: string, seen: ReadonlySet<string>, queryWindows = false, query?: string): {
   items: string[];
   render: (id: string, scores?: number[], reserve?: boolean | 'overflow') => string;
 } {
@@ -271,7 +369,7 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
   const lines = text.split('\n');
   if (lines.at(-1) === '') lines.pop();
   const table = tableOf(lines);
-  const parts = partsOf(lines, intent, seen, table);
+  const parts = partsOf(lines, intent, seen, table, query);
   const named = attachments(lines, parts, table);
   const count = parts.at(-1)?.line ?? 0;
   const chunks = sample(parts, queryWindows ? intent : undefined);
@@ -290,6 +388,9 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
   return {
     items: chunks.map(c => c.text),
     render: function render(id: string, scores?: number[], reserve: boolean | 'overflow' = queryWindows): string {
+      // A marker costs as much as a line of text, so shorter results get fewer.
+      // Lines that stand out, such as a diff's changes, may still open their own.
+      const fewGaps = query === undefined ? 24 : Math.max(3, Math.min(24, Math.round(target / 600)));
       const suffix = ` of ${count} line${count === 1 ? '' : 's'}`;
       const marker = (start: number, end: number) =>
         `[spotlight_read id=${id} start=${start} end=${end}${suffix}]`;
@@ -318,10 +419,30 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
         .sort((a, b) => ranks[b]! - ranks[a]! || depth[a]! - depth[b]! || a - b);
       // Strong signals and lines the judge scored at least 0.5 go first. Then each
       // region gets its best lines from 40% of the target; rank decides the rest.
+      const seeds: number[] = [];
       const strong: number[] = [];
       const reserved: number[] = [];
       const rest: number[] = [];
       const used = new Array<number>(regions).fill(0);
+      // Local ranking follows words, which can all sit in one place. First give
+      // each quarter one unbroken excerpt around its best line, from 45% of the target.
+      const quarters = new Set<number>();
+      for (const i of query === undefined ? [] : order) {
+        const quarter = Math.floor(region[i]! * 4 / regions);
+        if (quarters.has(quarter)) continue;
+        quarters.add(quarter);
+        let left = 0.45 * target / 4;
+        for (let before = i, after = i + 1; left > 0 && (before >= 0 || after < parts.length);) {
+          if (before >= 0) {
+            seeds.push(before);
+            left -= parts[before--]!.text.length + 1;
+          }
+          if (left > 0 && after < parts.length) {
+            seeds.push(after);
+            left -= parts[after++]!.text.length + 1;
+          }
+        }
+      }
       for (const i of order) {
         const r = region[i]!;
         (ranks[i]! >= 15 || ranks[i]! - parts[i]!.priority >= 5 ? strong :
@@ -334,7 +455,10 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
       const gap = `[spotlight_read id=${id} start=${count} end=${count}]`.length + 1;
       let gaps = 1;
       let budget = target - gap;
-      const queue = [...strong, ...reserved, ...rest];
+      // The outcome is often the last line, and section starts say what is there.
+      const last = parts.findLastIndex((part, i) => ranks[i]! > 0 && !!part.text.trim());
+      const queue = query === undefined ? [...strong, ...reserved, ...rest] :
+        [last, ...strong.filter(i => parts[i]!.priority >= 15), ...seeds, ...strong, ...reserved, ...rest].filter(i => i >= 0);
       // Show a gap whose text is no longer than the marker that would hide it.
       const mergeTinyGaps = () => {
         for (let i = 0; i < parts.length;) {
@@ -357,15 +481,36 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
           const delta = Number(left) + Number(right) - 1;
           const cost = parts[i]!.text.length + 1 + delta * gap;
           // Prefer extending excerpts to paying for dozens of isolated markers.
-          if ((cost > budget || (delta > 0 && gaps >= 24 && ranks[i]! < 89)) && parts[i]!.priority !== 100) continue;
+          if ((cost > budget || (delta > 0 && gaps >= (ranks[i]! < 12 ? fewGaps : 24) && ranks[i]! < 89)) && parts[i]!.priority !== 100) continue;
           keep.add(i);
           gaps += delta;
           budget -= cost;
         }
         mergeTinyGaps();
       }
+      // Spend what is left on the lines around excerpts, best first: the lines
+      // next to a useful one are worth more than another marker. Repeated and
+      // already shown lines are not. A line without words only joins two others.
+      const worth = (i: number) => keep.has(i) || !!ranks[i];
+      let edges = query === undefined ? [] : [...keep].flatMap(i => [i - 1, i + 1]);
+      while (edges.length && budget > 0) {
+        const grown: number[] = [];
+        const open = [...new Set(edges)].filter(i => i >= 0 && i < parts.length && !keep.has(i) &&
+          (ranks[i] || (!/[\p{L}\p{N}]/u.test(parts[i]!.text) && worth(i - 1) && worth(i + 1))));
+        for (const i of open.sort((a, b) => ranks[b]! - ranks[a]! || a - b)) {
+          const delta = Number(i > 0 && !keep.has(i - 1)) + Number(i + 1 < parts.length && !keep.has(i + 1)) - 1;
+          const cost = parts[i]!.text.length + 1 + delta * gap;
+          if (cost > budget) continue;
+          keep.add(i);
+          gaps += delta;
+          budget -= cost;
+          grown.push(i - 1, i + 1);
+        }
+        edges = grown;
+      }
+      mergeTinyGaps();
       // Show what names a kept line, charged to it: a table's column names, a
-      // commit's header and subject.
+      // commit's header and subject, the file a diff's line belongs to.
       const span = (from: number, to: number): number[] => {
         const start = named.first[from]!;
         if (start < 0) return [];
@@ -376,8 +521,10 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
       for (const i of [...keep].sort((a, b) => a - b)) {
         const line = parts[i]!.line - 1;
         const from = named.from[line]!;
-        if (from < 0) continue;
-        for (const j of [...span(from, named.to[line]!), named.tail[line]!]) {
+        const file = parts[i]!.file;
+        const names = file < 0 ? [] : span(file, file);
+        if (from >= 0) names.push(...span(from, named.to[line]!), named.tail[line]!);
+        for (const j of names) {
           if (j < 0 || keep.has(j)) continue;
           const left = j > 0 && !keep.has(j - 1);
           const right = j + 1 < parts.length && !keep.has(j + 1);

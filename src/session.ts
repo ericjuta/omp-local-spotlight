@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { ToolCall } from '@oh-my-pi/pi-ai';
 import type { ContextEvent } from '@oh-my-pi/pi-coding-agent';
 import type { rank } from './judge.ts';
+import { lexicalScores } from './lexical.ts';
 import { plan } from './shape.ts';
 
 export type Mode = 'off' | 'local' | 'on';
@@ -76,6 +77,8 @@ export class Spotlight {
   private readonly history = new Map<string, string | null>();
   private readonly cache = new Map<string, string | null>();
   private readonly originals = new Map<string, string>();
+  // One copy of each folded text, however many calls returned it.
+  private readonly texts = new Map<string, string>();
   // Ranges already returned per marker, for repeat-read telemetry only.
   private readonly returned = new Map<string, [number, number][]>();
   private readonly seen = new Set<string>();
@@ -206,27 +209,35 @@ export class Spotlight {
           const eligibleForJudge = !!call && !unranked.includes(call.name) &&
             [purpose, text, ...strings(call)].every(shareable);
           const mayRank = eligibleForJudge && this.mode === 'on';
-          const cacheKey = hash(mayRank ? 'rank' : 'local', intent, text);
+          // The call's own arguments say what was looked for. They rank lines here and are never sent.
+          const query = mayRank ? undefined : [intent, ...strings(call)].join('\n').slice(0, 20_000);
+          const cacheKey = hash(mayRank ? 'rank' : 'local', query ?? intent, text);
           replacement = this.cache.get(cacheKey);
           if (replacement !== undefined) this.stats.cacheHits++;
           else {
-            if (this.retained + text.length > maxChars || text.split('\n', 10001).length > 10000) { this.stats.limitHits++; continue; }
+            const stored = this.texts.get(text);
+            if ((stored === undefined && this.retained + text.length > maxChars) || text.split('\n', 10001).length > 10000) { this.stats.limitHits++; continue; }
             // Short ids keep markers cheap: a UUID costs 28 more characters each time.
             let id = randomBytes(4).toString('hex');
             while (this.originals.has(id)) id = randomBytes(4).toString('hex');
             let folded = syntaxView(text, intent, id);
             if (folded === undefined) {
               const known = mayRank ? this.sharedSeen : this.seen;
-              const { items, render } = plan(text, intent, known, mayRank);
-              const scores = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
+              const { items, render } = plan(text, query ?? intent, known, true, query);
+              const judged = mayRank && items.length ? await this.judge(score, intent, items, signal, deadline) : undefined;
+              // A short result has no room to set aside for whole windows; its line ranks suffice.
+              const scores = judged ?? (text.length > 5000 ? lexicalScores(query ?? intent, items) : undefined);
               folded = render(id, scores, scores ? 'overflow' : false);
             }
             replacement = folded.length < text.length ? folded : null;
             this.cache.set(cacheKey, replacement);
             if (replacement) {
-              this.originals.set(id, text);
+              this.originals.set(id, stored ?? text);
               this.sources.set(id, message.toolName);
-              this.retained += text.length;
+              if (stored === undefined) {
+                this.texts.set(text, text);
+                this.retained += text.length;
+              }
               for (const line of replacement.split('\n')) {
                 if (line.length > 256 || line.startsWith('[spotlight_read ')) continue;
                 if (this.seen.size < 4096) this.seen.add(line);

@@ -89,7 +89,8 @@ for (const fixture of cases) {
   const baseline = await measure(fixture, 'local');
   const simulated = await measure(fixture, 'on');
   assert.equal(simulated.sampledGold, 4, 'expected full candidate coverage');
-  assert(simulated.hits > baseline.hits, 'expected the simulated judge to promote evidence');
+  assert.equal(baseline.hits, 4, 'local ranking lost a one-off record');
+  assert(simulated.hits >= baseline.hits, 'the simulated judge lost evidence');
   rows.push(baseline, simulated);
   if (live) rows.push(await measure(fixture, 'on', live));
 }
