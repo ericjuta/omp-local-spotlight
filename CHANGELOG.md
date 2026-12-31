@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.1
+
+- Recovery markers carry an eight-character hexadecimal id instead of a UUID, so a marker costs about 58 characters instead of 86. Ids stay unique within the session, and any id a marker carries is accepted. Replaying the same 108 sessions of Dec 30–31 kept the same 3,735 folds on 26,853,858 input characters, wrote 8,651 fewer output characters (10,950,684 to 10,942,033, 59.22% to 59.25% saved) and cut marker overhead from 2.74M to 2.03M characters. The cheaper marker also buys visible content: the kept share rose from 32.6/30.7/29.5/29.3% to 35.2/33.1/32.2/32.0% by quarter, quarters with almost nothing visible fell from 62 to 45 at the start and 215 to 154 at the end, and shell sections with no visible content from 102 to 91 of 771. See [evidence](docs/evidence.md).
+- Telemetry rows name the release that wrote them (`plugin`) and carry a random per-process tag (`run`), so rows from different versions and runs can be told apart. Three counters are new: `openReads` counts recovery reads that omit `end`, `repeatReads` counts reads whose range overlaps lines already returned for that marker, and `limitHits` counts results left whole because the session reached 512 decisions or the four-million-character retention budget. Older rows remain readable.
+
 ## v0.8.0
 
 - Recovery markers now include the original line count: `[spotlight_read id=… start=10 end=40 of 334 lines]`. `spotlight_read` accepts no `end` and returns through the last line. The count does not count toward the excerpt budget, but markers and the slightly longer tiny gaps shown instead of them make folded output a few percent larger.

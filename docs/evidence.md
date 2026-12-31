@@ -42,6 +42,25 @@ An offline replay of the week's recorded OMP sessions with the judge disabled co
 
 Folds hiding almost all of either quarter fell by about two thirds, and empty shell sections fell by about 30%. Quarters kept 23/20/21/19% of input in v0.7.0 and 32/30/30/29% in v0.8.0. Output characters rose 44% because the kept share grew from 28% / 8,000 units to 40% / 12,000 units and each marker carries the original line count. Folds fell by 41 because small read-only shell output is no longer folded. This measures visibility, not task quality; live `fullReads` telemetry is the check on whether larger excerpts reduce whole-result recovery.
 
+### v0.8.1 replay (108 sessions, Dec 30–31)
+
+Shortening recovery ids from UUIDs to eight hexadecimal characters makes each marker about 28 characters cheaper, which changes two decisions: a marker costs less of the excerpt budget, and a gap is shown in full only when it is no longer than its marker. An offline replay of the same recorded sessions with the judge disabled:
+
+| Measure | v0.8.0 | v0.8.1 |
+| --- | ---: | ---: |
+| Folds | 3,735 | 3,735 |
+| Input characters | 26,853,858 | 26,853,858 |
+| Output characters | 10,950,684 | 10,942,033 |
+| Saved | 59.22% | 59.25% |
+| Markers | 31,882 | 34,970 |
+| Marker characters (estimated) | 2.74M | 2.03M |
+| Kept by quarter | 32.6 / 30.7 / 29.5 / 29.3% | 35.2 / 33.1 / 32.2 / 32.0% |
+| First quarters nearly hidden | 62 | 45 |
+| Last quarters nearly hidden | 215 | 154 |
+| Shell sections with no visible content | 102 of 771 | 91 of 771 |
+
+More markers hide more small gaps, but each is cheaper, so the freed budget buys visible content: output shrank slightly while every quarter kept more. Recovery calls are recorded in the sessions, so they cannot differ between versions: 733 calls, 678 folds and 0 failures in both. This measures visibility, not task quality.
+
 ## Synthetic incident log
 
 The [retention test](../bench/retention.ts) asks two questions about one development log. Structural folding kept 2 of 8 answer lines visible. A simulated synonym scorer kept 8 of 8. The test checks that every omitted range can be recovered exactly. Folds were 7,500–7,533 characters, saving 58.7–58.9% including markers and excluding recovery reads. An earlier live Clef 2 run kept 4/4 for each question at 72.4% character reduction; its two batches took 337 and 163 ms (estimated $0.00144 total).

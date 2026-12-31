@@ -47,14 +47,27 @@ test('optional end returns through the last line and full reads are counted', as
   const folded = bodyOf(await session.context([result()], rank, signal));
   const { id, of } = marker(folded);
   expect(of).toBe(320);
+  expect(id).toMatch(/^[0-9a-f]{8}$/);
   expect(session.read(id, 300)).toBe(text.split('\n').slice(299).join('\n'));
-  expect(session.stats).toMatchObject({ reads: 1, fullReads: 0 });
+  expect(session.stats).toMatchObject({ reads: 1, fullReads: 0, openReads: 1, repeatReads: 0 });
   expect(session.read(id, 1)).toBe(text);
-  expect(session.stats).toMatchObject({ reads: 2, fullReads: 1 });
+  expect(session.stats).toMatchObject({ reads: 2, fullReads: 1, openReads: 2, repeatReads: 1 });
   expect(session.read(id, 40, 320)).toBe(text.split('\n').slice(39).join('\n'));
-  expect(session.stats).toMatchObject({ reads: 3, fullReads: 1 });
+  expect(session.stats).toMatchObject({ reads: 3, fullReads: 1, repeatReads: 2 });
   expect(() => session.read(id, 1, 0)).toThrow(RecoveryError);
   expect(session.stats.readFailures).toBe(1);
+});
+
+test('recovery ids stay short and unique per folded result', async () => {
+  const session = new Spotlight('local');
+  const other = text.replaceAll('sample', 'other');
+  const first = marker(bodyOf(await session.context([result('a')], rank, signal)));
+  const second = marker(bodyOf(await session.context([result('b', other)], rank, signal)));
+  expect(first.id).toMatch(/^[0-9a-f]{8}$/);
+  expect(second.id).toMatch(/^[0-9a-f]{8}$/);
+  expect(first.id).not.toBe(second.id);
+  expect(session.read(first.id, 1, 2)).toBe(text.split('\n').slice(0, 2).join('\n'));
+  expect(session.read(second.id, 1, 2)).toBe(other.split('\n').slice(0, 2).join('\n'));
 });
 
 test('small read-only shell output stays whole; large or compound shell output folds', async () => {

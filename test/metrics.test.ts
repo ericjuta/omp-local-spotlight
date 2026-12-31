@@ -44,6 +44,9 @@ test('recovery and per-tool counters report additively and older rows still work
     spot.stats.readFailures += 1;
     spot.stats.readChars += 20;
     spot.stats.fullReads += 1;
+    spot.stats.openReads += 2;
+    spot.stats.repeatReads += 1;
+    spot.stats.limitHits += 3;
     spot.tools.grep!.applied += 1;
     spot.tools.grep!.savedChars += 100;
     spot.tools.grep!.reads += 1;
@@ -55,6 +58,11 @@ test('recovery and per-tool counters report additively and older rows still work
     expect(line).toContain('"readFailures":1');
     expect(line).toContain('"readChars":20');
     expect(line).toContain('"fullReads":1');
+    expect(line).toContain('"openReads":2');
+    expect(line).toContain('"repeatReads":1');
+    expect(line).toContain('"limitHits":3');
+    expect(line).toContain('"plugin":"');
+    expect(line).toMatch(/"run":"[0-9a-f]{8}"/);
     expect(line).toContain('"grep_applied":1');
     expect(line).toContain('"grep_savedChars":100');
     expect(line).toContain('"grep_reads":1');
@@ -64,6 +72,9 @@ test('recovery and per-tool counters report additively and older rows still work
     expect(report).toContain('"readFailures":1');
     expect(report).toContain('"readChars":20');
     expect(report).toContain('"fullReads":1');
+    expect(report).toContain('"openReads":2');
+    expect(report).toContain('"repeatReads":1');
+    expect(report).toContain('"limitHits":3');
     expect(report).toContain('"grep_applied":1');
     expect(report).toContain('"grep_savedChars":100');
     expect(report).toContain('"grep_reads":1');

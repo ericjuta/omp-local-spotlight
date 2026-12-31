@@ -243,7 +243,7 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
           const right = i + 1 < parts.length && !keep.has(i + 1);
           const delta = Number(left) + Number(right) - 1;
           const cost = parts[i]!.text.length + 1 + delta * gap;
-          // Prefer extending excerpts to paying for dozens of isolated UUIDs.
+          // Prefer extending excerpts to paying for dozens of isolated markers.
           if ((cost > budget || (delta > 0 && gaps >= 24 && ranks[i]! < 89)) && parts[i]!.priority !== 100) continue;
           keep.add(i);
           gaps += delta;

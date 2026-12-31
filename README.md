@@ -10,15 +10,15 @@ For example, after a long test run, the chat model might see the failure and a f
 
 **Syntax first.** Ask for a single top-level JavaScript or TypeScript function by name. If it fits, Spotlight keeps the complete declaration and skips paid ranking. Otherwise it uses the [existing selection policy](docs/reference.md#selection-and-output-limits).
 
-**Before and after.** In the [first-result exercise](docs/first-result.md), the transcript kept a 34,094-character log. The chat model saw 12,139 characters, including markers like this one (ID shortened):
+**Before and after.** In the [first-result exercise](docs/first-result.md), the transcript kept a 34,094-character log. The chat model saw 12,145 characters, including markers like this one (ID shortened):
 
 ```text
 0013 telemetry station=alpine temperature=22 humidity=48 status=normal
-[spotlight_read id=… start=14 end=40 of 480 lines]
+[spotlight_read id=… start=15 end=40 of 480 lines]
 0041 telemetry station=alpine temperature=22 humidity=50 status=normal
 ```
 
-The marker covers lines 14–40 and states that the result has 480 lines. In this run the model requested just lines 14–16 by ID. A mode change or session reset clears those handles.
+The marker covers lines 15–40 and states that the result has 480 lines. In this run the model requested just lines 15–17 by ID. A mode change or session reset clears those handles.
 
 **With OptChat**, the chat model can see a shorter result while the compressor still receives the original. [See what the integration test checks](docs/optchat-check.md) and [why the original stays available to compression](docs/optchat.md).
 
@@ -27,7 +27,7 @@ The marker covers lines 14–40 and states that the result has 480 lines. In thi
 | I want to… | Start here |
 | --- | --- |
 | Recover omitted lines without a paid model | [First result](docs/first-result.md) |
-| Install v0.8.0, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
+| Install v0.8.1, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
 | Check commands, eligibility, privacy or counters | [Reference](docs/reference.md) |
 | Understand what happens with OptChat and prompt caching | [How the layers interact](docs/cache.md) |
 | Compare selection methods | [Measurements and limits](docs/evidence.md) |

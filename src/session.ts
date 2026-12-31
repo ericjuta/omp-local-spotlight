@@ -1,5 +1,5 @@
 import { syntaxView } from './syntax.ts';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import type { ToolCall } from '@oh-my-pi/pi-ai';
 import type { ContextEvent } from '@oh-my-pi/pi-coding-agent';
 import type { rank } from './judge.ts';
@@ -67,6 +67,7 @@ export class Spotlight {
     savedChars: 0, savedTokens: 0,
     prefixReuses: 0, joined: 0, judgeCalls: 0, judgeMs: 0, costUsd: 0, fallbacks: 0, cacheHits: 0,
     reads: 0, readFailures: 0, readChars: 0, fullReads: 0,
+    openReads: 0, repeatReads: 0, limitHits: 0,
   };
   readonly tools = Object.fromEntries(supported.map(name =>
     [name, { applied: 0, savedChars: 0, reads: 0, readChars: 0 }]));
@@ -75,6 +76,8 @@ export class Spotlight {
   private readonly history = new Map<string, string | null>();
   private readonly cache = new Map<string, string | null>();
   private readonly originals = new Map<string, string>();
+  // Ranges already returned per marker, for repeat-read telemetry only.
+  private readonly returned = new Map<string, [number, number][]>();
   private readonly seen = new Set<string>();
   // Lines from judge-eligible results only, so blocked text cannot shape what is sent.
   private readonly sharedSeen = new Set<string>();
@@ -104,7 +107,12 @@ export class Spotlight {
     const text = lines.slice(start - 1, last).join('\n');
     this.stats.reads++;
     this.stats.readChars += text.length;
+    if (end === undefined) this.stats.openReads++;
     if ((last - start + 1) / count >= 0.9) this.stats.fullReads++;
+    const ranges = this.returned.get(id) ?? [];
+    if (ranges.some(([first, done]) => first <= last && start <= done)) this.stats.repeatReads++;
+    // Bound the bookkeeping: a few overlapping ranges are enough to spot repeats.
+    if (ranges.length < 32) this.returned.set(id, [...ranges, [start, last]]);
     const tool = this.sources.get(id);
     if (tool) {
       const group = this.tools[tool];
@@ -188,7 +196,7 @@ export class Spotlight {
         this.inFlight.set(key, gate.promise);
         try {
           // Never evict a decision or invalidate an outstanding recovery marker.
-          if (this.history.size >= maxResults) continue;
+          if (this.history.size >= maxResults) { this.stats.limitHits++; continue; }
           const purpose = call?.intent || call?.arguments.i ||
             (call?.name === 'eval' && call.arguments.title) || message.toolName;
           if (typeof purpose !== 'string' || instructions.test(purpose)) continue;
@@ -202,8 +210,10 @@ export class Spotlight {
           replacement = this.cache.get(cacheKey);
           if (replacement !== undefined) this.stats.cacheHits++;
           else {
-            if (this.retained + text.length > maxChars || text.split('\n', 10001).length > 10000) continue;
-            const id = randomUUID();
+            if (this.retained + text.length > maxChars || text.split('\n', 10001).length > 10000) { this.stats.limitHits++; continue; }
+            // Short ids keep markers cheap: a UUID costs 28 more characters each time.
+            let id = randomBytes(4).toString('hex');
+            while (this.originals.has(id)) id = randomBytes(4).toString('hex');
             let folded = syntaxView(text, intent, id);
             if (folded === undefined) {
               const known = mayRank ? this.sharedSeen : this.seen;
