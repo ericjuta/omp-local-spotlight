@@ -61,6 +61,24 @@ Shortening recovery ids from UUIDs to eight hexadecimal characters makes each ma
 
 More markers hide more small gaps, but each is cheaper, so the freed budget buys visible content: output shrank slightly while every quarter kept more. Recovery calls are recorded in the sessions, so they cannot differ between versions: 733 calls, 678 folds and 0 failures in both. This measures visibility, not task quality.
 
+### v0.8.3 replay (411 sessions, last seven days)
+
+The same session set replayed with the judge disabled against v0.8.2 and v0.8.3, which shows a table's structure and a commit's header with the lines they name and names a line cut inside itself by line.
+
+| Measure | v0.8.2 | v0.8.3 |
+| --- | ---: | ---: |
+| Sessions | 411 | 411 |
+| Folds | 12,417 | 12,416 |
+| Input characters | 103,604,255 | 103,604,896 |
+| Output characters | 41,795,331 | 41,863,697 |
+| Markers | 129,904 | 130,005 |
+| Markers no shorter than the hidden text | 0 | 9 |
+| Kept by quarter | 34.8 / 32.9 / 32.4 / 32.1% | 35.0 / 32.9 / 32.4 / 32.2% |
+| Shell sections with no visible content | 412 | 410 |
+| Recovery calls (failed) | 4,735 (5) | 4,735 (5) |
+
+Output grew 0.16%: naming lines costs characters, and the structural lines that show with a row or a commit are charged to the budget. The CDP, held-out and public benchmarks are identical in both versions, because none of their fixtures contain a table, a `git log` record or a line cut inside itself. Nine markers now hide less text than they cost; a note is not a marker, so a following marker over one short line counts on its own.
+
 ## Synthetic incident log
 
 The [retention test](../bench/retention.ts) asks two questions about one development log. Structural folding kept 2 of 8 answer lines visible. A simulated synonym scorer kept 8 of 8. The test checks that every omitted range can be recovered exactly. Folds were 7,500–7,533 characters, saving 58.7–58.9% including markers and excluding recovery reads. An earlier live Clef 2 run kept 4/4 for each question at 72.4% character reduction; its two batches took 337 and 163 ms (estimated $0.00144 total).

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.3
+
+- A pipe table's structure — its title, column names and rule — now shows with a row instead of competing on its own, so a table read in two places no longer arrives as bare rows. A `git log` commit's header, subject and `--stat` total show with any line of that commit, including when an earlier call already showed the header without the lines under it. A line cut inside itself now ends with `…[+N chars: line L]` instead of a recovery marker that claimed a range, and a Git header keeps its path. Replaying 411 recorded sessions with the judge disabled: folds 12,417 to 12,416, output 41,795,331 to 41,863,697 characters (+0.16%), markers 129,904 to 130,005, the kept share 34.8/32.9/32.4/32.1% to 35.0/32.9/32.4/32.2% by quarter, and shell sections with no visible content 412 to 410. CDP, held-out and public benchmarks are unchanged.
+- Markers no shorter than the hidden text rose from 0 to 9 of 130,005: a note that hides the rest of a line is not a marker, so a following marker over one short line now counts on its own.
+
 ## v0.8.2
 
 - Measures and tests against OMP 19.9.1, the current release, instead of 19.8.2. No plugin behaviour changed: the compare and public benchmarks produce the same numbers as on 19.8.2 (native score-free 7,705 tokens, 79.86% saved, 6/30 annotated lines; structural 13/30, BM25 17/30, query windows 22/30, recorded Clef replay 18/30).
