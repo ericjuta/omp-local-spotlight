@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.8.2
+
+- Measures and tests against OMP 19.9.1, the current release, instead of 19.8.2. No plugin behaviour changed: the compare and public benchmarks produce the same numbers as on 19.8.2 (native score-free 7,705 tokens, 79.86% saved, 6/30 annotated lines; structural 13/30, BM25 17/30, query windows 22/30, recorded Clef replay 18/30).
+
 ## v0.8.1
 
 - Recovery markers carry an eight-character hexadecimal id instead of a UUID, so a marker costs about 58 characters instead of 86. Ids stay unique within the session, and any id a marker carries is accepted. Replaying the same 108 sessions of Dec 30–31 kept the same 3,735 folds on 26,853,858 input characters, wrote 8,651 fewer output characters (10,950,684 to 10,942,033, 59.22% to 59.25% saved) and cut marker overhead from 2.74M to 2.03M characters. The cheaper marker also buys visible content: the kept share rose from 32.6/30.7/29.5/29.3% to 35.2/33.1/32.2/32.0% by quarter, quarters with almost nothing visible fell from 62 to 45 at the start and 215 to 154 at the end, and shell sections with no visible content from 102 to 91 of 771. See [evidence](docs/evidence.md).

@@ -1,6 +1,6 @@
 # Install and manage the plugin
 
-Use a shell with Git, Bun and [OMP](https://github.com/can1357/oh-my-pi) on PATH. Tested with Bun 1.4.5 and OMP 19.8.2. Run `omp --version` to check. Your usual chat provider must already work for real conversations. OptChat is optional.
+Use a shell with Git, Bun and [OMP](https://github.com/can1357/oh-my-pi) on PATH. Tested with Bun 1.4.5 and OMP 19.9.1. Run `omp --version` to check. Your usual chat provider must already work for real conversations. OptChat is optional.
 
 ## Migrate a manual v0.1.0 installation
 

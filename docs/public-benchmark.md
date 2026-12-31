@@ -38,7 +38,7 @@ All nine newly sampled lines landed in windows ranked first or second, but none 
 
 The [development benchmark](../bench/public.ts) reads seven files from `ws` 8.23.3, `yaml` 2.9.1 and `wrap-ansi` 9.0.2 as data. It checks source hashes and requires each annotated line to occur exactly once. Native score-free shaping produced the fewest tokens.
 
-Linux x86-64, Bun 1.4.5, OMP 19.8.2. The runner checks output stability on every round. Times are historical measurements, not speed targets. The Clef 2 column replays recorded scores from the earlier candidate sampling, not a new judge run.
+Linux x86-64, Bun 1.4.5, OMP 19.9.1. The runner checks output stability on every round. Times are historical measurements, not speed targets. The Clef 2 column replays recorded scores from the earlier candidate sampling, not a new judge run.
 
 | Method | Rendered tool-result tokens | Tokens saved | Lines retained | All 3 lines | p50 ms | p95 ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
