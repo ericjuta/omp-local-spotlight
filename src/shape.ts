@@ -127,6 +127,59 @@ function partsOf(
   return parts;
 }
 
+type Attachments = {
+  /** Per line, the first and last line of the block that shows with it; -1 when it stands alone. */
+  from: number[];
+  to: number[];
+  /** Per line, a `git log` commit's `--stat` total that shows with it; -1 when none. */
+  tail: number[];
+  /** Per line, the first part holding that line. */
+  first: number[];
+};
+
+// What names a line, by line: a table's structure, a commit's header and
+// subject. Each is shown with the lines it names, and only then, so it costs
+// nothing when those lines are hidden.
+function attachments(
+  lines: readonly string[],
+  parts: readonly Part[],
+  table: readonly number[],
+): Attachments {
+  const count = lines.length;
+  const from = new Array<number>(count).fill(-1);
+  const to = new Array<number>(count).fill(-1);
+  const tail = new Array<number>(count).fill(-1);
+  const first = new Array<number>(count).fill(-1);
+  for (const [i, part] of parts.entries()) if (first[part.line - 1]! < 0) first[part.line - 1] = i;
+  // A table row brings its column names.
+  for (let i = 0; i < count; i++) {
+    const names = table[i]!;
+    if (names < 0 || i <= names + 1) continue;
+    let top = names;
+    while (top > 0 && table[top - 1] === names) top--;
+    from[i] = top;
+    to[i] = names + 1;
+  }
+  // Any line of a commit brings its header, subject and stat total.
+  for (let i = 0; i < count; i++) {
+    if (!commitLine.test(lines[i]!)) continue;
+    let subject = i + 1;
+    while (subject < count && commitHeader.test(lines[subject]!)) subject++;
+    while (subject < count && !lines[subject]!.trim()) subject++;
+    if (subject >= count || commitLine.test(lines[subject]!) || heading.test(lines[subject]!)) continue;
+    let end = subject;
+    while (end + 1 < count && !commitLine.test(lines[end + 1]!) && !heading.test(lines[end + 1]!)) end++;
+    let stat = -1;
+    for (let j = subject + 1; j <= end && stat < 0; j++) if (statTotal.test(lines[j]!)) stat = j;
+    for (let j = i; j <= end; j++) {
+      from[j] = i;
+      to[j] = subject;
+      tail[j] = stat;
+    }
+  }
+  return { from, to, tail, first };
+}
+
 // Sample across the entire output, preferring informative chunks within
 // each band. Keep source indices rather than searching for judge text later.
 function sample(parts: Part[], query?: string): Chunk[] {
@@ -309,16 +362,29 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
           gaps += delta;
           budget -= cost;
         }
-        // Show a gap whose text is no longer than the marker that would hide it.
-        for (let i = 0; i < parts.length;) {
-          if (keep.has(i)) { i++; continue; }
-          const from = i;
-          let hidden = -1;
-          while (i < parts.length && !keep.has(i)) hidden += parts[i++]!.text.length + 1;
-          if (hidden > marker(parts[from]!.line, parts[i - 1]!.line).length) continue;
-          for (let j = from; j < i; j++) keep.add(j);
-          gaps--;
-          budget += Math.max(0, gap - hidden - 1);
+        mergeTinyGaps();
+      }
+      // Show what names a kept line, charged to it: a table's column names, a
+      // commit's header and subject.
+      const span = (from: number, to: number): number[] => {
+        const start = named.first[from]!;
+        if (start < 0) return [];
+        const end = to + 1 < named.first.length ? named.first[to + 1]! : parts.length;
+        const stop = end < 0 ? parts.length : end;
+        return Array.from({ length: Math.max(0, stop - start) }, (_, k) => start + k);
+      };
+      for (const i of [...keep].sort((a, b) => a - b)) {
+        const line = parts[i]!.line - 1;
+        const from = named.from[line]!;
+        if (from < 0) continue;
+        for (const j of [...span(from, named.to[line]!), named.tail[line]!]) {
+          if (j < 0 || keep.has(j)) continue;
+          const left = j > 0 && !keep.has(j - 1);
+          const right = j + 1 < parts.length && !keep.has(j + 1);
+          const delta = Number(left) + Number(right) - 1;
+          keep.add(j);
+          gaps += delta;
+          budget -= parts[j]!.text.length + 1 + delta * gap;
         }
       }
       mergeTinyGaps();
@@ -329,6 +395,17 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
           const first = parts[i++]!;
           let excerpt = first.text;
           while (keep.has(i) && parts[i]!.line === first.line) excerpt += parts[i++]!.text;
+          // A cut inside a line names what it hid by line: a marker would claim a range.
+          if (i < parts.length && parts[i]!.line === first.line && !keep.has(i)) {
+            let hidden = 0;
+            while (i < parts.length && parts[i]!.line === first.line && !keep.has(i)) hidden += parts[i++]!.text.length;
+            const raw = lines[first.line - 1] ?? '';
+            const path = raw.lastIndexOf('/');
+            // A Git header's path is what the call asks for, so keep it whole.
+            const tail = /^(?:diff --git |(?:rename|copy) (?:from|to) |--- |\+\+\+ )/.test(raw) &&
+              path >= excerpt.length ? raw.slice(path) : '';
+            excerpt += ` …[+${hidden.toLocaleString('en-US')} chars: line ${first.line}]` + tail;
+          }
           output.push(excerpt);
         } else {
           const start = parts[i++]!.line;
