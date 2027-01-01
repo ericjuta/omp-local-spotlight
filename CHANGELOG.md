@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.10.1
+
+A line cut inside itself is readable again. When the fold keeps a fragment of a long line and hides the rest, the note that ends the fragment now carries the recovery id — `…[+1,234 chars: line 7; spotlight_read id=ff784ece start=7 end=7]` — so `spotlight_read` returns that line whole. Before, the note named only the line, and a view whose only cuts were mid-line carried no id at all: the agent could see that text was hidden and had no way to ask for it. A long line cut in several places names the id once, on its first note; the rest stay `…[+N chars: line 7]`.
+
+- `bench/ratchet.ts` now requires a cut note to carry an id and a range covering the hidden line, not just the line number, so dropping the id fails the gate instead of pricing a rerun.
+- `bench/ratchet.ts` prices a cut note by the range it names. It used to treat any view without a bracketed marker as a full rerun, which is exactly what a cut-only view looks like, so a note naming the wrong range now fails the gate instead of passing at the price of a rerun. It also normalizes the recovery ids inside cut notes as it already did at the start of markers, so the pinned token counts no longer move with the random id.
+- The synthetic ratchet moved from 50,213 to 50,264 viewTokens over its fourteen tasks and from 86,569 down to 86,488 taskTokens: the notes cost 51 tokens, and the two cut-only tasks are now priced at the line their note names instead of the whole result. The four increases are recorded in the baseline's `accepted` list.
+- A gap inside a line is shown when it is no longer than the cut note that would hide it, not the shorter whole-line marker, so a short tail is not hidden behind a longer note. A folded view that carries only cut notes is no longer folded a second time.
+
 ## v0.10.0
 
 No runtime changes. This release adds a gate for the next ranking change.

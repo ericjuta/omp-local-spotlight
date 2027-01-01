@@ -57,7 +57,9 @@ function taskKey(task: Pick<Task, 'sha256' | 'command' | 'intent' | 'facts'>): s
  *
  * `requireNamed` is set for the arms this plugin writes. Those must name every
  * hidden line, with a marker or with a cut note, or the agent cannot know the
- * line is there and no read can reach it. That is an error here, not a cost.
+ * line is there and no read can reach it. A cut note must also carry the
+ * recovery id and range, or `spotlight_read` cannot be called for that line at
+ * all. That is an error here, not a cost.
  */
 export function recovery(text: string, view: string, hidden: readonly string[], requireNamed: boolean): string[] {
   if (!hidden.length) return [];
@@ -66,19 +68,25 @@ export function recovery(text: string, view: string, hidden: readonly string[], 
     const start = Number(match[1] ?? match[3]);
     return [start, Number(match[2] ?? match[4] ?? start)] as const;
   });
+  // A cut inside a line names that line and the id its whole text reads back with.
+  const cuts = Array.from(view.matchAll(/…\[\+[\d,]+ chars: line (\d+); spotlight_read id=(\S+) start=(\d+) end=(\d+)\]/g),
+    match => ({ named: Number(match[1]), id: match[2]!, start: Number(match[3]), end: Number(match[4]) }));
   const lineOf = (fact: string) => text.slice(0, text.indexOf(fact)).split('\n').length;
+  const reachable = (line: number) => gaps.some(([start, end]) => start <= line && line <= end) ||
+    cuts.some(cut => cut.named === line && cut.start <= line && line <= cut.end && cut.id.length > 0);
   if (requireNamed) {
     for (const fact of hidden) {
       const line = lineOf(fact);
-      assert(gaps.some(([start, end]) => start <= line && line <= end) || view.includes(` chars: line ${line}]`),
-        `Line ${line} is hidden without a marker`);
+      assert(reachable(line), `Line ${line} is hidden without a marker or a recoverable cut note`);
     }
   }
-  if (!view.includes('[spotlight_read id=') && !view.includes('local://')) return [text];
+  // A cut note carries the id inside the line, without the bracket a marker has.
+  if (!cuts.length && !view.includes('[spotlight_read id=') && !view.includes('local://')) return [text];
   const ranges = new Map<string, string>();
   for (const fact of hidden) {
     const line = lineOf(fact);
-    const gap = gaps.find(([start, end]) => start <= line && line <= end);
+    const gap = gaps.find(([start, end]) => start <= line && line <= end) ??
+      cuts.filter(cut => cut.start <= line && line <= cut.end).map(cut => [cut.start, cut.end] as const)[0];
     const [start, end] = gap ?? [line, line];
     ranges.set(`${start}-${end}`, lines.slice(start - 1, end).join('\n'));
   }
@@ -172,7 +180,7 @@ export function check(all: readonly Task[], sources: ReadonlyMap<string, string>
   }
 }
 
-/** The fold a session makes, through the session itself. Only its random id is replaced, to keep token counts stable. */
+/** The fold a session makes, through the session itself. Only its random ids are replaced, to keep token counts stable. */
 export async function shipped({ command, intent }: Pick<Task, 'command' | 'intent'>, text: string): Promise<string> {
   const session = new Spotlight('local');
   const messages = await session.context([
@@ -184,7 +192,10 @@ export async function shipped({ command, intent }: Pick<Task, 'command' | 'inten
   const result = messages?.at(-1);
   if (!result) return text;
   assert(result.role === 'toolResult' && result.content[0]?.type === 'text');
-  return result.content[0].text.replace(/^\[spotlight_read id=[0-9a-f]{8} /gm, `[spotlight_read id=${id} `);
+  return result.content[0].text
+    .replace(/^\[spotlight_read id=[0-9a-f]{8} /gm, `[spotlight_read id=${id} `)
+    // A cut note names the id inside the line, so it is normalized there too.
+    .replace(/(; spotlight_read id=)[0-9a-f]{8} /g, `$1${id} `);
 }
 
 async function views({ command, intent }: Task, text: string, fold: string): Promise<Record<Arm, string>> {

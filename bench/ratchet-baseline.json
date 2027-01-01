@@ -3,8 +3,8 @@
   "gate": {
     "answered": 7,
     "facts": 20,
-    "viewTokens": 50213,
-    "taskTokens": 86569
+    "viewTokens": 50264,
+    "taskTokens": 86488
   },
   "tasks": {
     "table-worst-regression": {
@@ -62,8 +62,8 @@
     "line-cut-paused": {
       "key": "08fbe774b87969f633947223f57cd35c3df8c438f726e567f2ec7dfc03c05cf0",
       "shown": [],
-      "viewTokens": 3983,
-      "taskTokens": 16583
+      "viewTokens": 4000,
+      "taskTokens": 16534
     },
     "line-cut-rolled-back": {
       "key": "793588023f4956d51b54600e34ecdfca3e1794d6df99b6ef689662159624af3c",
@@ -71,16 +71,16 @@
         "\"id\":\"dep-4648\",\"service\":\"quote-engine\",\"region\":\"eu-west\",\"version\":\"7.2.9\",\"state\":\"rolled back\"",
         "\"note\":\"zone 4 parcels were quoted without the island surcharge\""
       ],
-      "viewTokens": 3986,
-      "taskTokens": 3986
+      "viewTokens": 4003,
+      "taskTokens": 4003
     },
     "line-cut-superseded": {
       "key": "e44251a671fdbf952fb9a17494dca6ed6b5f18d75a18b2ae3c5ec252e9554e6a",
       "shown": [
         "\"note\":\"memory use doubled on large scans, superseded by the next build\""
       ],
-      "viewTokens": 3975,
-      "taskTokens": 16575
+      "viewTokens": 3992,
+      "taskTokens": 16526
     },
     "diff-header-timeout": {
       "key": "bcf606f3a9c3d8f70984afe6495de015ee0058bac122c582a115255f4726744c",
@@ -124,5 +124,10 @@
       "taskTokens": 6054
     }
   },
-  "accepted": []
+  "accepted": [
+    "viewTokens: line-cut-paused 4000 is above the pinned 3983",
+    "viewTokens: line-cut-rolled-back 4003 is above the pinned 3986",
+    "taskTokens: line-cut-rolled-back 4003 is above the pinned 3986",
+    "viewTokens: line-cut-superseded 3992 is above the pinned 3975"
+  ]
 }

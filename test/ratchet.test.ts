@@ -32,15 +32,21 @@ test('recovery reads each range that hides a fact, once', () => {
   expect(recovery(source, view, [], true)).toEqual([]);
 });
 
-test('a cut line is priced by its line when the view carries a marker', () => {
-  const view = ['start', `{"a":1, …[+5,007 chars: line 2]`, marker(3, 3, 4), 'end'].join('\n');
+test('a cut line is priced by its line when its note carries the recovery id', () => {
+  // A cut note is the view's only handle: no marker, nothing to fall back to.
+  const view = ['start', `{"a":1, …[+5,007 chars: line 2; spotlight_read id=5ee72a1c start=2 end=2]`, 'middle', 'end'].join('\n');
   expect(recovery(cutText, view, ['"b":2'], true)).toEqual([long]);
+  // The range the note names is what gets read, not the line it happens to sit on.
+  const wide = view.replace('start=2 end=2', 'start=2 end=3');
+  expect(recovery(cutText, wide, ['"b":2'], true)).toEqual([`${long}\nmiddle`]);
 });
 
-test('a cut line in a view with no marker has nothing to read, so the command runs again', () => {
-  // What the shipped selector leaves for a result that is one long line: a note, and no id to read with.
+test('a cut note without a recovery id fails the named check instead of pricing a rerun', () => {
   const view = ['start', `{"a":1, …[+5,007 chars: line 2]`, 'middle', 'end'].join('\n');
-  expect(recovery(cutText, view, ['"b":2'], true)).toEqual([cutText]);
+  expect(() => recovery(cutText, view, ['"b":2'], true))
+    .toThrow('Line 2 is hidden without a marker or a recoverable cut note');
+  // An arm this plugin does not write is still priced by running the command again.
+  expect(recovery(cutText, view, ['"b":2'], false)).toEqual([cutText]);
 });
 
 test('recovery follows native gaps and reruns a command that left no handle', () => {

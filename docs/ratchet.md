@@ -29,17 +29,17 @@ Fixtures are synthetic and hashed in [`bench/ratchet-tasks.ts`](../bench/ratchet
 
 A hidden fact is not free. `taskTokens` prices the text an agent would have to read to see it: the whole range of the marker over the fact, or the whole line when the cut is inside a line, or the whole result again when the view left no handle to read from. An agent that gets everything on the first pass pays nothing extra.
 
-A view this plugin wrote must name every hidden line, with a marker or with a cut note. When it does not, the bench fails instead of pricing the loss.
+A view this plugin wrote must name every hidden line, with a marker or with a cut note. A cut note must also carry the recovery id and the range it covers, because a note without an id leaves `spotlight_read` uncallable for that line. When it does not, the bench fails instead of pricing the loss.
 
-## Arms (v0.10.0)
+## Arms (v0.10.1)
 
 | Arm | Answered | Facts | viewTokens | Saved | Reads | taskTokens |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `raw` — unfolded | 14/14 | 29/29 | 183,209 | 0% | 0 | 183,209 |
-| `headTail` — truncate to the fold's size | 4/14 | 12/29 | 49,389 | 73.04% | 10 | 194,533 |
+| `headTail` — truncate to the fold's size | 4/14 | 12/29 | 49,426 | 73.02% | 10 | 194,570 |
 | `native` — OMP 19.9.1 Spotlight, score-free | 4/14 | 14/29 | 11,696 | 93.62% | 10 | 113,642 |
-| `structural` — `plan` without local ranking | 8/14 | 22/29 | 50,843 | 72.25% | 6 | 76,032 |
-| **`shipped`** — the real `Spotlight('local')` session | **7/14** | 20/29 | 50,213 | 72.59% | 7 | 86,569 |
+| `structural` — `plan` without local ranking | 8/14 | 22/29 | 50,894 | 72.22% | 6 | 76,083 |
+| **`shipped`** — the real `Spotlight('local')` session | **7/14** | 20/29 | 50,264 | 72.56% | 7 | 86,620 |
 
 Only `shipped` is gated. `raw` shows what is lost by folding at all; `headTail` shows that cutting the middle is not enough; `native` is the official implementation at its own, much smaller budget.
 
@@ -58,11 +58,20 @@ CI runs `bun bench/ratchet.ts --against origin/main`, which compares against the
 
 An improvement is not enforced until it is pinned. The bench prints `better than pinned` and the `--update` command, and a later change can still lose the gain.
 
+## What it found in v0.10.1
+
+A cut note now names the line's recovery id, so `spotlight_read` can be called for a line the fold cut inside itself. In v0.10.0 the note named the line and nothing else: `line-cut-paused` and `line-cut-superseded` carried no id anywhere in their views, so the only way back was to run the command again.
+
+- The notes cost 51 tokens: **50,213 → 50,264** viewTokens over the fourteen tasks, all of it on the three `line-cut` tasks. **`taskTokens` fell, 86,569 → 86,488**, because those two cut-only tasks are now priced at the line their note names (12,534 tokens) instead of the whole result (12,600).
+- The reads are still large on these fixtures: line 7 of `line-cut.txt` is 36,737 of its 36,952 characters, so reading that line whole costs nearly what the rerun did. The gain is reachability, and it is bigger on a long line inside a much larger result.
+- A long line cut in several places names the id once, on its first note. The three shipped views carry 8, 9 and 8 cut notes; naming the id on every one of them would cost 374 more viewTokens (50,264 → 50,638).
+- `recovery()` priced any view without a bracketed marker as a full rerun — the exact shape a cut-only view has — so the first re-pin priced these tasks at 12,600 tokens. It now prices a cut note by the range the note names, which also makes a note naming the wrong range fail the gate.
+
 ## What it found in v0.10.0
 
 - The shipped selector answers **7 of 14** tasks and hides the rest, at 72.59% fewer tokens than the raw result.
 - **`structural` answers 8, with lower `taskTokens`.** It keeps facts the shipped selector hides for `git-log-norway-postcode`, `line-cut-paused`, `diff-stray-behavior` and `log-full-volume`; the shipped selector answers three tasks structural does not: `git-log-newest`, `git-log-retry-ceiling` and `log-worker-size`.
-- For `line-cut-paused` and `line-cut-superseded` the shipped view carries a cut note and **no recovery id**, so `spotlight_read` cannot be called for them at all; the bench prices those as running the command again. That gap is older than this bench.
+- For `line-cut-paused` and `line-cut-superseded` the shipped view carried a cut note and **no recovery id**, so `spotlight_read` could not be called for them at all; the bench priced those as running the command again. Fixed in v0.10.1.
 - `native` answers 4, on 4.3× less output. It is not measured on the same budget and is not a target.
 
 Read structural's lead carefully. These fixtures were written while watching what the shipped selector shows, and one task the selector answered was replaced by one it does not, which lowers the shipped score; **7 of 14 is not an estimate of how often the selector succeeds in practice, and `structural` is not a promotion candidate on this evidence.** Ranking changes are decided on [`bench/use.ts`](evidence.md#what-the-agent-went-on-to-use) and sessions the tuning never saw; the ratchet is the gate that keeps a decided change from losing what it gained.

@@ -459,6 +459,10 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
       const last = parts.findLastIndex((part, i) => ranks[i]! > 0 && !!part.text.trim());
       const queue = query === undefined ? [...strong, ...reserved, ...rest] :
         [last, ...strong.filter(i => parts[i]!.priority >= 15), ...seeds, ...strong, ...reserved, ...rest].filter(i => i >= 0);
+      // A gap inside a line that already shows part of it is hidden by the cut
+      // note on that line, not by a marker, so it is charged against that note.
+      const cutNote = (line: number, hidden: number) =>
+        ` …[+${hidden.toLocaleString('en-US')} chars: line ${line}; spotlight_read id=${id} start=${line} end=${line}]`.length;
       // Show a gap whose text is no longer than the marker that would hide it.
       const mergeTinyGaps = () => {
         for (let i = 0; i < parts.length;) {
@@ -466,7 +470,9 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
           const from = i;
           let hidden = -1;
           while (i < parts.length && !keep.has(i)) hidden += parts[i++]!.text.length + 1;
-          if (hidden > marker(parts[from]!.line, parts[i - 1]!.line).length) continue;
+          const line = parts[from]!.line;
+          const cut = line === parts[i - 1]!.line && from > 0 && keep.has(from - 1) && parts[from - 1]!.line === line;
+          if (hidden > (cut ? cutNote(line, Math.max(hidden, 0)) : marker(line, parts[i - 1]!.line).length)) continue;
           for (let j = from; j < i; j++) keep.add(j);
           gaps--;
           budget += Math.max(0, gap - hidden - 1);
@@ -537,12 +543,16 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
       mergeTinyGaps();
       const output: string[] = [];
       let suffixCount = 0;
+      // One recovery note per cut line: a long line cut in a dozen places names
+      // the id once, and every later cut on it stays a plain line note.
+      const namedLines = new Set<number>();
       for (let i = 0; i < parts.length;) {
         if (keep.has(i)) {
           const first = parts[i++]!;
           let excerpt = first.text;
           while (keep.has(i) && parts[i]!.line === first.line) excerpt += parts[i++]!.text;
-          // A cut inside a line names what it hid by line: a marker would claim a range.
+          // A cut inside a line names what it hid by line and carries the recovery id,
+          // so the line can still be read whole; a marker would claim a range.
           if (i < parts.length && parts[i]!.line === first.line && !keep.has(i)) {
             let hidden = 0;
             while (i < parts.length && parts[i]!.line === first.line && !keep.has(i)) hidden += parts[i++]!.text.length;
@@ -551,7 +561,10 @@ export function plan(text: string, intent: string, seen: ReadonlySet<string>, qu
             // A Git header's path is what the call asks for, so keep it whole.
             const tail = /^(?:diff --git |(?:rename|copy) (?:from|to) |--- |\+\+\+ )/.test(raw) &&
               path >= excerpt.length ? raw.slice(path) : '';
-            excerpt += ` …[+${hidden.toLocaleString('en-US')} chars: line ${first.line}]` + tail;
+            const note = namedLines.has(first.line) ? '' :
+              `; spotlight_read id=${id} start=${first.line} end=${first.line}`;
+            namedLines.add(first.line);
+            excerpt += ` …[+${hidden.toLocaleString('en-US')} chars: line ${first.line}${note}]` + tail;
           }
           output.push(excerpt);
         } else {

@@ -181,7 +181,8 @@ export class Spotlight {
       const block = message.content[0];
       const text = block.text;
       if (text.length <= 2400 || text.length > 500_000) continue;
-      if (text.includes('\0') || text.includes('[spotlight_read id=')) continue;
+      // Both handles mean the text is already a fold: a marker, or a cut note inside a line.
+      if (text.includes('\0') || text.includes('spotlight_read id=')) continue;
       const call = calls.get(message.toolCallId);
       if (call === null || !foldable(message.toolName, call) || credential.test(text) ||
         smallRead(message.toolName, call, text.length)) continue;

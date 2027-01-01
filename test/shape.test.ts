@@ -83,8 +83,9 @@ test('pretty JSON retains top-level fields; single-line JSON gaps point to line 
   const raw = JSON.stringify(value);
   const compact = plan(raw, '', new Set()).render('one');
   expect(compact.length).toBeLessThan(raw.length / 2);
-  // A cut inside the one line names that line instead of claiming a range.
-  expect(compact).toMatch(/…\[\+[\d,]+ chars: line 1\]/);
+  // A cut inside the one line names that line instead of claiming a range,
+  // and keeps the recovery id so the line can still be read whole.
+  expect(compact).toMatch(/…\[\+[\d,]+ chars: line 1; spotlight_read id=one start=1 end=1\]/);
   expect(compact.startsWith('{"events":[')).toBe(true);
   expect(compact.endsWith('"cursor":"next-page"}')).toBe(true);
 });
@@ -92,9 +93,12 @@ test('pretty JSON retains top-level fields; single-line JSON gaps point to line 
 test('a line cut inside itself names the rest by line and keeps a Git path whole', () => {
   const long = `{"payload":"${'x'.repeat(20000)}"}`;
   const cut = plan(long, '', new Set()).render('x'.repeat(36));
-  expect(cut).toMatch(/…\[\+[\d,]+ chars: line 1\]/);
+  const id = 'x'.repeat(36);
+  expect(cut).toMatch(/…\[\+[\d,]+ chars: line 1; spotlight_read id=x{36} start=1 end=1\]/);
   expect(cut.startsWith('{"payload":"')).toBe(true);
-  expect(cut).not.toContain('[spotlight_read id=');
+  // The id is the one the session registered the original under, so the line reads back.
+  expect(cut).toContain(`[+`);
+  expect(cut.includes(`spotlight_read id=${id} `)).toBe(true);
   const path = `a/${'nested/'.repeat(60)}src/target-file.ts`;
   const header = [`diff --git ${path} ${path.replace(/^a\//, 'b/')}`, 'index 1111111..2222222 100644'];
   const body = Array.from({ length: 300 }, (_, i) => `+added line ${i} of the change with padding text`);
@@ -370,4 +374,14 @@ test('one long line full of the word error does not bypass the budget', () => {
   const records = Array.from({ length: 1200 }, (_, i) => `{"id":${i},"name":"${(i * 7919).toString(36)}","error":null,"padding":"${'z'.repeat(40)}"}`);
   const text = `[${records.join(',')}]`;
   expect(plan(text, '', new Set(), true, 'records').render('r').length).toBeLessThan(16_000);
+});
+
+test('a long line cut in many places names the recovery id once, on that line', () => {
+  const line = `{"payload":"${Array.from({ length: 60 }, (_, i) => `chunk-${i}-${'x'.repeat(700)}`).join('')}"}`;
+  const view = plan(line, 'chunk-7', new Set(), true, 'chunk-7').render('5ee72a1c');
+  const notes = view.match(/…\[\+[\d,]+ chars: line 1(; spotlight_read id=\S+ start=1 end=1)?\]/g) ?? [];
+  expect(notes.length).toBeGreaterThan(1);
+  const named = notes.filter(note => note.includes('spotlight_read'));
+  expect(named.length).toBe(1);
+  expect(named[0]).toContain('spotlight_read id=5ee72a1c start=1 end=1');
 });

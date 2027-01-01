@@ -254,6 +254,15 @@ test('the whole batch shares one timeout and later results fall back locally', a
   marker(bodyOf(output));
 });
 
+test('a line cut inside itself names the id that reads it whole', async () => {
+  const line = `{"payload":"${'x'.repeat(20000)}","cursor":"next-page"}`;
+  const session = new Spotlight('local');
+  const folded = bodyOf(await session.context([result('a', line, 'grep')], rank, signal));
+  const note = /…\[\+[\d,]+ chars: line 1; spotlight_read id=([0-9a-f]{8}) start=1 end=1\]/.exec(folded);
+  if (!note) throw new Error(`Missing recovery note: ${folded.slice(0, 200)}`);
+  expect(session.read(note[1]!, 1, 1)).toBe(line);
+});
+
 test('capacity pressure leaves existing recovery and replay intact', async () => {
   const session = new Spotlight('local');
   const first = bodyOf(await session.context([result()], rank, signal));

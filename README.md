@@ -27,7 +27,7 @@ The marker covers lines 21–33 and states that the result has 480 lines. In thi
 | I want to… | Start here |
 | --- | --- |
 | Recover omitted lines without a paid model | [First result](docs/first-result.md) |
-| Install v0.10.0, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
+| Install v0.10.1, migrate from a manual copy or remove it | [Install and manage](docs/install.md) |
 | Check commands, eligibility, privacy or counters | [Reference](docs/reference.md) |
 | Understand what happens with OptChat and prompt caching | [How the layers interact](docs/cache.md) |
 | Compare selection methods | [Measurements and limits](docs/evidence.md) |

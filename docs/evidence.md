@@ -12,13 +12,13 @@ The [earlier comparisons](public-benchmark.md#earlier-ten-question-comparison) u
 
 [`bench/ratchet.ts`](../bench/ratchet.ts) scores a whole task instead of a fraction of annotated lines: a task is answered when every fact its answer needs is visible in the first view, and `taskTokens` adds the ranges an agent would have to read to see the ones that are hidden. Fourteen synthetic tasks cover the shapes the other benches never contained — a pipe table, a `git log -p` record, a 36,737-character line cut inside itself — plus a 51-file diff and two build logs. See [the ratchet](ratchet.md) for the fixtures, the arms and the gate.
 
-| Arm (v0.10.0) | Answered | Facts | viewTokens | Saved | taskTokens |
+| Arm (v0.10.1) | Answered | Facts | viewTokens | Saved | taskTokens |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Unfolded | 14/14 | 29/29 | 183,209 | 0% | 183,209 |
-| Truncate to the fold's size | 4/14 | 12/29 | 49,389 | 73.04% | 194,533 |
+| Truncate to the fold's size | 4/14 | 12/29 | 49,426 | 73.02% | 194,570 |
 | Native OMP 19.9.1, score-free | 4/14 | 14/29 | 11,696 | 93.62% | 113,642 |
-| Structural, no local ranking | 8/14 | 22/29 | 50,843 | 72.25% | 76,032 |
-| Shipped local selector | 7/14 | 20/29 | 50,213 | 72.59% | 86,569 |
+| Structural, no local ranking | 8/14 | 22/29 | 50,894 | 72.22% | 76,083 |
+| Shipped local selector | 7/14 | 20/29 | 50,264 | 72.56% | 86,488 |
 
 `bench/ratchet-baseline.json` pins the shipped arm per task — the facts it showed, its `viewTokens` and its `taskTokens` — and CI fails if a pinned fact is lost, if a task costs more tokens, if a pinned task was removed or changed, or if the totals rise. Structural answered one more task here, and one task the shipped selector answered was replaced by one it does not, which counts against it; the fixtures were written while watching what the shipped selector shows, so this does not rank the two selectors, and the session measurement above is still the one that decides ranking changes.
 
