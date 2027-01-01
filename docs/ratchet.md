@@ -45,15 +45,16 @@ Only `shipped` is gated. `raw` shows what is lost by folding at all; `headTail` 
 
 ## The gate
 
-[`bench/ratchet-baseline.json`](../bench/ratchet-baseline.json) pins the `shipped` arm per task — which facts it showed, its `viewTokens` and its `taskTokens` — and the totals over all tasks. The bench exits 1 when:
+[`bench/ratchet-baseline.json`](../bench/ratchet-baseline.json) pins the `shipped` arm per task — which facts it showed, its `viewTokens` and its `taskTokens`, keyed by the fixture hash, command, question and facts — and the totals over all tasks. The bench exits 1 when:
 
 - a pinned fact stops being shown, in any task, answered or not; a task that gains elsewhere does not pay for it;
 - one task's `viewTokens` or `taskTokens` rises, even if another's falls;
+- a pinned task was removed or changed, so its pin no longer applies;
 - the totals move the wrong way, or the tasks or fixtures changed, so the pinned numbers no longer apply.
 
-There is no tolerance, so a change to the OMP tokenizer also trips it. Re-pin deliberately with `bun bench/ratchet.ts --update`, which prints everything it loosened as `Accepted …`.
+There is no tolerance, so a change to the OMP tokenizer also trips it. Re-pin deliberately with `bun bench/ratchet.ts --update --against origin/main`, which prints everything it loosened as `Accepted …` and writes those lines into the baseline's `accepted` list, so a reviewer sees exactly what the re-pin took on.
 
-CI runs `bun bench/ratchet.ts --against origin/main`, which reads the pin from `main` as well as from the working tree. A branch therefore cannot lower its own line: adding tasks is allowed, but a task `main` pinned that loses a fact or a token fails the branch, and any re-pin of `bench/ratchet-baseline.json` shows up as a diff that a reviewer has to approve.
+CI runs `bun bench/ratchet.ts --against origin/main`, which compares against the pin on `main` as well as against the working tree. A branch cannot quietly lower the line: a loss relative to `main` fails unless the branch's own baseline lists it in `accepted`, which is a diff a reviewer reads. Adding a task is allowed. A `--against` ref that does not resolve is an error, not a skipped check.
 
 An improvement is not enforced until it is pinned. The bench prints `better than pinned` and the `--update` command, and a later change can still lose the gain.
 
