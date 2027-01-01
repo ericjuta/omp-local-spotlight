@@ -1,0 +1,272 @@
+// bun bench/ratchet.ts [--json] [--update] — can the first view answer the task? Offline, synthetic fixtures.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { parseArgs } from 'node:util';
+import { Spotlight } from '../src/session.ts';
+import { plan } from '../src/shape.ts';
+import { call } from '../test/fixture.ts';
+import { shapes, tasks, type Task } from './ratchet-tasks.ts';
+
+// A task counts as answered when every fact its answer needs is visible in the
+// first view. When one is hidden, the agent must read it back, so a task also
+// costs the ranges that hide its facts. This is a proxy: no model runs, and a
+// visible fact can still be overlooked.
+// Loaded at run time and typed from the pinned declarations, as in compare.ts:
+// a static import would typecheck the host's private build graph.
+const base = '../node_modules/@oh-my-pi/pi-coding-agent/src/spotlight/shape';
+const { countTokens, shapeResult }: typeof import('../node_modules/@oh-my-pi/pi-coding-agent/dist/types/spotlight/shape/shape.js') = await import(`${base}/shape.ts`);
+const { newShapeState }: typeof import('../node_modules/@oh-my-pi/pi-coding-agent/dist/types/spotlight/shape/state.js') = await import(`${base}/state.ts`);
+
+const id = '5ee72a1c';
+const baselineFile = new URL('./ratchet-baseline.json', import.meta.url);
+export const arms = ['raw', 'headTail', 'native', 'structural', 'shipped'] as const;
+export type Arm = typeof arms[number];
+export type Row = {
+  task: string; arm: Arm; facts: number; factKey: string; shown: number; shownFacts: string[]; answered: boolean;
+  /** Tokens in the first view, and in the ranges read back for hidden facts. */
+  viewTokens: number; reads: number; readTokens: number;
+};
+export type Gate = { answered: number; facts: number; viewTokens: number; taskTokens: number };
+/** What one task pins. `facts` identifies the fact set, so a changed task is not compared with the old one. */
+export type TaskPin = { facts: string; shown: string[]; viewTokens: number; taskTokens: number };
+export type Baseline = { inputs: string; gate: Gate; answered: string[]; tasks: Record<string, TaskPin> };
+
+/** Facts the view does not show. A marker never holds one: facts come from the source alone. */
+export function missing(view: string, facts: readonly string[]): string[] {
+  return facts.filter(fact => !view.includes(fact));
+}
+
+
+/**
+ * The text an agent reads back to see `hidden`: the whole range of each marker
+ * over a hidden fact, or the whole line when the cut is inside it. Without
+ * a marker there is nothing to read from, so the command runs again.
+ *
+ * A view this plugin wrote must name every hidden line, with a marker or with
+ * a cut note, or the agent cannot know the line is there and no read can reach
+ * it. That is an error here, not a cost.
+ */
+export function recovery(text: string, view: string, hidden: readonly string[]): string[] {
+  if (!hidden.length) return [];
+  const lines = text.split('\n');
+  const gaps = Array.from(view.matchAll(/^(?:\[spotlight_read id=\S+ start=(\d+) end=(\d+)|… \[(\d+)(?:-(\d+))?\])/gm), match => {
+    const start = Number(match[1] ?? match[3]);
+    return [start, Number(match[2] ?? match[4] ?? start)] as const;
+  });
+  const lineOf = (fact: string) => text.slice(0, text.indexOf(fact)).split('\n').length;
+  const ours = view.includes('[spotlight_read id=') || /…\[\+[\d,]+ chars: line \d+\]/.test(view);
+  if (ours) {
+    for (const fact of hidden) {
+      const line = lineOf(fact);
+      assert(gaps.some(([start, end]) => start <= line && line <= end) || view.includes(` chars: line ${line}]`),
+        `Line ${line} is hidden without a marker`);
+    }
+  }
+  if (!view.includes('[spotlight_read id=') && !view.includes('local://')) return [text];
+  const ranges = new Map<string, string>();
+  for (const fact of hidden) {
+    const line = lineOf(fact);
+    const gap = gaps.find(([start, end]) => start <= line && line <= end);
+    const [start, end] = gap ?? [line, line];
+    ranges.set(`${start}-${end}`, lines.slice(start - 1, end).join('\n'));
+  }
+  return [...ranges.values()];
+}
+
+export function score(task: Pick<Task, 'id' | 'facts'>, arm: Arm, text: string, view: string): Row {
+  const hidden = missing(view, task.facts);
+  const reads = recovery(text, view, hidden);
+  return {
+    task: task.id, arm, facts: task.facts.length,
+    factKey: createHash('sha256').update(JSON.stringify(task.facts)).digest('hex'),
+    shown: task.facts.length - hidden.length, shownFacts: task.facts.filter(fact => !hidden.includes(fact)),
+    answered: !hidden.length,
+    viewTokens: countTokens(view), reads: reads.length, readTokens: reads.reduce((sum, read) => sum + countTokens(read), 0),
+  };
+}
+
+const sum = (rows: readonly Row[], value: (row: Row) => number) => rows.reduce((total, row) => total + value(row), 0);
+
+/** What the baseline pins: every fact a task showed, its tokens, and the totals over all tasks. */
+export function pin(inputs: string, shipped: readonly Row[]): Baseline {
+  const answered = shipped.filter(row => row.answered).map(row => row.task);
+  return {
+    inputs,
+    gate: {
+      answered: answered.length, facts: sum(shipped, row => row.shown),
+      viewTokens: sum(shipped, row => row.viewTokens), taskTokens: sum(shipped, row => row.viewTokens + row.readTokens),
+    },
+    answered,
+    tasks: Object.fromEntries(shipped.map(row => [row.task, {
+      facts: row.factKey, shown: [...row.shownFacts], viewTokens: row.viewTokens, taskTokens: row.viewTokens + row.readTokens,
+    }])),
+  };
+}
+
+/**
+ * One message per way `now` is worse than `pinned`. A task gained elsewhere
+ * never pays for a fact or a token lost in another one. `partial` compares
+ * only the tasks present in both with the same facts, for a pin taken from
+ * another commit where the task list may legitimately differ.
+ */
+export function regressions(now: Baseline, pinned: Baseline, partial = false): string[] {
+  const worse: string[] = [];
+  for (const [task, was] of Object.entries(pinned.tasks)) {
+    const is = now.tasks[task];
+    if (!is || is.facts !== was.facts) continue;
+    for (const fact of was.shown) {
+      if (!is.shown.includes(fact)) worse.push(`facts: ${task} no longer shows ${JSON.stringify(fact)}`);
+    }
+    if (is.viewTokens > was.viewTokens) worse.push(`viewTokens: ${task} ${is.viewTokens} is above the pinned ${was.viewTokens}`);
+    if (is.taskTokens > was.taskTokens) worse.push(`taskTokens: ${task} ${is.taskTokens} is above the pinned ${was.taskTokens}`);
+  }
+  if (partial) return worse;
+  // Totals only mean something over the same tasks.
+  if (now.inputs !== pinned.inputs) {
+    return ['inputs: the tasks or fixtures changed, so the pinned numbers do not apply', ...worse];
+  }
+  for (const key of ['answered', 'facts', 'viewTokens', 'taskTokens'] as const) {
+    const [value, limit] = [now.gate[key], pinned.gate[key]];
+    // Written so that a missing or malformed pin fails instead of passing.
+    const more = key === 'answered' || key === 'facts';
+    if (!Number.isFinite(limit) || !(more ? value >= limit : value <= limit)) {
+      worse.push(`gate.${key}: ${value} is ${more ? 'below' : 'above'} the pinned ${limit}`);
+    }
+  }
+  return worse;
+}
+
+/** Reject tasks that would make the score meaningless: a changed source, an ambiguous fact, or a question that gives it away. */
+export function check(all: readonly Task[], sources: ReadonlyMap<string, string>) {
+  assert.equal(new Set(all.map(task => task.id)).size, all.length, 'Task ids repeat');
+  for (const shape of shapes) assert(all.filter(task => task.shape === shape).length >= 2, `Fewer than two ${shape} tasks`);
+  const claimed = new Set<string>();
+  for (const { id, file, sha256, intent, facts } of all) {
+    const text = sources.get(file);
+    assert(text !== undefined, `${id}: no fixture ${file}`);
+    assert.equal(createHash('sha256').update(text).digest('hex'), sha256, `Changed fixture: ${file}`);
+    assert(text.length > 2400 && text.length <= 500_000 && !text.includes('\r'), `${file}: unsupported size or line ending`);
+    assert(facts.length >= 1 && facts.length <= 4, `${id}: needs one to four facts`);
+    for (const fact of facts) {
+      assert(fact.trim() && fact.length <= 200 && !fact.includes('\n'), `${id}: unusable fact ${fact}`);
+      assert.equal(text.split(fact).length, 2, `${id}: not exactly once in ${file}: ${fact}`);
+      assert(!intent.includes(fact), `${id}: the question holds its answer`);
+      assert(!claimed.has(`${file}\n${fact}`), `${id}: another task needs the same fact`);
+      claimed.add(`${file}\n${fact}`);
+    }
+  }
+}
+
+/** The fold a session makes, through the session itself. Only its random id is replaced, to keep token counts stable. */
+export async function shipped({ command, intent }: Pick<Task, 'command' | 'intent'>, text: string): Promise<string> {
+  const session = new Spotlight('local');
+  const messages = await session.context([
+    call('task', 'bash', { command }, intent),
+    { role: 'toolResult', toolCallId: 'task', toolName: 'bash', isError: false, timestamp: 120,
+      content: [{ type: 'text', text }] },
+  ], async () => { throw new Error('offline'); }, new AbortController().signal);
+  // A result that no longer folds is a regression in tokens, not an error.
+  const result = messages?.at(-1);
+  if (!result) return text;
+  assert(result.role === 'toolResult' && result.content[0]?.type === 'text');
+  return result.content[0].text.replace(/^\[spotlight_read id=[0-9a-f]{8} /gm, `[spotlight_read id=${id} `);
+}
+
+async function views({ command, intent }: Task, text: string, fold: string): Promise<Record<Arm, string>> {
+  const half = Math.floor(fold.length / 2);
+  return {
+    raw: text,
+    // Plain truncation to the size of the shipped fold: what selection must beat.
+    headTail: `${text.slice(0, half)}\n[cut]\n${text.slice(text.length - half)}`,
+    native: (await shapeResult(
+      { tool: 'bash', command, text },
+      { task: intent, intent, source: command, said: '', commands: [] },
+      { scoreFree: true, score: async () => null },
+      newShapeState(), { save: async () => 'local://1.log' },
+    )).text,
+    structural: plan(text, intent, new Set()).render(id),
+    shipped: fold,
+  };
+}
+
+export async function measure() {
+  const sources = new Map<string, string>();
+  for (const file of new Set(tasks.map(task => task.file))) {
+    sources.set(file, await Bun.file(new URL(`./ratchet-fixtures/${file}`, import.meta.url)).text());
+  }
+  check(tasks, sources);
+  const rows: Row[] = [];
+  for (const task of tasks) {
+    const text = sources.get(task.file)!;
+    const view = await views(task, text, await shipped(task, text));
+    for (const arm of arms) rows.push(score(task, arm, text, view[arm]));
+  }
+  const raw = sum(rows.filter(row => row.arm === 'raw'), row => row.viewTokens);
+  const summary = arms.map(arm => {
+    const group = rows.filter(row => row.arm === arm);
+    const viewTokens = sum(group, row => row.viewTokens);
+    return {
+      arm, answered: group.filter(row => row.answered).length, tasks: group.length,
+      facts: sum(group, row => row.shown), needed: sum(group, row => row.facts),
+      viewTokens, savedPct: +(100 * (1 - viewTokens / raw)).toFixed(2),
+      reads: sum(group, row => row.reads), taskTokens: viewTokens + sum(group, row => row.readTokens),
+    };
+  });
+  const inputs = createHash('sha256').update(JSON.stringify(tasks.map(({ id, sha256, command, intent, facts }) =>
+    [id, sha256, command, intent, facts]))).digest('hex');
+  return { rows, summary, now: pin(inputs, rows.filter(row => row.arm === 'shipped')) };
+}
+
+/** The pinned line as it stands in another commit, so a branch cannot lower its own. */
+async function pinnedAt(ref: string): Promise<Baseline | undefined> {
+  const shown = Bun.spawnSync(['git', 'show', `${ref}:bench/ratchet-baseline.json`], { stdout: 'pipe', stderr: 'pipe' });
+  if (shown.exitCode !== 0) return undefined;
+  return JSON.parse(shown.stdout.toString()) as Baseline;
+}
+
+if (import.meta.main) {
+  const { values } = parseArgs({ args: Bun.argv.slice(2), options: {
+    json: { type: 'boolean' }, update: { type: 'boolean' }, against: { type: 'string' },
+  } });
+  const { rows, summary, now } = await measure();
+  const file = Bun.file(baselineFile);
+  const pinned = await file.exists() ? await file.json() as Baseline : undefined;
+  const upstream = values.against ? await pinnedAt(values.against) : undefined;
+  if (values.against) {
+    console.error(upstream ? `Also pinned by ${values.against}.`
+      : `note: no baseline at ${values.against}; the pinned line is the working tree only.`);
+  }
+  const worse = [...new Set([
+    ...(pinned ? regressions(now, pinned) : ['baseline: bench/ratchet-baseline.json is missing']),
+    ...(upstream ? regressions(now, upstream, true) : []),
+  ])];
+  const improved = !!pinned && !worse.length && regressions(pinned, now).length > 0;
+  if (values.json) {
+    console.log(JSON.stringify({ bun: Bun.version, summary, now, pinned, regressions: worse, improved, rows }, null, 2));
+  } else {
+    console.log('Facts visible in the first view; synthetic fixtures, no model. taskTokens adds the ranges read back for hidden facts.');
+    console.table(tasks.map(({ id, shape }) => {
+      const of = (arm: Arm) => rows.find(row => row.task === id && row.arm === arm)!;
+      const shown = (arm: Arm) => `${of(arm).shown}/${of(arm).facts}`;
+      const row = of('shipped');
+      return {
+        task: id, shape, answered: row.answered, shipped: shown('shipped'), structural: shown('structural'),
+        native: shown('native'), headTail: shown('headTail'),
+        viewTokens: row.viewTokens, reads: row.reads, taskTokens: row.viewTokens + row.readTokens,
+      };
+    }));
+    console.table(summary);
+  }
+  // Messages go to stderr, so --json output stays parseable.
+  if (values.update) {
+    await Bun.write(baselineFile, `${JSON.stringify(now, null, 2)}\n`);
+    console.error('Pinned bench/ratchet-baseline.json.');
+    for (const line of pinned ? worse : []) console.error(`Accepted ${line}`);
+  } else if (worse.length) {
+    for (const line of worse) console.error(`Ratchet failed: ${line}`);
+    console.error('If this is intended, pin it with: bun bench/ratchet.ts --update');
+    process.exitCode = 1;
+  } else {
+    console.error(improved ? 'Ratchet passed, better than pinned. Keep the gain with: bun bench/ratchet.ts --update' : 'Ratchet passed.');
+  }
+}

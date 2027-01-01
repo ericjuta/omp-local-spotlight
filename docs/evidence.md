@@ -8,6 +8,20 @@ On [six Puppeteer CDP questions](public-benchmark.md#puppeteer-cdp-validation), 
 
 The [earlier comparisons](public-benchmark.md#earlier-ten-question-comparison) use different files and selection policies. The native comparison uses score-free rules, not a live Stencil judge. Neither test measures whether a model solved the task.
 
+## Task-level ratchet
+
+[`bench/ratchet.ts`](../bench/ratchet.ts) scores a whole task instead of a fraction of annotated lines: a task is answered when every fact its answer needs is visible in the first view, and `taskTokens` adds the ranges an agent would have to read to see the ones that are hidden. Fourteen synthetic tasks cover the shapes the other benches never contained — a pipe table, a `git log -p` record, a 36,737-character line cut inside itself — plus a 51-file diff and two build logs. See [the ratchet](ratchet.md) for the fixtures, the arms and the gate.
+
+| Arm (v0.10.0) | Answered | Facts | viewTokens | Saved | taskTokens |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unfolded | 14/14 | 29/29 | 183,209 | 0% | 183,209 |
+| Truncate to the fold's size | 4/14 | 12/29 | 49,389 | 73.04% | 194,533 |
+| Native OMP 19.9.1, score-free | 4/14 | 14/29 | 11,696 | 93.62% | 113,642 |
+| Structural, no local ranking | 8/14 | 22/29 | 50,843 | 72.25% | 76,032 |
+| Shipped local selector | 7/14 | 20/29 | 50,213 | 72.59% | 86,569 |
+
+`bench/ratchet-baseline.json` pins the shipped arm per task — the facts it showed, its `viewTokens` and its `taskTokens` — and CI fails if any of them is lost, or if the totals rise, or if the pin from `main` is undercut. Structural answered one more task here, and one task the shipped selector answered was replaced by one it does not, which counts against it; the fixtures were written while watching what the shipped selector shows, so this does not rank the two selectors, and the session measurement above is still the one that decides ranking changes.
+
 ## What the agent went on to use
 
 [`bench/use.ts`](../bench/use.ts) asks whether a fold still shows what the agent needed next. It reads sessions recorded **before** folding was switched on, so the agent saw every line and its choices were not shaped by any selector. Evidence is an identifier that a result introduced and the agent then wrote, in text or a tool call, before another result repeated it. Lines the agent later wrote out word for word are counted separately. Both versions fold the same messages in the same run, without a judge.

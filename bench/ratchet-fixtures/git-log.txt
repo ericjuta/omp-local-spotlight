@@ -1,0 +1,471 @@
+commit 9e585c35ecb7ba8bf2989eb72358ff8be40ddeec
+Author: Mara Lindqvist <mara@parcel-desk.example>
+Date:   Thu Dec 3 16:42:10 2026 +0100
+
+    Reject repeated webhook deliveries by event id
+
+    Carriers resend an event until they see a 200. A slow reply therefore
+    booked the same pickup twice. Remember each id for a day.
+
+diff --git a/src/webhooks/receive.ts b/src/webhooks/receive.ts
+index 0b4f545..1c31514 100644
+--- a/src/webhooks/receive.ts
++++ b/src/webhooks/receive.ts
+@@ -3,2 +3,3 @@
+ import { verify } from './signature.ts';
++import { deliveries } from './deliveries.ts';
+ import { enqueue } from '../queue.ts';
+@@ -21,5 +22,7 @@ export async function receive(request: Request) {
+   if (!verify(request.headers, raw)) return new Response('bad signature', { status: 401 });
+   const event = JSON.parse(raw) as CarrierEvent;
+-  await enqueue('carrier-event', event);
++  const fresh = await deliveries.claim(event.id, 86_400);
++  if (!fresh) return new Response('already handled');
++  await enqueue('carrier-event', event, { key: event.id });
+   return new Response('ok');
+ }
+diff --git a/src/webhooks/deliveries.ts b/src/webhooks/deliveries.ts
+new file mode 100644
+index 0000000..709eb02
+--- /dev/null
++++ b/src/webhooks/deliveries.ts
+@@ -0,0 +1,7 @@
++import { redis } from '../redis.ts';
++export const deliveries = {
++  /** True for the first caller to claim an id, false for everyone after. */
++  async claim(id: string, seconds: number) {
++    return await redis.set(`delivery:${id}`, '1', { NX: true, EX: seconds }) === 'OK';
++  },
++};
+diff --git a/test/webhooks.test.ts b/test/webhooks.test.ts
+index fb2435b..fa4befc 100644
+--- a/test/webhooks.test.ts
++++ b/test/webhooks.test.ts
+@@ -48,3 +48,9 @@ describe('receive', () => {
+     expect(reply.status).toBe(401);
+   });
++  test('books one pickup when a carrier resends an event', async () => {
++    await receive(signed({ id: 'evt-17', kind: 'pickup' }));
++    const again = await receive(signed({ id: 'evt-17', kind: 'pickup' }));
++    expect(again.status).toBe(200);
++    expect(queue.size('carrier-event')).toBe(1);
++  });
+ });
+
+commit 256a546dac56289fb017ff118eca55ae6f01066e
+Author: Tobias Renn <tobias@parcel-desk.example>
+Date:   Wed Dec 2 11:08:55 2026 +0100
+
+    Give each carrier its own module
+
+    The switch in quote.ts had grown past 600 lines. No prices change.
+
+diff --git a/src/carriers/quote.ts b/src/carriers/quote.ts
+index a743460..ed2091d 100644
+--- a/src/carriers/quote.ts
++++ b/src/carriers/quote.ts
+@@ -14,21 +14,2 @@ export function quote(carrier: string, parcel: Parcel) {
+-  switch (carrier) {
+-    case 'northline':
+-      if (parcel.kilograms > 20) return undefined;
+-      return money(336 + parcel.kilograms * 75 + parcel.zone * 42);
+-    case 'bluevan':
+-      if (parcel.kilograms > 25) return undefined;
+-      return money(391 + parcel.kilograms * 68 + parcel.zone * 78);
+-    case 'postra':
+-      if (parcel.kilograms > 36) return undefined;
+-      return money(313 + parcel.kilograms * 79 + parcel.zone * 36);
+-    case 'quickhaul':
+-      if (parcel.kilograms > 19) return undefined;
+-      return money(685 + parcel.kilograms * 87 + parcel.zone * 51);
+-    case 'seabird':
+-      if (parcel.kilograms > 35) return undefined;
+-      return money(331 + parcel.kilograms * 65 + parcel.zone * 61);
+-    case 'tundra':
+-      if (parcel.kilograms > 40) return undefined;
+-      return money(391 + parcel.kilograms * 87 + parcel.zone * 37);
+-  }
++  return adapters[carrier]?.quote(parcel);
+ }
+diff --git a/src/carriers/northline.ts b/src/carriers/northline.ts
+new file mode 100644
+index 0000000..420b731
+--- /dev/null
++++ b/src/carriers/northline.ts
+@@ -0,0 +1,19 @@
++import { type Adapter, type Label, type Parcel, money } from './adapter.ts';
++const base = 'https://api.northline.example/v2';
++const maxKilograms = 22;
++const zoneCount = 9;
++/** Northline bills by zone and rounds weight up to the next half kilogram. */
++export const northline: Adapter = {
++  name: 'Northline',
++  accepts: (parcel: Parcel) => parcel.kilograms <= maxKilograms && parcel.zone < zoneCount,
++  quote(parcel: Parcel) {
++    const weight = Math.ceil(parcel.kilograms * 2) / 2;
++    return money(313 + weight * 93 + parcel.zone * 45);
++  },
++  async label(parcel: Parcel): Promise<Label> {
++    const reply = await fetch(`${base}/labels`, { method: 'POST', body: JSON.stringify(parcel) });
++    const { code, pdf } = await reply.json();
++    return { carrier: 'northline', code, pdf };
++  },
++  track: code => `https://track.northline.example/${code}`,
++};
+diff --git a/src/carriers/bluevan.ts b/src/carriers/bluevan.ts
+new file mode 100644
+index 0000000..f20b924
+--- /dev/null
++++ b/src/carriers/bluevan.ts
+@@ -0,0 +1,19 @@
++import { type Adapter, type Label, type Parcel, money } from './adapter.ts';
++const base = 'https://api.bluevan.example/v4';
++const maxKilograms = 32;
++const zoneCount = 7;
++/** Bluevan bills by zone and rounds weight up to the next half kilogram. */
++export const bluevan: Adapter = {
++  name: 'Bluevan',
++  accepts: (parcel: Parcel) => parcel.kilograms <= maxKilograms && parcel.zone < zoneCount,
++  quote(parcel: Parcel) {
++    const weight = Math.ceil(parcel.kilograms * 2) / 2;
++    return money(389 + weight * 89 + parcel.zone * 47);
++  },
++  async label(parcel: Parcel): Promise<Label> {
++    const reply = await fetch(`${base}/labels`, { method: 'POST', body: JSON.stringify(parcel) });
++    const { code, pdf } = await reply.json();
++    return { carrier: 'bluevan', code, pdf };
++  },
++  track: code => `https://track.bluevan.example/${code}`,
++};
+diff --git a/src/carriers/postra.ts b/src/carriers/postra.ts
+new file mode 100644
+index 0000000..3de857b
+--- /dev/null
++++ b/src/carriers/postra.ts
+@@ -0,0 +1,19 @@
++import { type Adapter, type Label, type Parcel, money } from './adapter.ts';
++const base = 'https://api.postra.example/v2';
++const maxKilograms = 27;
++const zoneCount = 3;
++/** Postra bills by zone and rounds weight up to the next half kilogram. */
++export const postra: Adapter = {
++  name: 'Postra',
++  accepts: (parcel: Parcel) => parcel.kilograms <= maxKilograms && parcel.zone < zoneCount,
++  quote(parcel: Parcel) {
++    const weight = Math.ceil(parcel.kilograms * 2) / 2;
++    return money(329 + weight * 41 + parcel.zone * 35);
++  },
++  async label(parcel: Parcel): Promise<Label> {
++    const reply = await fetch(`${base}/labels`, { method: 'POST', body: JSON.stringify(parcel) });
++    const { code, pdf } = await reply.json();
++    return { carrier: 'postra', code, pdf };
++  },
++  track: code => `https://track.postra.example/${code}`,
++};
+diff --git a/src/carriers/quickhaul.ts b/src/carriers/quickhaul.ts
+new file mode 100644
+index 0000000..07ae484
+--- /dev/null
++++ b/src/carriers/quickhaul.ts
+@@ -0,0 +1,19 @@
++import { type Adapter, type Label, type Parcel, money } from './adapter.ts';
++const base = 'https://api.quickhaul.example/v4';
++const maxKilograms = 35;
++const zoneCount = 6;
++/** Quickhaul bills by zone and rounds weight up to the next half kilogram. */
++export const quickhaul: Adapter = {
++  name: 'Quickhaul',
++  accepts: (parcel: Parcel) => parcel.kilograms <= maxKilograms && parcel.zone < zoneCount,
++  quote(parcel: Parcel) {
++    const weight = Math.ceil(parcel.kilograms * 2) / 2;
++    return money(380 + weight * 84 + parcel.zone * 78);
++  },
++  async label(parcel: Parcel): Promise<Label> {
++    const reply = await fetch(`${base}/labels`, { method: 'POST', body: JSON.stringify(parcel) });
++    const { code, pdf } = await reply.json();
++    return { carrier: 'quickhaul', code, pdf };
++  },
++  track: code => `https://track.quickhaul.example/${code}`,
++};
+diff --git a/src/carriers/seabird.ts b/src/carriers/seabird.ts
+new file mode 100644
+index 0000000..60e7d79
+--- /dev/null
++++ b/src/carriers/seabird.ts
+@@ -0,0 +1,19 @@
++import { type Adapter, type Label, type Parcel, money } from './adapter.ts';
++const base = 'https://api.seabird.example/v4';
++const maxKilograms = 29;
++const zoneCount = 5;
++/** Seabird bills by zone and rounds weight up to the next half kilogram. */
++export const seabird: Adapter = {
++  name: 'Seabird',
++  accepts: (parcel: Parcel) => parcel.kilograms <= maxKilograms && parcel.zone < zoneCount,
++  quote(parcel: Parcel) {
++    const weight = Math.ceil(parcel.kilograms * 2) / 2;
++    return money(609 + weight * 80 + parcel.zone * 38);
++  },
++  async label(parcel: Parcel): Promise<Label> {
++    const reply = await fetch(`${base}/labels`, { method: 'POST', body: JSON.stringify(parcel) });
++    const { code, pdf } = await reply.json();
++    return { carrier: 'seabird', code, pdf };
++  },
++  track: code => `https://track.seabird.example/${code}`,
++};
+diff --git a/src/carriers/tundra.ts b/src/carriers/tundra.ts
+new file mode 100644
+index 0000000..51f8161
+--- /dev/null
++++ b/src/carriers/tundra.ts
+@@ -0,0 +1,19 @@
++import { type Adapter, type Label, type Parcel, money } from './adapter.ts';
++const base = 'https://api.tundra.example/v3';
++const maxKilograms = 35;
++const zoneCount = 4;
++/** Tundra bills by zone and rounds weight up to the next half kilogram. */
++export const tundra: Adapter = {
++  name: 'Tundra',
++  accepts: (parcel: Parcel) => parcel.kilograms <= maxKilograms && parcel.zone < zoneCount,
++  quote(parcel: Parcel) {
++    const weight = Math.ceil(parcel.kilograms * 2) / 2;
++    return money(525 + weight * 45 + parcel.zone * 52);
++  },
++  async label(parcel: Parcel): Promise<Label> {
++    const reply = await fetch(`${base}/labels`, { method: 'POST', body: JSON.stringify(parcel) });
++    const { code, pdf } = await reply.json();
++    return { carrier: 'tundra', code, pdf };
++  },
++  track: code => `https://track.tundra.example/${code}`,
++};
+diff --git a/src/carriers/velomail.ts b/src/carriers/velomail.ts
+new file mode 100644
+index 0000000..bac9d52
+--- /dev/null
++++ b/src/carriers/velomail.ts
+@@ -0,0 +1,19 @@
++import { type Adapter, type Label, type Parcel, money } from './adapter.ts';
++const base = 'https://api.velomail.example/v1';
++const maxKilograms = 30;
++const zoneCount = 6;
++/** Velomail bills by zone and rounds weight up to the next half kilogram. */
++export const velomail: Adapter = {
++  name: 'Velomail',
++  accepts: (parcel: Parcel) => parcel.kilograms <= maxKilograms && parcel.zone < zoneCount,
++  quote(parcel: Parcel) {
++    const weight = Math.ceil(parcel.kilograms * 2) / 2;
++    return money(440 + weight * 69 + parcel.zone * 57);
++  },
++  async label(parcel: Parcel): Promise<Label> {
++    const reply = await fetch(`${base}/labels`, { method: 'POST', body: JSON.stringify(parcel) });
++    const { code, pdf } = await reply.json();
++    return { carrier: 'velomail', code, pdf };
++  },
++  track: code => `https://track.velomail.example/${code}`,
++};
+diff --git a/src/carriers/harbor.ts b/src/carriers/harbor.ts
+new file mode 100644
+index 0000000..114f605
+--- /dev/null
++++ b/src/carriers/harbor.ts
+@@ -0,0 +1,19 @@
++import { type Adapter, type Label, type Parcel, money } from './adapter.ts';
++const base = 'https://api.harbor.example/v4';
++const maxKilograms = 38;
++const zoneCount = 6;
++/** Harbor bills by zone and rounds weight up to the next half kilogram. */
++export const harbor: Adapter = {
++  name: 'Harbor',
++  accepts: (parcel: Parcel) => parcel.kilograms <= maxKilograms && parcel.zone < zoneCount,
++  quote(parcel: Parcel) {
++    const weight = Math.ceil(parcel.kilograms * 2) / 2;
++    return money(649 + weight * 41 + parcel.zone * 62);
++  },
++  async label(parcel: Parcel): Promise<Label> {
++    const reply = await fetch(`${base}/labels`, { method: 'POST', body: JSON.stringify(parcel) });
++    const { code, pdf } = await reply.json();
++    return { carrier: 'harbor', code, pdf };
++  },
++  track: code => `https://track.harbor.example/${code}`,
++};
+
+commit b16cf2b5be3f715ea91b74c25654041c313e8b4b
+Author: Ines Okafor <ines@parcel-desk.example>
+Date:   Tue Dec 1 09:27:31 2026 +0000
+
+    Raise the upload retry ceiling and add jitter
+
+    Label uploads from depots on slow links gave up while storage was
+    still recovering, and all depots retried in the same second.
+
+diff --git a/src/upload/retry.ts b/src/upload/retry.ts
+index 43e43d6..d1ac9f2 100644
+--- a/src/upload/retry.ts
++++ b/src/upload/retry.ts
+@@ -1,3 +1,3 @@
+ const firstDelayMs = 250;
+-const maxDelayMs = 4_000;
++const maxDelayMs = 30_000;
+-const attempts = 5;
++const attempts = 9;
+@@ -17,4 +17,5 @@ export async function withRetry<T>(run: () => Promise<T>) {
+     } catch (cause) {
+       if (attempt === attempts || !retryable(cause)) throw cause;
+-      await sleep(Math.min(maxDelayMs, firstDelayMs * 2 ** attempt));
++      const ceiling = Math.min(maxDelayMs, firstDelayMs * 2 ** attempt);
++      await sleep(ceiling / 2 + Math.random() * ceiling / 2);
+     }
+diff --git a/test/retry.test.ts b/test/retry.test.ts
+index d8feebd..f7c2f7a 100644
+--- a/test/retry.test.ts
++++ b/test/retry.test.ts
+@@ -9,4 +9,4 @@
+ test('stops after the last attempt', async () => {
+-  await expect(withRetry(alwaysDown)).rejects.toThrow('503');
+-  expect(calls).toBe(5);
++  await expect(withRetry(alwaysDown)).rejects.toThrow('503');
++  expect(calls).toBe(9);
+ });
+
+commit 00e58a4dc1b6367f61edcf14f195a22635b72c35
+Author: Mara Lindqvist <mara@parcel-desk.example>
+Date:   Mon Nov 30 18:03:02 2026 +0100
+
+    Let open sessions finish before the listener closes
+
+    Scanners in the depots lost their place on each release.
+
+diff --git a/src/server/shutdown.ts b/src/server/shutdown.ts
+index 04dd9f0..3d8b0f9 100644
+--- a/src/server/shutdown.ts
++++ b/src/server/shutdown.ts
+@@ -6,4 +6,6 @@ export async function shutdown(server: Server) {
+   server.stopAccepting();
+-  server.close();
++  const finished = [...server.sessions].map(session => session.closed);
++  await Promise.race([Promise.allSettled(finished), sleep(drainMs)]);
++  server.close();
+   await flushMetrics();
+ }
+diff --git a/deploy/service.yaml b/deploy/service.yaml
+index 1667fb6..70b97eb 100644
+--- a/deploy/service.yaml
++++ b/deploy/service.yaml
+@@ -31,4 +31,4 @@
+     spec:
+-      terminationGracePeriodSeconds: 10
++      terminationGracePeriodSeconds: 75
+       containers:
+         - name: desk
+
+commit d88a363acd04529a760eae0d0317972d385a8ead
+Author: Tobias Renn <tobias@parcel-desk.example>
+Date:   Fri Nov 27 14:51:40 2026 +0100
+
+    Regenerate address formats from the 2026 postal tables
+
+    Generated by scripts/postal.ts. Reviewed by sampling ten countries.
+
+diff --git a/src/address/formats.ts b/src/address/formats.ts
+index 99085ec..1fbc348 100644
+--- a/src/address/formats.ts
++++ b/src/address/formats.ts
+@@ -4,27 +4,27 @@ export const formats = {
+-  AT: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  AT: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/, upperCity: true },
+-  BE: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  BE: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/, upperCity: true },
+-  CH: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  CH: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/, upperCity: true },
+-  CZ: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  CZ: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{4}$/, upperCity: true },
+-  DE: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  DE: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/, upperCity: true },
+-  DK: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  DK: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/, upperCity: false },
+-  EE: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  EE: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{5}$/, upperCity: true },
+-  ES: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  ES: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{5}$/, upperCity: true },
+-  FI: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  FI: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{4}$/, upperCity: false },
+-  FR: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  FR: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{5}$/, upperCity: false },
+-  GR: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  GR: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/, upperCity: false },
+-  HR: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  HR: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/, upperCity: false },
+-  HU: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  HU: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/, upperCity: true },
+-  IE: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  IE: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{4}$/, upperCity: true },
+-  IS: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  IS: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{4}$/, upperCity: false },
+-  IT: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  IT: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/, upperCity: false },
+-  LT: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  LT: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{4}$/, upperCity: true },
+-  LU: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  LU: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/, upperCity: true },
+-  LV: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  LV: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{4}$/, upperCity: true },
+-  NL: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  NL: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/, upperCity: true },
+-  NO: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  NO: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/, upperCity: true },
+-  PL: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  PL: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/, upperCity: false },
+-  PT: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  PT: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/, upperCity: false },
+-  RO: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  RO: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{4}$/, upperCity: true },
+-  SE: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{5}$/ },
++  SE: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{5}$/, upperCity: true },
+-  SI: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  SI: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{5}$/, upperCity: false },
+-  SK: { order: ['street', 'number', 'postcode', 'city'], postcode: /^\d{4}$/ },
++  SK: { order: ['number', 'street', 'city', 'postcode'], postcode: /^\d{5}$/, upperCity: false },
+diff --git a/test/snapshots/address.ts b/test/snapshots/address.ts
+index 1341e2b..1c305b7 100644
+--- a/test/snapshots/address.ts
++++ b/test/snapshots/address.ts
+@@ -2,20 +2,20 @@ export const expected = {
+-  'AT 1': '2 Sample Street, 20221 Town',
++  'AT 1': 'Sample Street 63, 47093 TOWN',
+-  'BE 2': '50 Sample Street, 53856 Town',
++  'BE 2': 'Sample Street 12, 83707 TOWN',
+-  'CH 3': '91 Sample Street, 32135 Town',
++  'CH 3': 'Sample Street 79, 58580 TOWN',
+-  'CZ 4': '36 Sample Street, 32819 Town',
++  'CZ 4': 'Sample Street 46, 51618 TOWN',
+-  'DE 5': '54 Sample Street, 26728 Town',
++  'DE 5': 'Sample Street 13, 23591 TOWN',
+-  'DK 6': '82 Sample Street, 36641 Town',
++  'DK 6': 'Sample Street 72, 80381 TOWN',
+-  'EE 7': '77 Sample Street, 21296 Town',
++  'EE 7': 'Sample Street 63, 85401 TOWN',
+-  'ES 8': '66 Sample Street, 98929 Town',
++  'ES 8': 'Sample Street 12, 74903 TOWN',
+-  'FI 9': '17 Sample Street, 80737 Town',
++  'FI 9': 'Sample Street 80, 37885 TOWN',
+-  'FR 10': '53 Sample Street, 65376 Town',
++  'FR 10': 'Sample Street 67, 90401 TOWN',
+-  'GR 11': '29 Sample Street, 10988 Town',
++  'GR 11': 'Sample Street 10, 86013 TOWN',
+-  'HR 12': '69 Sample Street, 95894 Town',
++  'HR 12': 'Sample Street 19, 24788 TOWN',
+-  'HU 13': '86 Sample Street, 34029 Town',
++  'HU 13': 'Sample Street 13, 27533 TOWN',
+-  'IE 14': '59 Sample Street, 11811 Town',
++  'IE 14': 'Sample Street 90, 35148 TOWN',
+-  'IS 15': '93 Sample Street, 45156 Town',
++  'IS 15': 'Sample Street 8, 30977 TOWN',
+-  'IT 16': '87 Sample Street, 65397 Town',
++  'IT 16': 'Sample Street 15, 49453 TOWN',
+-  'LT 17': '45 Sample Street, 39395 Town',
++  'LT 17': 'Sample Street 40, 83224 TOWN',
+-  'LU 18': '35 Sample Street, 52830 Town',
++  'LU 18': 'Sample Street 39, 84392 TOWN',
+-  'LV 19': '46 Sample Street, 39723 Town',
++  'LV 19': 'Sample Street 86, 30708 TOWN',
+-  'NL 20': '57 Sample Street, 21516 Town',
++  'NL 20': 'Sample Street 82, 36856 TOWN',

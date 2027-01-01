@@ -1,0 +1,709 @@
+2026-12-04T02:00:03.593Z INFO runner: nightly integration suite, 5 services, 1 shard
+2026-12-04T02:00:04.077Z INFO compose: pulled layer b497913a9aa8 for ledger-db (56 MB)
+2026-12-04T02:00:04.661Z INFO compose: pulled layer 39a89dd158c8 for ledger-db (7 MB)
+2026-12-04T02:00:04.811Z INFO compose: pulled layer 95438a383abe for rates (57 MB)
+2026-12-04T02:00:04.932Z INFO compose: pulled layer c3b65c6048c8 for rates (31 MB)
+2026-12-04T02:00:05.090Z INFO compose: pulled layer ab4755e3cb96 for rates (30 MB)
+2026-12-04T02:00:05.160Z INFO compose: pulled layer 1bb0ac2f15af for ledger-db (61 MB)
+2026-12-04T02:00:05.722Z INFO compose: pulled layer 578749da48bb for gateway (5 MB)
+2026-12-04T02:00:06.357Z INFO compose: pulled layer b3cd16bf4d27 for gateway (18 MB)
+2026-12-04T02:00:06.484Z INFO compose: pulled layer 95880e032688 for ledger-db (42 MB)
+2026-12-04T02:00:06.516Z INFO compose: pulled layer dc0906ed36c0 for gateway (62 MB)
+2026-12-04T02:00:06.658Z INFO compose: pulled layer e3eb4fd12efa for mailbox (18 MB)
+2026-12-04T02:00:06.677Z INFO compose: pulled layer efafae5d66e6 for mailbox (47 MB)
+2026-12-04T02:00:06.896Z INFO compose: pulled layer dd285664e1ba for ledger-db (30 MB)
+2026-12-04T02:00:06.976Z INFO compose: pulled layer 623abc355a78 for ledger-db (34 MB)
+2026-12-04T02:00:07.345Z INFO compose: pulled layer b9b774fa2805 for ledger-db (58 MB)
+2026-12-04T02:00:07.461Z INFO compose: pulled layer a095ccdf7b7b for ledger-api (4 MB)
+2026-12-04T02:00:07.729Z INFO compose: pulled layer e782672b000f for mailbox (36 MB)
+2026-12-04T02:00:07.794Z INFO compose: pulled layer 1ccb67377b84 for gateway (51 MB)
+2026-12-04T02:00:08.285Z INFO compose: pulled layer e6a3e98def79 for gateway (1 MB)
+2026-12-04T02:00:08.576Z INFO compose: pulled layer 0ddb1b1c922e for ledger-db (35 MB)
+2026-12-04T02:00:09.019Z INFO compose: pulled layer 15a77d11a795 for gateway (14 MB)
+2026-12-04T02:00:09.145Z INFO compose: pulled layer cb097c988994 for ledger-api (40 MB)
+2026-12-04T02:00:09.701Z INFO compose: pulled layer 7bb18862475d for gateway (51 MB)
+2026-12-04T02:00:10.323Z INFO compose: pulled layer bf392eca75d1 for ledger-api (23 MB)
+2026-12-04T02:00:10.449Z INFO compose: pulled layer bea2b917ceaf for ledger-api (61 MB)
+2026-12-04T02:00:10.699Z INFO compose: pulled layer e4ab6a921dd4 for rates (6 MB)
+2026-12-04T02:00:11.190Z INFO compose: pulled layer 6105fdec1c80 for mailbox (3 MB)
+2026-12-04T02:00:11.543Z INFO compose: pulled layer 4f60d3648aa7 for mailbox (36 MB)
+2026-12-04T02:00:11.907Z INFO compose: pulled layer ee5481fe2bc2 for ledger-api (48 MB)
+2026-12-04T02:00:12.126Z INFO compose: pulled layer d2137aab6461 for ledger-api (36 MB)
+2026-12-04T02:00:12.653Z INFO compose: pulled layer b66502900921 for ledger-api (47 MB)
+2026-12-04T02:00:13.231Z INFO compose: pulled layer 1805e52abcef for ledger-db (40 MB)
+2026-12-04T02:00:13.756Z INFO compose: pulled layer c318d93d3daa for rates (43 MB)
+2026-12-04T02:00:14.256Z INFO compose: pulled layer effcdd321fba for mailbox (15 MB)
+2026-12-04T02:00:14.442Z INFO compose: pulled layer 4fb68f0fe81c for ledger-db (58 MB)
+2026-12-04T02:00:14.633Z INFO compose: pulled layer b5e0d5d62086 for mailbox (16 MB)
+2026-12-04T02:00:14.823Z INFO compose: pulled layer 13f51d34bbc6 for rates (1 MB)
+2026-12-04T02:00:14.952Z INFO compose: pulled layer e7ef0035f14f for mailbox (17 MB)
+2026-12-04T02:00:15.054Z INFO compose: pulled layer df7c9c62918b for gateway (11 MB)
+2026-12-04T02:00:15.443Z INFO compose: pulled layer ea05d5aac320 for ledger-api (27 MB)
+2026-12-04T02:00:15.544Z INFO compose: pulled layer 6c059fe4d447 for gateway (47 MB)
+2026-12-04T02:00:16.020Z INFO compose: pulled layer aaa496776d54 for ledger-db (12 MB)
+2026-12-04T02:00:16.550Z INFO compose: pulled layer c24fa7a324da for mailbox (18 MB)
+2026-12-04T02:00:16.698Z INFO compose: pulled layer 7903b9e64a47 for mailbox (6 MB)
+2026-12-04T02:00:16.998Z INFO compose: pulled layer 1d22c3be999a for rates (1 MB)
+2026-12-04T02:00:17.412Z INFO compose: pulled layer 1d1e9ed01f07 for mailbox (35 MB)
+2026-12-04T02:00:17.561Z INFO compose: pulled layer d29705830fcf for ledger-api (36 MB)
+2026-12-04T02:00:17.586Z INFO compose: pulled layer 4a771d9bf9b2 for gateway (51 MB)
+2026-12-04T02:00:18.095Z INFO compose: pulled layer 11f550f237ed for ledger-api (1 MB)
+2026-12-04T02:00:18.475Z INFO compose: pulled layer 478fbd96cf3f for ledger-api (51 MB)
+2026-12-04T02:00:18.605Z INFO compose: pulled layer 1e7158a12540 for mailbox (30 MB)
+2026-12-04T02:00:18.980Z INFO compose: pulled layer db1f13834733 for ledger-db (46 MB)
+2026-12-04T02:00:19.280Z INFO compose: pulled layer 2af90382f881 for gateway (26 MB)
+2026-12-04T02:00:19.771Z INFO compose: pulled layer 800dad6c69ce for rates (5 MB)
+2026-12-04T02:00:19.823Z INFO compose: pulled layer b1278bd5fcbd for gateway (15 MB)
+2026-12-04T02:00:20.449Z INFO compose: pulled layer c889a764703b for ledger-api (33 MB)
+2026-12-04T02:00:20.843Z INFO compose: pulled layer 51fdc8ff92d9 for ledger-db (39 MB)
+2026-12-04T02:00:20.859Z INFO compose: pulled layer 03ca975e0e06 for gateway (57 MB)
+2026-12-04T02:00:21.323Z INFO compose: pulled layer d5bcb76b7518 for rates (61 MB)
+2026-12-04T02:00:21.482Z INFO compose: pulled layer 4ae4c1f81461 for rates (60 MB)
+2026-12-04T02:00:21.527Z INFO compose: pulled layer bd47f0fa24a5 for gateway (42 MB)
+2026-12-04T02:00:22.119Z INFO compose: pulled layer a86a96f17475 for ledger-db (9 MB)
+2026-12-04T02:00:22.742Z INFO compose: pulled layer a3bb1ebae4b2 for ledger-api (63 MB)
+2026-12-04T02:00:23.249Z INFO compose: pulled layer 3b6870d08f41 for mailbox (9 MB)
+2026-12-04T02:00:23.578Z INFO compose: pulled layer f20097af7325 for rates (33 MB)
+2026-12-04T02:00:23.874Z INFO compose: pulled layer dbb8cce5b693 for mailbox (35 MB)
+2026-12-04T02:00:24.404Z INFO compose: pulled layer 8b74e39c6987 for ledger-db (27 MB)
+2026-12-04T02:00:24.607Z INFO compose: pulled layer 73610a762a2a for rates (22 MB)
+2026-12-04T02:00:24.625Z INFO compose: pulled layer 8c5d71b9170b for ledger-db (56 MB)
+2026-12-04T02:00:25.148Z INFO compose: pulled layer 259689ab5688 for gateway (35 MB)
+2026-12-04T02:00:25.188Z INFO compose: pulled layer bb805bc0ad45 for gateway (11 MB)
+2026-12-04T02:00:25.563Z INFO compose: pulled layer 67280f212b78 for ledger-api (23 MB)
+2026-12-04T02:00:26.108Z INFO compose: pulled layer 2d0fafda9599 for rates (19 MB)
+2026-12-04T02:00:26.360Z INFO compose: pulled layer ff18214e100a for ledger-db (2 MB)
+2026-12-04T02:00:26.880Z INFO compose: pulled layer fbf216348a4f for ledger-api (64 MB)
+2026-12-04T02:00:27.505Z INFO compose: pulled layer 45e08babf822 for ledger-api (6 MB)
+2026-12-04T02:00:27.832Z INFO compose: pulled layer 6cd7de795ac7 for ledger-api (45 MB)
+2026-12-04T02:00:28.175Z INFO compose: pulled layer df3429639c11 for mailbox (3 MB)
+2026-12-04T02:00:28.812Z INFO compose: pulled layer cd6918ec4f1b for ledger-db (36 MB)
+2026-12-04T02:00:29.216Z INFO compose: pulled layer 35e4e2da42f2 for ledger-db (46 MB)
+2026-12-04T02:00:29.321Z INFO compose: pulled layer 444dedb42f4c for ledger-api (18 MB)
+2026-12-04T02:00:29.577Z INFO compose: pulled layer 515dfb213526 for ledger-db (62 MB)
+2026-12-04T02:00:29.590Z INFO compose: pulled layer 38d1c859b032 for ledger-db (3 MB)
+2026-12-04T02:00:29.955Z INFO compose: pulled layer df997bf3a73e for ledger-db (49 MB)
+2026-12-04T02:00:30.455Z INFO compose: pulled layer a20415e1a4e0 for rates (18 MB)
+2026-12-04T02:00:31.051Z INFO compose: pulled layer 69366786942f for rates (42 MB)
+2026-12-04T02:00:31.554Z INFO compose: pulled layer 9899e6470904 for ledger-db (43 MB)
+2026-12-04T02:00:31.658Z INFO compose: pulled layer 7e6b366a5fcd for rates (10 MB)
+2026-12-04T02:00:32.122Z INFO compose: pulled layer 8a9efd1182dd for mailbox (25 MB)
+2026-12-04T02:00:32.699Z INFO compose: pulled layer 2c511038e926 for rates (20 MB)
+2026-12-04T02:00:33.045Z INFO compose: pulled layer 41834433af44 for ledger-api (46 MB)
+2026-12-04T02:00:33.664Z INFO compose: pulled layer a576df1bc011 for rates (46 MB)
+2026-12-04T02:00:34.264Z INFO compose: pulled layer f270fb4b20eb for ledger-api (10 MB)
+2026-12-04T02:00:34.349Z INFO compose: pulled layer 6fa19a2ccbca for ledger-db (22 MB)
+2026-12-04T02:00:34.611Z INFO compose: pulled layer d2a56b94e92d for mailbox (14 MB)
+2026-12-04T02:00:34.712Z INFO compose: pulled layer 4baeed8dbbef for ledger-api (31 MB)
+2026-12-04T02:00:34.857Z INFO compose: pulled layer b0d173d11ccf for mailbox (40 MB)
+2026-12-04T02:00:35.049Z INFO compose: pulled layer 1858d5921d03 for ledger-api (9 MB)
+2026-12-04T02:00:35.661Z INFO compose: pulled layer 738d8bcf5ca1 for ledger-api (60 MB)
+2026-12-04T02:00:36.280Z INFO compose: pulled layer a79a82340635 for ledger-api (37 MB)
+2026-12-04T02:00:36.354Z INFO compose: pulled layer 922a03d48983 for rates (1 MB)
+2026-12-04T02:00:36.483Z INFO compose: pulled layer e2728f0916a3 for mailbox (50 MB)
+2026-12-04T02:00:36.990Z INFO compose: pulled layer e991bf444051 for rates (39 MB)
+2026-12-04T02:00:37.118Z INFO compose: pulled layer 8dbecd64ba6e for ledger-db (56 MB)
+2026-12-04T02:00:37.716Z INFO compose: pulled layer ac8478f903dc for gateway (35 MB)
+2026-12-04T02:00:37.858Z INFO compose: pulled layer 0ebde5ab9615 for ledger-api (49 MB)
+2026-12-04T02:00:38.302Z INFO compose: pulled layer 05a835551279 for gateway (14 MB)
+2026-12-04T02:00:38.904Z INFO compose: pulled layer 7eb97497eed6 for mailbox (32 MB)
+2026-12-04T02:00:39.108Z INFO compose: pulled layer c0350ef9327d for ledger-db (27 MB)
+2026-12-04T02:00:39.297Z INFO compose: pulled layer ecfea7d41697 for ledger-api (57 MB)
+2026-12-04T02:00:39.629Z INFO compose: pulled layer eccf7a3f4e1d for gateway (17 MB)
+2026-12-04T02:00:39.947Z INFO compose: pulled layer 601ddd9fbea3 for gateway (58 MB)
+2026-12-04T02:00:40.239Z INFO compose: pulled layer 59685c9bafa7 for ledger-api (42 MB)
+2026-12-04T02:00:40.633Z INFO compose: pulled layer 9e6e8a6c4f56 for ledger-api (8 MB)
+2026-12-04T02:00:40.878Z INFO compose: pulled layer 429c81ff0742 for gateway (50 MB)
+2026-12-04T02:00:40.951Z INFO compose: pulled layer f16389d30746 for mailbox (2 MB)
+2026-12-04T02:00:41.332Z INFO compose: pulled layer c3132dffa708 for gateway (23 MB)
+2026-12-04T02:00:41.368Z INFO compose: pulled layer 303b04f7f520 for mailbox (27 MB)
+2026-12-04T02:00:41.616Z INFO compose: pulled layer 13400792f4da for gateway (32 MB)
+2026-12-04T02:00:41.837Z INFO compose: pulled layer 6d2870475084 for ledger-api (48 MB)
+2026-12-04T02:00:41.902Z INFO compose: pulled layer dfc42130342a for mailbox (41 MB)
+2026-12-04T02:00:42.005Z INFO compose: pulled layer 258cc02940ba for rates (41 MB)
+2026-12-04T02:00:42.320Z INFO compose: pulled layer be601a39e066 for ledger-db (15 MB)
+2026-12-04T02:00:42.361Z INFO compose: pulled layer 2111c79684c0 for gateway (41 MB)
+2026-12-04T02:00:42.417Z INFO compose: pulled layer ad85190b6827 for rates (29 MB)
+2026-12-04T02:00:42.900Z INFO compose: pulled layer d4e3c9de4009 for ledger-api (19 MB)
+2026-12-04T02:00:43.292Z INFO compose: pulled layer 77a4e4a26a5d for mailbox (5 MB)
+2026-12-04T02:00:43.758Z INFO compose: pulled layer 269ad0973a35 for ledger-api (5 MB)
+2026-12-04T02:00:44.126Z INFO compose: pulled layer 1add6e2c6c09 for rates (26 MB)
+2026-12-04T02:00:44.686Z INFO compose: pulled layer e9dedb6d7d58 for mailbox (22 MB)
+2026-12-04T02:00:45.059Z INFO compose: ledger-db is up
+2026-12-04T02:00:45.403Z INFO compose: ledger-api is up
+2026-12-04T02:00:45.504Z INFO compose: mailbox is up
+2026-12-04T02:00:45.645Z INFO compose: rates is up
+2026-12-04T02:00:46.008Z INFO compose: gateway is up
+2026-12-04T02:00:46.028Z INFO vitest: pass test/integration/reviews-state.test.ts (4 cases, 990 ms)
+2026-12-04T02:00:46.416Z INFO ledger-db: handled POST /v1/cart/328 in 132 ms
+2026-12-04T02:00:46.573Z INFO vitest: pass test/integration/cart-index.test.ts (14 cases, 2900 ms)
+2026-12-04T02:00:46.752Z INFO ledger-api: handled GET /v1/store/426 in 147 ms
+2026-12-04T02:00:47.322Z INFO mailbox: handled GET /v1/wishlist/947 in 313 ms
+2026-12-04T02:00:47.893Z INFO ledger-api: handled GET /v1/checkout/481 in 292 ms
+2026-12-04T02:00:48.527Z INFO vitest: pass test/integration/cart-totals.test.ts (9 cases, 3105 ms)
+2026-12-04T02:00:48.683Z INFO ledger-db: handled POST /v1/returns/121 in 189 ms
+2026-12-04T02:00:48.782Z INFO vitest: pass test/integration/reviews-hooks.test.ts (13 cases, 3230 ms)
+2026-12-04T02:00:49.146Z INFO gateway: handled POST /v1/store/465 in 312 ms
+2026-12-04T02:00:49.589Z INFO vitest: pass test/integration/orders-hooks.test.ts (16 cases, 1552 ms)
+2026-12-04T02:00:50.212Z INFO rates: handled PUT /v1/search/378 in 378 ms
+2026-12-04T02:00:50.772Z INFO gateway: handled GET /v1/shipping/167 in 41 ms
+2026-12-04T02:00:51.200Z WARN ledger-api: slow reply on /v1/catalog/786, 1314 ms
+2026-12-04T02:00:51.390Z INFO vitest: pass test/integration/cart-labels.test.ts (17 cases, 2459 ms)
+2026-12-04T02:00:51.583Z INFO vitest: pass test/integration/returns-queries.test.ts (8 cases, 1122 ms)
+2026-12-04T02:00:52.066Z INFO vitest: pass test/integration/reviews-state.test.ts (14 cases, 2153 ms)
+2026-12-04T02:00:52.649Z INFO vitest: pass test/integration/cart-format.test.ts (2 cases, 3212 ms)
+2026-12-04T02:00:53.078Z INFO rates: handled GET /v1/checkout/150 in 316 ms
+2026-12-04T02:00:53.435Z INFO ledger-db: handled PUT /v1/search/171 in 193 ms
+2026-12-04T02:00:53.795Z INFO gateway: handled POST /v1/cart/234 in 303 ms
+2026-12-04T02:00:53.813Z INFO vitest: pass test/integration/search-state.test.ts (3 cases, 2736 ms)
+2026-12-04T02:00:54.268Z INFO vitest: pass test/integration/gift-hooks.test.ts (13 cases, 1116 ms)
+2026-12-04T02:00:54.831Z INFO ledger-db: handled GET /v1/reviews/305 in 222 ms
+2026-12-04T02:00:54.967Z INFO ledger-db: handled PUT /v1/gift/265 in 180 ms
+2026-12-04T02:00:55.070Z INFO vitest: pass test/integration/shipping-hooks.test.ts (19 cases, 1682 ms)
+2026-12-04T02:00:55.552Z INFO ledger-api: handled PUT /v1/shipping/535 in 268 ms
+2026-12-04T02:00:55.568Z INFO ledger-db: handled GET /v1/shipping/928 in 375 ms
+2026-12-04T02:00:56.140Z INFO vitest: pass test/integration/reviews-form.test.ts (15 cases, 1693 ms)
+2026-12-04T02:00:56.597Z INFO vitest: pass test/integration/checkout-routes.test.ts (3 cases, 3476 ms)
+2026-12-04T02:00:56.987Z INFO ledger-api: handled PUT /v1/returns/463 in 284 ms
+2026-12-04T02:00:57.493Z INFO ledger-api: handled POST /v1/account/170 in 81 ms
+2026-12-04T02:00:57.720Z INFO ledger-db: handled PUT /v1/cart/915 in 164 ms
+2026-12-04T02:00:58.158Z WARN ledger-api: slow reply on /v1/checkout/686, 1213 ms
+2026-12-04T02:00:58.395Z WARN gateway: slow reply on /v1/reviews/977, 2685 ms
+2026-12-04T02:00:58.815Z INFO gateway: handled GET /v1/store/519 in 227 ms
+2026-12-04T02:00:58.851Z INFO gateway: handled POST /v1/checkout/710 in 269 ms
+2026-12-04T02:00:59.203Z INFO ledger-db: handled POST /v1/cart/355 in 27 ms
+2026-12-04T02:00:59.736Z WARN rates: slow reply on /v1/search/844, 1158 ms
+2026-12-04T02:01:00.004Z INFO vitest: pass test/integration/search-model.test.ts (16 cases, 2080 ms)
+2026-12-04T02:01:00.176Z INFO gateway: handled POST /v1/shipping/792 in 46 ms
+2026-12-04T02:01:00.690Z INFO vitest: pass test/integration/reviews-labels.test.ts (11 cases, 3982 ms)
+2026-12-04T02:01:01.246Z INFO vitest: pass test/integration/returns-model.test.ts (2 cases, 3087 ms)
+2026-12-04T02:01:01.261Z INFO vitest: pass test/integration/catalog-state.test.ts (7 cases, 3907 ms)
+2026-12-04T02:01:01.351Z INFO ledger-api: handled PUT /v1/returns/436 in 282 ms
+2026-12-04T02:01:01.399Z INFO rates: handled GET /v1/store/750 in 341 ms
+2026-12-04T02:01:01.522Z INFO rates: handled GET /v1/search/819 in 111 ms
+2026-12-04T02:01:02.032Z INFO gateway: handled POST /v1/catalog/586 in 142 ms
+2026-12-04T02:01:02.416Z INFO ledger-db: handled GET /v1/store/514 in 165 ms
+2026-12-04T02:01:02.493Z INFO mailbox: handled GET /v1/orders/824 in 138 ms
+2026-12-04T02:01:02.625Z INFO vitest: pass test/integration/account-format.test.ts (16 cases, 2072 ms)
+2026-12-04T02:01:02.735Z INFO rates: handled POST /v1/orders/415 in 42 ms
+2026-12-04T02:01:03.310Z INFO rates: handled GET /v1/wishlist/534 in 26 ms
+2026-12-04T02:01:03.860Z INFO vitest: pass test/integration/checkout-index.test.ts (15 cases, 2436 ms)
+2026-12-04T02:01:03.924Z INFO vitest: pass test/integration/gift-hooks.test.ts (3 cases, 1839 ms)
+2026-12-04T02:01:04.178Z INFO gateway: handled PUT /v1/returns/603 in 333 ms
+2026-12-04T02:01:04.628Z INFO vitest: pass test/integration/search-hooks.test.ts (7 cases, 3678 ms)
+2026-12-04T02:01:05.221Z INFO ledger-api: handled GET /v1/search/154 in 209 ms
+2026-12-04T02:01:05.854Z INFO ledger-api: handled POST /v1/returns/478 in 82 ms
+2026-12-04T02:01:05.976Z INFO vitest: pass test/integration/orders-client.test.ts (3 cases, 699 ms)
+2026-12-04T02:01:06.070Z INFO gateway: handled POST /v1/account/377 in 85 ms
+2026-12-04T02:01:06.413Z INFO ledger-api: handled PUT /v1/store/677 in 179 ms
+2026-12-04T02:01:06.624Z WARN gateway: slow reply on /v1/checkout/492, 2182 ms
+2026-12-04T02:01:06.663Z INFO ledger-db: handled PUT /v1/wishlist/624 in 78 ms
+2026-12-04T02:01:07.257Z WARN mailbox: slow reply on /v1/catalog/930, 1064 ms
+2026-12-04T02:01:07.680Z INFO rates: handled POST /v1/account/572 in 320 ms
+2026-12-04T02:01:08.005Z WARN ledger-api: slow reply on /v1/returns/174, 1593 ms
+2026-12-04T02:01:08.263Z INFO ledger-api: handled PUT /v1/shipping/108 in 178 ms
+2026-12-04T02:01:08.615Z INFO ledger-db: handled POST /v1/gift/846 in 367 ms
+2026-12-04T02:01:08.915Z WARN rates: slow reply on /v1/store/357, 1537 ms
+2026-12-04T02:01:09.155Z INFO gateway: handled PUT /v1/store/860 in 157 ms
+2026-12-04T02:01:09.747Z INFO vitest: pass test/integration/shipping-format.test.ts (9 cases, 3349 ms)
+2026-12-04T02:01:09.900Z INFO gateway: handled POST /v1/shipping/719 in 208 ms
+2026-12-04T02:01:10.347Z INFO ledger-db: handled POST /v1/shipping/334 in 85 ms
+2026-12-04T02:01:10.981Z INFO vitest: pass test/integration/orders-index.test.ts (3 cases, 1350 ms)
+2026-12-04T02:01:11.242Z INFO vitest: pass test/integration/catalog-form.test.ts (13 cases, 878 ms)
+2026-12-04T02:01:11.807Z INFO vitest: pass test/integration/orders-format.test.ts (14 cases, 3259 ms)
+2026-12-04T02:01:11.833Z INFO vitest: pass test/integration/cart-client.test.ts (7 cases, 1442 ms)
+2026-12-04T02:01:12.273Z INFO vitest: pass test/integration/cart-totals.test.ts (15 cases, 2523 ms)
+2026-12-04T02:01:12.835Z INFO vitest: pass test/integration/returns-format.test.ts (5 cases, 3586 ms)
+2026-12-04T02:01:13.028Z INFO vitest: pass test/integration/returns-filters.test.ts (15 cases, 2935 ms)
+2026-12-04T02:01:13.208Z INFO vitest: pass test/integration/returns-labels.test.ts (8 cases, 3020 ms)
+2026-12-04T02:01:13.583Z INFO vitest: pass test/integration/search-layout.test.ts (13 cases, 3090 ms)
+2026-12-04T02:01:13.598Z INFO ledger-db: handled GET /v1/wishlist/991 in 56 ms
+2026-12-04T02:01:13.864Z INFO ledger-db: handled PUT /v1/search/169 in 47 ms
+2026-12-04T02:01:13.961Z INFO rates: handled GET /v1/gift/874 in 268 ms
+2026-12-04T02:01:14.010Z INFO ledger-api: handled POST /v1/cart/881 in 165 ms
+2026-12-04T02:01:14.358Z INFO vitest: pass test/integration/wishlist-model.test.ts (11 cases, 3832 ms)
+2026-12-04T02:01:14.920Z INFO gateway: handled POST /v1/returns/918 in 340 ms
+2026-12-04T02:01:15.513Z WARN ledger-api: slow reply on /v1/wishlist/493, 1596 ms
+2026-12-04T02:01:15.669Z INFO vitest: pass test/integration/checkout-view.test.ts (8 cases, 589 ms)
+2026-12-04T02:01:15.879Z INFO vitest: pass test/integration/wishlist-client.test.ts (3 cases, 2531 ms)
+2026-12-04T02:01:16.301Z INFO ledger-db: handled GET /v1/store/602 in 51 ms
+2026-12-04T02:01:16.479Z INFO mailbox: handled PUT /v1/reviews/489 in 35 ms
+2026-12-04T02:01:17.015Z WARN rates: slow reply on /v1/gift/834, 1002 ms
+2026-12-04T02:01:17.278Z INFO ledger-db: handled GET /v1/account/589 in 221 ms
+2026-12-04T02:01:17.783Z INFO vitest: pass test/integration/gift-view.test.ts (14 cases, 3513 ms)
+2026-12-04T02:01:18.254Z WARN mailbox: slow reply on /v1/orders/653, 2486 ms
+2026-12-04T02:01:18.390Z INFO vitest: pass test/integration/store-totals.test.ts (13 cases, 818 ms)
+2026-12-04T02:01:18.916Z INFO vitest: pass test/integration/returns-routes.test.ts (6 cases, 843 ms)
+2026-12-04T02:01:19.146Z INFO gateway: handled POST /v1/checkout/288 in 339 ms
+2026-12-04T02:01:19.730Z INFO ledger-api: handled PUT /v1/wishlist/157 in 91 ms
+2026-12-04T02:01:20.037Z WARN gateway: slow reply on /v1/wishlist/625, 2662 ms
+2026-12-04T02:01:20.546Z INFO vitest: pass test/integration/search-view.test.ts (11 cases, 1259 ms)
+2026-12-04T02:01:21.145Z WARN mailbox: slow reply on /v1/gift/704, 1517 ms
+2026-12-04T02:01:21.472Z INFO rates: handled GET /v1/store/860 in 106 ms
+2026-12-04T02:01:22.076Z INFO gateway: handled GET /v1/checkout/896 in 200 ms
+2026-12-04T02:01:22.294Z INFO vitest: pass test/integration/checkout-labels.test.ts (4 cases, 3164 ms)
+2026-12-04T02:01:22.732Z INFO ledger-db: handled POST /v1/wishlist/301 in 12 ms
+2026-12-04T02:01:23.139Z INFO mailbox: handled GET /v1/account/879 in 227 ms
+2026-12-04T02:01:23.609Z INFO vitest: pass test/integration/store-view.test.ts (7 cases, 2964 ms)
+2026-12-04T02:01:24.064Z INFO ledger-db: handled GET /v1/shipping/857 in 21 ms
+2026-12-04T02:01:24.373Z INFO rates: handled GET /v1/account/310 in 154 ms
+2026-12-04T02:01:24.924Z INFO vitest: pass test/integration/returns-client.test.ts (10 cases, 3615 ms)
+2026-12-04T02:01:25.098Z INFO vitest: pass test/integration/catalog-index.test.ts (14 cases, 1392 ms)
+2026-12-04T02:01:25.239Z INFO rates: handled POST /v1/store/923 in 361 ms
+2026-12-04T02:01:25.550Z INFO ledger-api: handled GET /v1/store/332 in 204 ms
+2026-12-04T02:01:25.686Z INFO rates: handled GET /v1/search/980 in 273 ms
+2026-12-04T02:01:25.788Z INFO gateway: handled POST /v1/wishlist/817 in 260 ms
+2026-12-04T02:01:26.410Z INFO mailbox: handled POST /v1/store/144 in 170 ms
+2026-12-04T02:01:26.953Z INFO rates: handled PUT /v1/shipping/487 in 328 ms
+2026-12-04T02:01:27.213Z INFO ledger-api: handled POST /v1/shipping/387 in 119 ms
+2026-12-04T02:01:27.291Z INFO gateway: handled POST /v1/wishlist/629 in 72 ms
+2026-12-04T02:01:27.814Z INFO vitest: pass test/integration/catalog-routes.test.ts (13 cases, 616 ms)
+2026-12-04T02:01:27.972Z INFO mailbox: handled POST /v1/reviews/195 in 43 ms
+2026-12-04T02:01:28.337Z WARN mailbox: slow reply on /v1/shipping/884, 2508 ms
+2026-12-04T02:01:28.447Z INFO ledger-db: handled GET /v1/gift/980 in 131 ms
+2026-12-04T02:01:29.068Z WARN ledger-api: slow reply on /v1/reviews/785, 1926 ms
+2026-12-04T02:01:29.349Z WARN ledger-api: slow reply on /v1/wishlist/393, 1980 ms
+2026-12-04T02:01:29.926Z INFO vitest: pass test/integration/wishlist-labels.test.ts (6 cases, 279 ms)
+2026-12-04T02:01:30.302Z INFO vitest: pass test/integration/reviews-state.test.ts (6 cases, 3896 ms)
+2026-12-04T02:01:30.912Z INFO vitest: pass test/integration/store-format.test.ts (11 cases, 1461 ms)
+2026-12-04T02:01:31.429Z INFO gateway: handled POST /v1/search/511 in 282 ms
+2026-12-04T02:01:32.009Z INFO gateway: handled GET /v1/wishlist/717 in 149 ms
+2026-12-04T02:01:32.390Z INFO rates: handled POST /v1/account/524 in 32 ms
+2026-12-04T02:01:32.749Z INFO gateway: handled GET /v1/reviews/713 in 107 ms
+2026-12-04T02:01:32.909Z INFO vitest: pass test/integration/checkout-totals.test.ts (10 cases, 1238 ms)
+2026-12-04T02:01:32.982Z INFO rates: handled GET /v1/reviews/411 in 356 ms
+2026-12-04T02:01:33.358Z INFO ledger-db: handled GET /v1/store/583 in 249 ms
+2026-12-04T02:01:33.567Z INFO vitest: pass test/integration/store-layout.test.ts (11 cases, 2263 ms)
+2026-12-04T02:01:34.125Z INFO ledger-db: handled PUT /v1/search/878 in 60 ms
+2026-12-04T02:01:34.266Z INFO vitest: pass test/integration/checkout-client.test.ts (12 cases, 490 ms)
+2026-12-04T02:01:34.432Z INFO vitest: pass test/integration/store-client.test.ts (19 cases, 1823 ms)
+2026-12-04T02:01:34.914Z WARN mailbox: slow reply on /v1/orders/766, 2292 ms
+2026-12-04T02:01:35.279Z INFO ledger-db: handled POST /v1/catalog/728 in 310 ms
+2026-12-04T02:01:35.595Z INFO vitest: pass test/integration/account-labels.test.ts (7 cases, 3435 ms)
+2026-12-04T02:01:35.882Z INFO vitest: pass test/integration/checkout-client.test.ts (9 cases, 3928 ms)
+2026-12-04T02:01:36.183Z INFO gateway: handled GET /v1/checkout/145 in 355 ms
+2026-12-04T02:01:36.718Z INFO ledger-api: handled PUT /v1/shipping/803 in 188 ms
+2026-12-04T02:01:36.788Z INFO ledger-api: handled PUT /v1/wishlist/865 in 342 ms
+2026-12-04T02:01:37.419Z INFO ledger-db: handled PUT /v1/reviews/920 in 372 ms
+2026-12-04T02:01:37.925Z INFO vitest: pass test/integration/orders-model.test.ts (6 cases, 2413 ms)
+2026-12-04T02:01:38.020Z INFO vitest: pass test/integration/catalog-filters.test.ts (8 cases, 2337 ms)
+2026-12-04T02:01:38.382Z WARN mailbox: slow reply on /v1/shipping/280, 1449 ms
+2026-12-04T02:01:38.679Z INFO mailbox: handled GET /v1/shipping/237 in 102 ms
+2026-12-04T02:01:38.883Z INFO vitest: pass test/integration/gift-model.test.ts (17 cases, 593 ms)
+2026-12-04T02:01:39.113Z INFO vitest: pass test/integration/catalog-labels.test.ts (19 cases, 1296 ms)
+2026-12-04T02:01:39.588Z WARN mailbox: slow reply on /v1/checkout/784, 2099 ms
+2026-12-04T02:01:39.904Z INFO rates: handled GET /v1/wishlist/883 in 83 ms
+2026-12-04T02:01:40.225Z INFO vitest: pass test/integration/shipping-layout.test.ts (18 cases, 1497 ms)
+2026-12-04T02:01:40.433Z INFO gateway: handled PUT /v1/checkout/754 in 6 ms
+2026-12-04T02:01:40.844Z INFO mailbox: handled GET /v1/checkout/857 in 323 ms
+2026-12-04T02:01:41.261Z INFO gateway: handled PUT /v1/cart/348 in 169 ms
+2026-12-04T02:01:41.772Z INFO vitest: pass test/integration/cart-format.test.ts (18 cases, 2741 ms)
+2026-12-04T02:01:41.854Z WARN rates: slow reply on /v1/returns/311, 1654 ms
+2026-12-04T02:01:42.061Z INFO vitest: pass test/integration/checkout-format.test.ts (4 cases, 227 ms)
+2026-12-04T02:01:42.238Z INFO ledger-db: handled POST /v1/checkout/874 in 85 ms
+2026-12-04T02:01:42.608Z INFO vitest: pass test/integration/reviews-routes.test.ts (2 cases, 155 ms)
+2026-12-04T02:01:42.783Z INFO vitest: pass test/integration/cart-view.test.ts (10 cases, 1266 ms)
+2026-12-04T02:01:42.895Z INFO ledger-api: handled POST /v1/reviews/585 in 101 ms
+2026-12-04T02:01:43.256Z INFO ledger-db: handled POST /v1/checkout/516 in 231 ms
+2026-12-04T02:01:43.269Z INFO vitest: pass test/integration/search-layout.test.ts (15 cases, 2663 ms)
+2026-12-04T02:01:43.905Z INFO vitest: pass test/integration/cart-hooks.test.ts (17 cases, 1894 ms)
+2026-12-04T02:01:44.413Z INFO vitest: pass test/integration/shipping-labels.test.ts (17 cases, 800 ms)
+2026-12-04T02:01:44.545Z INFO ledger-db: handled GET /v1/wishlist/568 in 52 ms
+2026-12-04T02:01:44.682Z INFO vitest: pass test/integration/returns-state.test.ts (12 cases, 3532 ms)
+2026-12-04T02:01:45.180Z INFO vitest: pass test/integration/checkout-queries.test.ts (2 cases, 2060 ms)
+2026-12-04T02:01:45.756Z INFO ledger-api: handled GET /v1/search/117 in 225 ms
+2026-12-04T02:01:46.122Z INFO rates: handled POST /v1/orders/283 in 316 ms
+2026-12-04T02:01:46.706Z INFO rates: handled GET /v1/search/757 in 294 ms
+2026-12-04T02:01:47.000Z INFO ledger-db: handled GET /v1/store/288 in 182 ms
+2026-12-04T02:01:47.255Z INFO vitest: pass test/integration/account-queries.test.ts (7 cases, 1535 ms)
+2026-12-04T02:01:47.765Z INFO mailbox: handled PUT /v1/wishlist/169 in 358 ms
+2026-12-04T02:01:48.072Z INFO gateway: handled POST /v1/returns/658 in 60 ms
+2026-12-04T02:01:48.304Z WARN gateway: slow reply on /v1/store/885, 2516 ms
+2026-12-04T02:01:48.925Z INFO mailbox: handled POST /v1/gift/974 in 48 ms
+2026-12-04T02:01:49.111Z INFO vitest: pass test/integration/shipping-filters.test.ts (18 cases, 3355 ms)
+2026-12-04T02:01:49.474Z INFO mailbox: handled POST /v1/search/344 in 274 ms
+2026-12-04T02:01:49.592Z INFO ledger-db: handled GET /v1/reviews/420 in 240 ms
+2026-12-04T02:01:50.174Z INFO ledger-db: handled GET /v1/reviews/442 in 50 ms
+2026-12-04T02:01:50.274Z INFO rates: handled POST /v1/account/811 in 307 ms
+2026-12-04T02:01:50.878Z INFO ledger-api: handled POST /v1/account/183 in 388 ms
+2026-12-04T02:01:50.947Z INFO ledger-api: handled POST /v1/account/182 in 107 ms
+2026-12-04T02:01:51.497Z INFO rates: handled PUT /v1/returns/708 in 201 ms
+2026-12-04T02:01:51.695Z INFO ledger-db: handled PUT /v1/checkout/556 in 388 ms
+2026-12-04T02:01:51.937Z INFO gateway: handled PUT /v1/search/344 in 167 ms
+2026-12-04T02:01:52.048Z WARN ledger-api: slow reply on /v1/cart/208, 1077 ms
+2026-12-04T02:01:52.551Z INFO vitest: pass test/integration/orders-state.test.ts (15 cases, 1369 ms)
+2026-12-04T02:01:52.762Z INFO rates: handled PUT /v1/search/990 in 305 ms
+2026-12-04T02:01:53.399Z INFO mailbox: handled PUT /v1/returns/996 in 55 ms
+2026-12-04T02:01:53.820Z INFO mailbox: handled POST /v1/checkout/390 in 334 ms
+2026-12-04T02:01:54.222Z WARN mailbox: slow reply on /v1/returns/852, 2161 ms
+2026-12-04T02:01:54.697Z INFO ledger-api: handled GET /v1/shipping/457 in 354 ms
+2026-12-04T02:01:55.184Z INFO ledger-db: handled GET /v1/orders/104 in 307 ms
+2026-12-04T02:01:55.812Z INFO vitest: pass test/integration/search-index.test.ts (10 cases, 215 ms)
+2026-12-04T02:01:56.047Z INFO vitest: pass test/integration/wishlist-labels.test.ts (8 cases, 1768 ms)
+2026-12-04T02:01:56.437Z INFO gateway: handled GET /v1/store/217 in 237 ms
+2026-12-04T02:01:57.057Z INFO vitest: pass test/integration/cart-format.test.ts (7 cases, 485 ms)
+2026-12-04T02:01:57.223Z INFO ledger-db: handled PUT /v1/shipping/960 in 323 ms
+2026-12-04T02:01:57.493Z INFO ledger-api: handled POST /v1/checkout/268 in 23 ms
+2026-12-04T02:01:57.784Z INFO vitest: pass test/integration/store-state.test.ts (18 cases, 2829 ms)
+2026-12-04T02:01:57.797Z INFO vitest: pass test/integration/account-routes.test.ts (16 cases, 3250 ms)
+2026-12-04T02:01:58.307Z INFO rates: handled POST /v1/account/424 in 355 ms
+2026-12-04T02:01:58.393Z INFO ledger-db: handled PUT /v1/cart/637 in 171 ms
+2026-12-04T02:01:58.920Z INFO ledger-api: handled GET /v1/returns/682 in 367 ms
+2026-12-04T02:01:59.147Z INFO vitest: pass test/integration/checkout-labels.test.ts (2 cases, 2213 ms)
+2026-12-04T02:01:59.615Z INFO ledger-api: handled PUT /v1/catalog/990 in 55 ms
+2026-12-04T02:02:00.138Z INFO ledger-db: handled POST /v1/shipping/776 in 307 ms
+2026-12-04T02:02:00.684Z INFO rates: handled PUT /v1/reviews/847 in 89 ms
+2026-12-04T02:02:01.305Z INFO ledger-api: handled POST /v1/account/745 in 57 ms
+2026-12-04T02:02:01.860Z INFO vitest: pass test/integration/gift-filters.test.ts (12 cases, 1824 ms)
+2026-12-04T02:02:02.310Z WARN rates: slow reply on /v1/catalog/695, 1006 ms
+2026-12-04T02:02:02.344Z INFO ledger-db: handled PUT /v1/returns/373 in 124 ms
+2026-12-04T02:02:02.929Z INFO vitest: pass test/integration/orders-labels.test.ts (2 cases, 293 ms)
+2026-12-04T02:02:03.340Z WARN gateway: slow reply on /v1/search/523, 2335 ms
+2026-12-04T02:02:03.680Z INFO vitest: pass test/integration/wishlist-queries.test.ts (19 cases, 392 ms)
+2026-12-04T02:02:03.830Z INFO ledger-api: handled PUT /v1/store/167 in 104 ms
+2026-12-04T02:02:04.310Z INFO mailbox: handled POST /v1/search/712 in 25 ms
+2026-12-04T02:02:04.928Z WARN rates: slow reply on /v1/orders/105, 2736 ms
+2026-12-04T02:02:05.567Z WARN rates: slow reply on /v1/shipping/444, 2659 ms
+2026-12-04T02:02:05.766Z INFO ledger-api: handled GET /v1/orders/533 in 242 ms
+2026-12-04T02:02:05.879Z INFO ledger-db: handled POST /v1/cart/778 in 356 ms
+2026-12-04T02:02:06.246Z INFO rates: handled GET /v1/catalog/927 in 222 ms
+2026-12-04T02:02:06.790Z INFO vitest: pass test/integration/account-format.test.ts (4 cases, 2141 ms)
+2026-12-04T02:02:07.156Z INFO mailbox: handled POST /v1/shipping/772 in 162 ms
+2026-12-04T02:02:07.381Z INFO gateway: handled POST /v1/store/269 in 169 ms
+2026-12-04T02:02:07.796Z INFO vitest: pass test/integration/catalog-state.test.ts (7 cases, 2760 ms)
+2026-12-04T02:02:07.984Z INFO ledger-api: handled PUT /v1/returns/186 in 110 ms
+2026-12-04T02:02:08.267Z INFO mailbox: handled PUT /v1/reviews/946 in 101 ms
+2026-12-04T02:02:08.860Z INFO ledger-api: handled PUT /v1/checkout/142 in 198 ms
+2026-12-04T02:02:09.018Z INFO rates: handled PUT /v1/shipping/684 in 142 ms
+2026-12-04T02:02:09.240Z INFO gateway: handled POST /v1/gift/640 in 322 ms
+2026-12-04T02:02:09.374Z WARN rates: slow reply on /v1/returns/900, 2524 ms
+2026-12-04T02:02:09.423Z INFO vitest: pass test/integration/account-index.test.ts (12 cases, 3732 ms)
+2026-12-04T02:02:09.868Z INFO mailbox: handled GET /v1/cart/849 in 166 ms
+2026-12-04T02:02:10.480Z INFO mailbox: handled GET /v1/catalog/129 in 119 ms
+2026-12-04T02:02:10.772Z WARN gateway: slow reply on /v1/account/552, 1575 ms
+2026-12-04T02:02:10.966Z INFO ledger-db: handled POST /v1/catalog/959 in 326 ms
+2026-12-04T02:02:11.016Z INFO vitest: pass test/integration/catalog-index.test.ts (4 cases, 1802 ms)
+2026-12-04T02:02:11.039Z INFO mailbox: handled POST /v1/catalog/577 in 247 ms
+2026-12-04T02:02:11.218Z INFO ledger-db: handled POST /v1/wishlist/958 in 175 ms
+2026-12-04T02:02:11.577Z INFO ledger-db: handled GET /v1/orders/867 in 319 ms
+2026-12-04T02:02:11.923Z INFO ledger-db: handled POST /v1/account/645 in 24 ms
+2026-12-04T02:02:12.158Z INFO rates: handled PUT /v1/search/846 in 373 ms
+2026-12-04T02:02:12.774Z INFO vitest: pass test/integration/search-labels.test.ts (10 cases, 961 ms)
+2026-12-04T02:02:12.829Z INFO ledger-db: handled GET /v1/reviews/577 in 292 ms
+2026-12-04T02:02:13.197Z INFO ledger-api: handled PUT /v1/account/167 in 274 ms
+2026-12-04T02:02:13.414Z INFO gateway: handled GET /v1/catalog/797 in 32 ms
+2026-12-04T02:02:13.623Z INFO rates: handled PUT /v1/checkout/357 in 245 ms
+2026-12-04T02:02:14.223Z INFO ledger-db: handled PUT /v1/account/834 in 90 ms
+2026-12-04T02:02:14.242Z INFO ledger-db: handled POST /v1/orders/554 in 190 ms
+2026-12-04T02:02:14.797Z INFO rates: handled GET /v1/catalog/901 in 270 ms
+2026-12-04T02:02:15.356Z WARN mailbox: slow reply on /v1/orders/868, 1749 ms
+2026-12-04T02:02:15.784Z WARN rates: slow reply on /v1/catalog/260, 2781 ms
+2026-12-04T02:02:16.101Z INFO mailbox: handled GET /v1/account/356 in 147 ms
+2026-12-04T02:02:16.631Z INFO rates: handled PUT /v1/checkout/869 in 195 ms
+2026-12-04T02:02:16.666Z INFO vitest: pass test/integration/wishlist-filters.test.ts (17 cases, 1801 ms)
+2026-12-04T02:02:16.899Z INFO vitest: pass test/integration/checkout-labels.test.ts (3 cases, 1319 ms)
+2026-12-04T02:02:17.082Z INFO vitest: pass test/integration/reviews-state.test.ts (19 cases, 3226 ms)
+2026-12-04T02:02:17.231Z INFO ledger-db: handled POST /v1/checkout/262 in 372 ms
+2026-12-04T02:02:17.569Z WARN rates: slow reply on /v1/returns/304, 1374 ms
+2026-12-04T02:02:17.675Z INFO gateway: handled GET /v1/cart/701 in 251 ms
+2026-12-04T02:02:17.939Z INFO ledger-db: handled GET /v1/wishlist/894 in 224 ms
+2026-12-04T02:02:18.503Z WARN mailbox: slow reply on /v1/store/455, 2811 ms
+2026-12-04T02:02:18.754Z INFO mailbox: handled GET /v1/shipping/811 in 133 ms
+2026-12-04T02:02:19.027Z INFO ledger-api: handled POST /v1/cart/393 in 129 ms
+2026-12-04T02:02:19.556Z INFO ledger-api: handled GET /v1/store/143 in 352 ms
+2026-12-04T02:02:19.745Z INFO vitest: pass test/integration/store-layout.test.ts (6 cases, 2694 ms)
+2026-12-04T02:02:20.318Z INFO vitest: pass test/integration/store-model.test.ts (7 cases, 1198 ms)
+2026-12-04T02:02:20.504Z INFO gateway: handled PUT /v1/cart/455 in 37 ms
+2026-12-04T02:02:20.775Z INFO mailbox: handled PUT /v1/shipping/107 in 32 ms
+2026-12-04T02:02:21.076Z INFO mailbox: handled PUT /v1/returns/333 in 112 ms
+2026-12-04T02:02:21.145Z INFO ledger-api: handled PUT /v1/search/879 in 285 ms
+2026-12-04T02:02:21.472Z INFO gateway: handled POST /v1/account/293 in 79 ms
+2026-12-04T02:02:21.703Z INFO ledger-db: handled POST /v1/orders/169 in 45 ms
+2026-12-04T02:02:22.122Z INFO vitest: pass test/integration/orders-labels.test.ts (4 cases, 345 ms)
+2026-12-04T02:02:22.746Z INFO vitest: pass test/integration/checkout-labels.test.ts (5 cases, 2966 ms)
+2026-12-04T02:02:23.300Z INFO mailbox: handled PUT /v1/orders/523 in 140 ms
+2026-12-04T02:02:23.819Z INFO rates: handled GET /v1/returns/930 in 44 ms
+2026-12-04T02:02:23.970Z INFO ledger-db: handled GET /v1/reviews/771 in 363 ms
+2026-12-04T02:02:24.053Z INFO rates: handled GET /v1/checkout/105 in 339 ms
+2026-12-04T02:02:24.647Z INFO vitest: pass test/integration/checkout-model.test.ts (5 cases, 2362 ms)
+2026-12-04T02:02:24.719Z INFO gateway: handled PUT /v1/store/858 in 150 ms
+2026-12-04T02:02:25.046Z INFO gateway: handled GET /v1/orders/626 in 342 ms
+2026-12-04T02:02:25.501Z INFO ledger-db: handled POST /v1/gift/869 in 226 ms
+2026-12-04T02:02:25.791Z INFO vitest: pass test/integration/reviews-layout.test.ts (6 cases, 435 ms)
+2026-12-04T02:02:26.013Z INFO rates: handled GET /v1/gift/458 in 315 ms
+2026-12-04T02:02:26.469Z INFO vitest: pass test/integration/store-form.test.ts (10 cases, 3367 ms)
+2026-12-04T02:02:26.494Z INFO gateway: handled GET /v1/wishlist/638 in 343 ms
+2026-12-04T02:02:26.831Z INFO ledger-api: handled POST /v1/gift/633 in 261 ms
+2026-12-04T02:02:27.141Z INFO ledger-db: handled GET /v1/search/180 in 212 ms
+2026-12-04T02:02:27.569Z INFO rates: handled GET /v1/search/889 in 10 ms
+2026-12-04T02:02:27.730Z INFO mailbox: handled POST /v1/cart/693 in 298 ms
+2026-12-04T02:02:28.056Z INFO vitest: pass test/integration/returns-state.test.ts (19 cases, 1488 ms)
+2026-12-04T02:02:28.096Z INFO mailbox: handled GET /v1/shipping/603 in 371 ms
+2026-12-04T02:02:28.497Z INFO mailbox: handled GET /v1/search/190 in 347 ms
+2026-12-04T02:02:28.647Z INFO ledger-api: handled PUT /v1/orders/577 in 240 ms
+2026-12-04T02:02:28.791Z INFO ledger-api: handled POST /v1/gift/979 in 153 ms
+2026-12-04T02:02:29.299Z INFO ledger-api: handled POST /v1/search/236 in 316 ms
+2026-12-04T02:02:29.906Z WARN rates: slow reply on /v1/shipping/885, 2780 ms
+2026-12-04T02:02:30.280Z INFO ledger-api: handled POST /v1/checkout/760 in 16 ms
+2026-12-04T02:02:30.630Z INFO ledger-db: handled POST /v1/wishlist/215 in 141 ms
+2026-12-04T02:02:31.124Z INFO gateway: handled POST /v1/orders/824 in 289 ms
+2026-12-04T02:02:31.357Z INFO rates: handled POST /v1/search/237 in 281 ms
+2026-12-04T02:02:31.654Z WARN rates: slow reply on /v1/store/248, 1135 ms
+2026-12-04T02:02:31.977Z INFO rates: handled GET /v1/catalog/258 in 82 ms
+2026-12-04T02:02:32.535Z INFO vitest: pass test/integration/gift-routes.test.ts (18 cases, 837 ms)
+2026-12-04T02:02:32.594Z INFO vitest: pass test/integration/cart-model.test.ts (16 cases, 1814 ms)
+2026-12-04T02:02:32.957Z INFO gateway: handled PUT /v1/account/532 in 123 ms
+2026-12-04T02:02:33.582Z INFO vitest: pass test/integration/search-index.test.ts (18 cases, 1606 ms)
+2026-12-04T02:02:33.764Z WARN ledger-api: slow reply on /v1/catalog/183, 2581 ms
+2026-12-04T02:02:34.048Z INFO ledger-db: handled PUT /v1/store/485 in 259 ms
+2026-12-04T02:02:34.210Z INFO vitest: pass test/integration/store-model.test.ts (4 cases, 1471 ms)
+2026-12-04T02:02:34.754Z INFO gateway: handled PUT /v1/shipping/909 in 224 ms
+2026-12-04T02:02:34.900Z WARN mailbox: slow reply on /v1/account/491, 1190 ms
+2026-12-04T02:02:34.994Z INFO rates: handled POST /v1/orders/311 in 280 ms
+2026-12-04T02:02:35.117Z INFO vitest: pass test/integration/checkout-filters.test.ts (15 cases, 3920 ms)
+2026-12-04T02:02:35.515Z INFO vitest: pass test/integration/catalog-hooks.test.ts (6 cases, 232 ms)
+2026-12-04T02:02:36.017Z INFO vitest: pass test/integration/cart-index.test.ts (9 cases, 3725 ms)
+2026-12-04T02:02:36.284Z INFO rates: handled POST /v1/store/336 in 97 ms
+2026-12-04T02:02:36.758Z INFO gateway: handled GET /v1/returns/380 in 204 ms
+2026-12-04T02:02:37.282Z INFO vitest: pass test/integration/cart-hooks.test.ts (8 cases, 2115 ms)
+2026-12-04T02:02:37.349Z INFO ledger-api: handled GET /v1/wishlist/436 in 244 ms
+2026-12-04T02:02:37.386Z INFO vitest: pass test/integration/cart-state.test.ts (11 cases, 3565 ms)
+2026-12-04T02:02:37.613Z INFO ledger-api: handled GET /v1/account/151 in 123 ms
+2026-12-04T02:02:37.792Z INFO rates: handled GET /v1/checkout/795 in 322 ms
+2026-12-04T02:02:38.313Z INFO ledger-db: handled PUT /v1/account/873 in 152 ms
+2026-12-04T02:02:38.745Z INFO gateway: handled POST /v1/wishlist/591 in 81 ms
+2026-12-04T02:02:39.002Z INFO rates: handled PUT /v1/store/405 in 335 ms
+2026-12-04T02:02:39.328Z WARN ledger-api: slow reply on /v1/checkout/248, 1153 ms
+2026-12-04T02:02:39.515Z INFO rates: handled PUT /v1/shipping/534 in 192 ms
+2026-12-04T02:02:39.641Z INFO mailbox: handled PUT /v1/returns/520 in 9 ms
+2026-12-04T02:02:40.270Z INFO ledger-api: handled POST /v1/store/822 in 148 ms
+2026-12-04T02:02:40.698Z INFO gateway: handled POST /v1/catalog/505 in 190 ms
+2026-12-04T02:02:41.273Z INFO mailbox: handled GET /v1/search/758 in 21 ms
+2026-12-04T02:02:41.425Z WARN rates: slow reply on /v1/reviews/694, 1241 ms
+2026-12-04T02:02:41.930Z INFO vitest: pass test/integration/orders-routes.test.ts (14 cases, 216 ms)
+2026-12-04T02:02:42.254Z WARN ledger-api: slow reply on /v1/search/585, 1362 ms
+2026-12-04T02:02:42.309Z INFO mailbox: handled POST /v1/cart/883 in 274 ms
+2026-12-04T02:02:42.783Z INFO ledger-api: handled GET /v1/catalog/285 in 256 ms
+2026-12-04T02:02:43.378Z WARN mailbox: slow reply on /v1/shipping/871, 2712 ms
+2026-12-04T02:02:43.682Z INFO mailbox: handled GET /v1/search/375 in 366 ms
+2026-12-04T02:02:43.772Z WARN mailbox: slow reply on /v1/store/832, 1097 ms
+2026-12-04T02:02:44.135Z INFO ledger-api: handled PUT /v1/reviews/495 in 23 ms
+2026-12-04T02:02:44.487Z INFO vitest: pass test/integration/account-labels.test.ts (18 cases, 1465 ms)
+2026-12-04T02:02:44.611Z INFO gateway: handled PUT /v1/checkout/252 in 261 ms
+2026-12-04T02:02:44.701Z INFO ledger-api: handled POST /v1/orders/303 in 90 ms
+2026-12-04T02:02:44.911Z INFO mailbox: handled GET /v1/search/265 in 234 ms
+2026-12-04T02:02:45.187Z INFO mailbox: handled GET /v1/reviews/226 in 266 ms
+2026-12-04T02:02:45.662Z INFO rates: handled PUT /v1/orders/981 in 193 ms
+2026-12-04T02:02:45.920Z INFO rates: handled GET /v1/account/975 in 107 ms
+2026-12-04T02:02:45.949Z INFO ledger-api: handled GET /v1/shipping/918 in 358 ms
+2026-12-04T02:02:46.109Z INFO mailbox: handled PUT /v1/store/483 in 21 ms
+2026-12-04T02:02:46.462Z WARN gateway: slow reply on /v1/search/856, 1677 ms
+2026-12-04T02:02:47.001Z INFO vitest: pass test/integration/shipping-filters.test.ts (5 cases, 3019 ms)
+2026-12-04T02:02:47.480Z INFO ledger-api: handled POST /v1/wishlist/252 in 165 ms
+2026-12-04T02:02:48.006Z INFO vitest: pass test/integration/gift-view.test.ts (17 cases, 514 ms)
+2026-12-04T02:02:48.494Z INFO gateway: handled PUT /v1/cart/198 in 45 ms
+2026-12-04T02:02:48.764Z INFO vitest: pass test/integration/reviews-labels.test.ts (19 cases, 2022 ms)
+2026-12-04T02:02:49.232Z INFO rates: handled POST /v1/checkout/676 in 397 ms
+2026-12-04T02:02:49.868Z INFO ledger-api: handled POST /v1/gift/730 in 180 ms
+2026-12-04T02:02:49.909Z INFO vitest: pass test/integration/reviews-labels.test.ts (11 cases, 3931 ms)
+2026-12-04T02:02:49.987Z INFO ledger-api: handled GET /v1/shipping/558 in 30 ms
+2026-12-04T02:02:50.308Z INFO ledger-api: handled GET /v1/catalog/538 in 324 ms
+2026-12-04T02:02:50.784Z WARN mailbox: slow reply on /v1/wishlist/659, 1063 ms
+2026-12-04T02:02:50.825Z INFO vitest: pass test/integration/reviews-index.test.ts (13 cases, 374 ms)
+2026-12-04T02:02:51.227Z INFO vitest: pass test/integration/returns-client.test.ts (5 cases, 1322 ms)
+2026-12-04T02:02:51.524Z INFO ledger-db: handled POST /v1/search/628 in 79 ms
+2026-12-04T02:02:52.139Z INFO vitest: pass test/integration/search-layout.test.ts (16 cases, 3136 ms)
+2026-12-04T02:02:52.613Z INFO ledger-db: handled GET /v1/store/538 in 31 ms
+2026-12-04T02:02:53.054Z INFO vitest: pass test/integration/orders-model.test.ts (7 cases, 3715 ms)
+2026-12-04T02:02:53.266Z INFO vitest: pass test/integration/catalog-form.test.ts (3 cases, 2928 ms)
+2026-12-04T02:02:53.424Z INFO vitest: pass test/integration/returns-routes.test.ts (16 cases, 1962 ms)
+2026-12-04T02:02:53.578Z INFO gateway: handled PUT /v1/store/331 in 361 ms
+2026-12-04T02:02:53.924Z INFO ledger-db: handled PUT /v1/store/904 in 108 ms
+2026-12-04T02:02:54.415Z INFO vitest: pass test/integration/catalog-layout.test.ts (12 cases, 1405 ms)
+2026-12-04T02:02:54.853Z INFO rates: handled PUT /v1/gift/501 in 286 ms
+2026-12-04T02:02:55.217Z INFO ledger-db: handled GET /v1/shipping/581 in 76 ms
+2026-12-04T02:02:55.585Z INFO vitest: pass test/integration/checkout-model.test.ts (14 cases, 1641 ms)
+2026-12-04T02:02:56.072Z INFO vitest: pass test/integration/orders-format.test.ts (8 cases, 564 ms)
+2026-12-04T02:02:56.582Z INFO ledger-api: handled PUT /v1/gift/422 in 152 ms
+2026-12-04T02:02:57.086Z INFO vitest: pass test/integration/wishlist-totals.test.ts (17 cases, 2743 ms)
+2026-12-04T02:02:57.726Z INFO vitest: pass test/integration/search-hooks.test.ts (5 cases, 3106 ms)
+2026-12-04T02:02:57.981Z INFO gateway: handled GET /v1/search/679 in 332 ms
+2026-12-04T02:02:58.143Z INFO mailbox: handled PUT /v1/reviews/633 in 46 ms
+2026-12-04T02:02:58.544Z INFO ledger-db: handled POST /v1/gift/382 in 226 ms
+2026-12-04T02:02:58.676Z INFO ledger-api: handled GET /v1/catalog/762 in 138 ms
+2026-12-04T02:02:59.124Z INFO vitest: pass test/integration/cart-index.test.ts (14 cases, 438 ms)
+2026-12-04T02:02:59.346Z INFO vitest: pass test/integration/orders-view.test.ts (8 cases, 733 ms)
+2026-12-04T02:02:59.679Z INFO vitest: pass test/integration/returns-filters.test.ts (2 cases, 2767 ms)
+2026-12-04T02:03:00.046Z INFO vitest: pass test/integration/store-model.test.ts (17 cases, 3992 ms)
+2026-12-04T02:03:00.588Z INFO gateway: handled GET /v1/account/290 in 261 ms
+2026-12-04T02:03:00.932Z INFO mailbox: handled GET /v1/account/328 in 173 ms
+2026-12-04T02:03:01.302Z INFO vitest: pass test/integration/gift-view.test.ts (12 cases, 1613 ms)
+2026-12-04T02:03:01.768Z WARN ledger-api: slow reply on /v1/cart/770, 2151 ms
+2026-12-04T02:03:01.991Z WARN gateway: slow reply on /v1/account/228, 1325 ms
+2026-12-04T02:03:02.197Z INFO gateway: handled GET /v1/shipping/462 in 176 ms
+2026-12-04T02:03:02.277Z INFO ledger-api: handled PUT /v1/reviews/832 in 100 ms
+2026-12-04T02:03:02.848Z INFO vitest: pass test/integration/account-index.test.ts (5 cases, 1629 ms)
+2026-12-04T02:03:03.011Z INFO rates: handled PUT /v1/wishlist/373 in 291 ms
+2026-12-04T02:03:03.551Z INFO rates: handled PUT /v1/orders/543 in 395 ms
+2026-12-04T02:03:03.684Z INFO vitest: pass test/integration/wishlist-hooks.test.ts (4 cases, 3392 ms)
+2026-12-04T02:03:04.082Z INFO gateway: handled PUT /v1/gift/328 in 130 ms
+2026-12-04T02:03:04.569Z INFO gateway: handled PUT /v1/returns/182 in 75 ms
+2026-12-04T02:03:04.813Z INFO gateway: handled PUT /v1/gift/187 in 293 ms
+2026-12-04T02:03:05.174Z INFO ledger-db: handled PUT /v1/store/186 in 384 ms
+2026-12-04T02:03:05.589Z INFO gateway: handled POST /v1/returns/373 in 52 ms
+2026-12-04T02:03:05.825Z INFO gateway: handled PUT /v1/wishlist/388 in 325 ms
+2026-12-04T02:03:06.376Z INFO ledger-db: handled POST /v1/cart/516 in 37 ms
+2026-12-04T02:03:06.960Z INFO mailbox: handled POST /v1/cart/488 in 260 ms
+2026-12-04T02:03:07.585Z INFO ledger-db: handled PUT /v1/returns/898 in 117 ms
+2026-12-04T02:03:07.694Z INFO vitest: pass test/integration/orders-hooks.test.ts (18 cases, 1872 ms)
+2026-12-04T02:03:08.062Z INFO mailbox: handled GET /v1/orders/616 in 131 ms
+2026-12-04T02:03:08.375Z INFO rates: handled PUT /v1/search/450 in 200 ms
+2026-12-04T02:03:08.554Z INFO vitest: pass test/integration/store-hooks.test.ts (4 cases, 3008 ms)
+2026-12-04T02:03:08.843Z WARN gateway: slow reply on /v1/store/896, 1033 ms
+2026-12-04T02:03:09.377Z WARN ledger-api: slow reply on /v1/shipping/882, 1249 ms
+2026-12-04T02:03:09.404Z INFO rates: handled PUT /v1/orders/755 in 122 ms
+2026-12-04T02:03:09.689Z INFO rates: handled POST /v1/search/602 in 169 ms
+2026-12-04T02:03:09.865Z INFO mailbox: handled GET /v1/catalog/140 in 181 ms
+2026-12-04T02:03:10.040Z INFO mailbox: handled PUT /v1/cart/905 in 75 ms
+2026-12-04T02:03:10.190Z WARN ledger-db: volume /var/lib/ledger has 0 bytes free, switching to read-only mode
+2026-12-04T02:03:10.749Z INFO ledger-db: handled POST /v1/returns/591 in 182 ms
+2026-12-04T02:03:10.988Z INFO vitest: pass test/integration/store-state.test.ts (8 cases, 2287 ms)
+2026-12-04T02:03:11.224Z INFO ledger-db: handled PUT /v1/returns/628 in 48 ms
+2026-12-04T02:03:11.368Z INFO gateway: handled POST /v1/account/102 in 106 ms
+2026-12-04T02:03:11.608Z INFO gateway: handled POST /v1/shipping/362 in 146 ms
+2026-12-04T02:03:11.912Z INFO vitest: pass test/integration/checkout-model.test.ts (2 cases, 1709 ms)
+2026-12-04T02:03:12.498Z INFO vitest: pass test/integration/orders-filters.test.ts (14 cases, 1881 ms)
+2026-12-04T02:03:12.637Z INFO vitest: pass test/integration/shipping-state.test.ts (17 cases, 1788 ms)
+2026-12-04T02:03:12.819Z INFO ledger-db: handled POST /v1/gift/169 in 247 ms
+2026-12-04T02:03:13.216Z INFO gateway: handled POST /v1/shipping/910 in 346 ms
+2026-12-04T02:03:13.775Z INFO vitest: pass test/integration/cart-totals.test.ts (19 cases, 386 ms)
+2026-12-04T02:03:13.941Z INFO ledger-api: handled POST /v1/wishlist/666 in 90 ms
+2026-12-04T02:03:14.195Z INFO ledger-api: handled GET /v1/gift/847 in 163 ms
+2026-12-04T02:03:14.455Z INFO ledger-db: handled POST /v1/orders/372 in 6 ms
+2026-12-04T02:03:14.698Z WARN ledger-api: slow reply on /v1/gift/489, 1326 ms
+2026-12-04T02:03:14.853Z INFO vitest: pass test/integration/orders-routes.test.ts (18 cases, 2951 ms)
+2026-12-04T02:03:15.282Z WARN rates: slow reply on /v1/wishlist/892, 2161 ms
+2026-12-04T02:03:15.318Z INFO vitest: pass test/integration/orders-queries.test.ts (15 cases, 186 ms)
+2026-12-04T02:03:15.933Z INFO rates: handled GET /v1/cart/335 in 136 ms
+2026-12-04T02:03:16.492Z INFO mailbox: handled GET /v1/store/169 in 52 ms
+2026-12-04T02:03:16.741Z INFO vitest: pass test/integration/account-totals.test.ts (7 cases, 991 ms)
+2026-12-04T02:03:17.067Z INFO vitest: pass test/integration/checkout-routes.test.ts (8 cases, 3896 ms)
+2026-12-04T02:03:17.302Z INFO rates: handled POST /v1/gift/156 in 170 ms
+2026-12-04T02:03:17.468Z INFO ledger-api: handled POST /v1/account/103 in 69 ms
+2026-12-04T02:03:18.069Z INFO mailbox: handled GET /v1/returns/335 in 218 ms
+2026-12-04T02:03:18.213Z INFO vitest: pass test/integration/cart-layout.test.ts (5 cases, 2837 ms)
+2026-12-04T02:03:18.563Z INFO rates: handled POST /v1/account/598 in 290 ms
+2026-12-04T02:03:19.149Z INFO vitest: pass test/integration/gift-labels.test.ts (2 cases, 2510 ms)
+2026-12-04T02:03:19.637Z INFO ledger-db: handled POST /v1/gift/177 in 146 ms
+2026-12-04T02:03:19.777Z INFO vitest: pass test/integration/search-filters.test.ts (7 cases, 3416 ms)
+2026-12-04T02:03:20.162Z WARN rates: slow reply on /v1/wishlist/631, 1193 ms
+2026-12-04T02:03:20.251Z INFO vitest: pass test/integration/store-model.test.ts (18 cases, 3258 ms)
+2026-12-04T02:03:20.695Z INFO gateway: handled POST /v1/search/784 in 88 ms
+2026-12-04T02:03:21.237Z INFO vitest: pass test/integration/cart-form.test.ts (13 cases, 2030 ms)
+2026-12-04T02:03:21.567Z INFO gateway: handled PUT /v1/cart/522 in 181 ms
+2026-12-04T02:03:21.588Z WARN rates: slow reply on /v1/store/565, 1882 ms
+2026-12-04T02:03:22.213Z INFO gateway: handled POST /v1/returns/816 in 186 ms
+2026-12-04T02:03:22.779Z INFO ledger-db: handled POST /v1/gift/114 in 277 ms
+2026-12-04T02:03:22.915Z INFO rates: handled GET /v1/returns/709 in 72 ms
+2026-12-04T02:03:23.068Z INFO gateway: handled PUT /v1/checkout/716 in 393 ms
+2026-12-04T02:03:23.463Z INFO ledger-api: handled GET /v1/catalog/670 in 281 ms
+2026-12-04T02:03:23.491Z INFO rates: handled POST /v1/wishlist/931 in 131 ms
+2026-12-04T02:03:24.090Z INFO vitest: pass test/integration/checkout-labels.test.ts (18 cases, 2115 ms)
+2026-12-04T02:03:24.336Z INFO ledger-api: handled PUT /v1/checkout/785 in 205 ms
+2026-12-04T02:03:24.596Z INFO rates: handled PUT /v1/checkout/282 in 351 ms
+2026-12-04T02:03:24.612Z INFO ledger-db: handled POST /v1/returns/699 in 105 ms
+2026-12-04T02:03:25.249Z INFO ledger-api: handled PUT /v1/cart/812 in 131 ms
+2026-12-04T02:03:25.527Z INFO vitest: pass test/integration/wishlist-routes.test.ts (19 cases, 3166 ms)
+2026-12-04T02:03:25.626Z INFO ledger-db: handled GET /v1/cart/860 in 372 ms
+2026-12-04T02:03:26.073Z INFO vitest: pass test/integration/wishlist-view.test.ts (16 cases, 3672 ms)
+2026-12-04T02:03:26.711Z INFO mailbox: handled GET /v1/search/818 in 185 ms
+2026-12-04T02:03:27.108Z INFO vitest: pass test/integration/shipping-totals.test.ts (8 cases, 2924 ms)
+2026-12-04T02:03:27.502Z INFO vitest: pass test/integration/catalog-labels.test.ts (7 cases, 918 ms)
+2026-12-04T02:03:28.056Z INFO vitest: pass test/integration/gift-filters.test.ts (7 cases, 2075 ms)
+2026-12-04T02:03:28.069Z INFO vitest: pass test/integration/orders-format.test.ts (9 cases, 3615 ms)
+2026-12-04T02:03:28.646Z INFO vitest: pass test/integration/shipping-index.test.ts (17 cases, 2493 ms)
+2026-12-04T02:03:29.040Z INFO rates: handled POST /v1/store/350 in 282 ms
+2026-12-04T02:03:29.494Z INFO vitest: pass test/integration/cart-labels.test.ts (5 cases, 489 ms)
+2026-12-04T02:03:29.975Z INFO vitest: pass test/integration/search-queries.test.ts (9 cases, 176 ms)
+2026-12-04T02:03:30.548Z INFO ledger-api: handled POST /v1/cart/802 in 205 ms
+2026-12-04T02:03:31.085Z WARN gateway: slow reply on /v1/wishlist/751, 2490 ms
+2026-12-04T02:03:31.402Z INFO vitest: pass test/integration/store-format.test.ts (10 cases, 3684 ms)
+2026-12-04T02:03:31.832Z INFO rates: handled GET /v1/reviews/768 in 68 ms
+2026-12-04T02:03:31.850Z INFO mailbox: handled PUT /v1/shipping/320 in 118 ms
+2026-12-04T02:03:31.905Z INFO vitest: pass test/integration/search-routes.test.ts (18 cases, 2257 ms)
+2026-12-04T02:03:32.380Z INFO mailbox: handled PUT /v1/store/489 in 54 ms
+2026-12-04T02:03:32.994Z INFO rates: handled PUT /v1/reviews/409 in 219 ms
+2026-12-04T02:03:33.481Z INFO vitest: pass test/integration/search-routes.test.ts (14 cases, 3170 ms)
+2026-12-04T02:03:33.697Z INFO gateway: handled GET /v1/reviews/275 in 249 ms
+2026-12-04T02:03:33.805Z INFO ledger-api: handled GET /v1/cart/957 in 311 ms
+2026-12-04T02:03:33.844Z INFO vitest: pass test/integration/search-model.test.ts (8 cases, 1323 ms)
+2026-12-04T02:03:34.117Z INFO rates: handled POST /v1/returns/761 in 274 ms
+2026-12-04T02:03:34.322Z INFO gateway: handled POST /v1/search/107 in 119 ms
+2026-12-04T02:03:34.446Z INFO gateway: handled POST /v1/reviews/416 in 334 ms
+2026-12-04T02:03:34.497Z INFO rates: handled POST /v1/search/821 in 151 ms
+2026-12-04T02:03:35.004Z INFO ledger-api: handled POST /v1/returns/670 in 386 ms
+2026-12-04T02:03:35.132Z INFO mailbox: handled GET /v1/checkout/523 in 337 ms
+2026-12-04T02:03:35.287Z INFO mailbox: handled GET /v1/wishlist/350 in 26 ms
+2026-12-04T02:03:35.711Z INFO mailbox: handled PUT /v1/reviews/564 in 298 ms
+2026-12-04T02:03:36.305Z INFO gateway: handled PUT /v1/search/700 in 300 ms
+2026-12-04T02:03:36.697Z WARN rates: slow reply on /v1/shipping/974, 1654 ms
+2026-12-04T02:03:36.948Z INFO vitest: pass test/integration/catalog-filters.test.ts (12 cases, 1816 ms)
+2026-12-04T02:03:37.413Z INFO rates: handled POST /v1/reviews/645 in 81 ms
+2026-12-04T02:03:37.508Z INFO vitest: pass test/integration/wishlist-index.test.ts (12 cases, 607 ms)
+2026-12-04T02:03:37.948Z WARN gateway: slow reply on /v1/cart/391, 2791 ms
+2026-12-04T02:03:38.564Z WARN mailbox: slow reply on /v1/gift/964, 1127 ms
+2026-12-04T02:03:38.873Z INFO vitest: pass test/integration/wishlist-routes.test.ts (18 cases, 3009 ms)
+2026-12-04T02:03:38.977Z INFO rates: handled POST /v1/returns/160 in 304 ms
+2026-12-04T02:03:39.437Z INFO gateway: handled GET /v1/returns/280 in 241 ms
+2026-12-04T02:03:39.649Z INFO rates: handled GET /v1/catalog/611 in 18 ms
+2026-12-04T02:03:40.021Z INFO gateway: handled GET /v1/cart/196 in 345 ms
+2026-12-04T02:03:40.255Z INFO vitest: pass test/integration/reviews-hooks.test.ts (19 cases, 507 ms)
+2026-12-04T02:03:40.591Z INFO vitest: pass test/integration/gift-view.test.ts (18 cases, 372 ms)
+2026-12-04T02:03:41.135Z INFO vitest: pass test/integration/catalog-layout.test.ts (13 cases, 1147 ms)
+2026-12-04T02:03:41.690Z INFO gateway: handled PUT /v1/returns/697 in 209 ms
+2026-12-04T02:03:42.307Z INFO vitest: pass test/integration/wishlist-routes.test.ts (18 cases, 2494 ms)
+2026-12-04T02:03:42.851Z INFO ledger-db: handled GET /v1/shipping/623 in 177 ms
+2026-12-04T02:03:43.490Z INFO gateway: handled GET /v1/account/410 in 45 ms
+2026-12-04T02:03:43.816Z INFO ledger-db: handled POST /v1/wishlist/145 in 48 ms
+2026-12-04T02:03:44.361Z INFO gateway: handled GET /v1/wishlist/963 in 341 ms
+2026-12-04T02:03:44.670Z INFO rates: handled POST /v1/returns/956 in 382 ms
+2026-12-04T02:03:44.922Z INFO vitest: pass test/integration/orders-totals.test.ts (12 cases, 3673 ms)
+2026-12-04T02:03:44.934Z INFO mailbox: handled GET /v1/account/890 in 279 ms
+2026-12-04T02:03:45.140Z WARN gateway: slow reply on /v1/orders/673, 2896 ms
+2026-12-04T02:03:45.492Z INFO gateway: handled PUT /v1/store/627 in 400 ms
+2026-12-04T02:03:46.050Z WARN gateway: slow reply on /v1/reviews/536, 1639 ms
+2026-12-04T02:03:46.578Z INFO vitest: pass test/integration/store-client.test.ts (15 cases, 2714 ms)
+2026-12-04T02:03:46.801Z INFO mailbox: handled POST /v1/orders/814 in 108 ms
+2026-12-04T02:03:46.820Z INFO rates: handled GET /v1/cart/125 in 141 ms
+2026-12-04T02:03:47.368Z INFO gateway: handled POST /v1/account/177 in 74 ms
+2026-12-04T02:03:47.595Z INFO vitest: pass test/integration/catalog-hooks.test.ts (12 cases, 1547 ms)
+2026-12-04T02:03:47.813Z INFO ledger-db: handled PUT /v1/catalog/421 in 44 ms
+2026-12-04T02:03:48.043Z INFO rates: handled POST /v1/gift/617 in 259 ms
+2026-12-04T02:03:48.683Z INFO vitest: pass test/integration/store-totals.test.ts (5 cases, 2007 ms)
+2026-12-04T02:03:49.077Z INFO vitest: pass test/integration/wishlist-index.test.ts (14 cases, 662 ms)
+2026-12-04T02:03:49.327Z INFO ledger-db: handled POST /v1/store/717 in 263 ms
+2026-12-04T02:03:49.417Z WARN rates: slow reply on /v1/search/715, 1345 ms
+2026-12-04T02:03:49.893Z WARN mailbox: slow reply on /v1/gift/896, 2848 ms
+2026-12-04T02:03:50.273Z INFO ledger-api: handled GET /v1/wishlist/342 in 271 ms
+2026-12-04T02:03:50.899Z INFO vitest: pass test/integration/store-state.test.ts (14 cases, 2368 ms)
+2026-12-04T02:03:50.966Z INFO vitest: pass test/integration/store-view.test.ts (9 cases, 3915 ms)
+2026-12-04T02:03:50.996Z INFO ledger-api: handled GET /v1/orders/540 in 45 ms
+2026-12-04T02:03:51.537Z INFO vitest: pass test/integration/reviews-model.test.ts (19 cases, 3463 ms)
+2026-12-04T02:03:51.825Z INFO ledger-db: handled GET /v1/checkout/313 in 368 ms
+2026-12-04T02:03:52.104Z INFO vitest: pass test/integration/checkout-labels.test.ts (10 cases, 3436 ms)
+2026-12-04T02:03:52.701Z INFO rates: handled POST /v1/wishlist/412 in 51 ms
+2026-12-04T02:03:53.065Z INFO ledger-api: handled POST /v1/wishlist/113 in 52 ms
+2026-12-04T02:03:53.580Z INFO ledger-api: handled GET /v1/account/509 in 73 ms
+FAIL test/integration/refunds.test.ts > posts a refund to the ledger: expected status 201, received 503
+2026-12-04T02:03:54.155Z INFO compose: stopping ledger-db, 8 connections left
+2026-12-04T02:03:54.319Z INFO compose: stopping ledger-api, 2 connections left
+2026-12-04T02:03:54.399Z INFO compose: stopping mailbox, 2 connections left
+2026-12-04T02:03:54.873Z INFO compose: stopping rates, 5 connections left
+2026-12-04T02:03:54.956Z INFO compose: stopping gateway, 9 connections left
+2026-12-04T02:03:55.266Z INFO compose: stopping ledger-db, 3 connections left
+2026-12-04T02:03:55.711Z INFO compose: stopping ledger-api, 9 connections left
+2026-12-04T02:03:56.274Z INFO compose: stopping mailbox, 9 connections left
+2026-12-04T02:03:56.315Z INFO compose: stopping rates, 8 connections left
+2026-12-04T02:03:56.619Z INFO compose: stopping gateway, 4 connections left
+2026-12-04T02:03:56.879Z INFO compose: stopping ledger-db, 5 connections left
+2026-12-04T02:03:57.257Z INFO runner: suite finished in 24 min 11 s, 1 test did not pass

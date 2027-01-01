@@ -14,8 +14,11 @@ bun bench/retention.ts
 bun bench/public.ts
 bun bench/heldout-report.ts
 bun bench/cdp-report.ts
+bun bench/ratchet.ts
 OMP_BIN=./node_modules/.bin/omp bun smoke/host.ts
 ```
+
+`bun bench/ratchet.ts` is the [task-level ratchet](ratchet.md): it fails when the shipped local selector stops showing a fact that an answer needs, or when its token counts rise, against the numbers pinned in `bench/ratchet-baseline.json`. Re-pin deliberately with `--update`.
 
 Check that the smoke run ends with `"ok":true`. It starts OMP with a disposable home and a loopback chat provider, checks default `on` startup, then switches to `local`. It verifies folding, recovery and unchanged transcript text. The fixture uses shell output, so it does not prove a live judge call. Set `SPOTLIGHT_ENTRY` to an installed `index.ts` by absolute path to test another copy.
 

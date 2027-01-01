@@ -13,6 +13,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The ratchet compares against the pin on main, so it needs that ref.
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
@@ -24,6 +27,7 @@ jobs:
       - run: bun bench/public.ts
       - run: bun bench/heldout-report.ts
       - run: bun bench/cdp-report.ts
+      - run: bun bench/ratchet.ts --against origin/main
       - run: bun smoke/host.ts
         env:
           OMP_BIN: ./node_modules/.bin/omp

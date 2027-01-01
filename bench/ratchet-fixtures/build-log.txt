@@ -1,0 +1,1005 @@
+2026-12-03T09:14:07.491Z INFO  [ci] job web-build started on runner pool linux-large
+2026-12-03T09:14:07.603Z INFO  [checkout] fetched branch discount-codes, 1 commit ahead of main
+2026-12-03T09:14:07.806Z INFO  [install] linked returns-filters@4.4.1 from store in 28 ms
+2026-12-03T09:14:08.149Z INFO  [install] linked search-form@6.16.5 from store in 34 ms
+2026-12-03T09:14:08.535Z INFO  [install] linked store-state@6.16.7 from store in 5 ms
+2026-12-03T09:14:09.108Z INFO  [install] linked returns-index@0.8.6 from store in 6 ms
+2026-12-03T09:14:09.465Z INFO  [install] linked cart-totals@1.7.4 from store in 9 ms
+2026-12-03T09:14:09.712Z INFO  [install] linked catalog-state@5.10.9 from store in 34 ms
+2026-12-03T09:14:10.080Z INFO  [install] linked wishlist-state@1.27.5 from store in 9 ms
+2026-12-03T09:14:10.236Z INFO  [install] linked catalog-totals@7.26.2 from store in 9 ms
+2026-12-03T09:14:10.464Z INFO  [install] linked catalog-queries@2.17.1 from store in 32 ms
+2026-12-03T09:14:10.992Z INFO  [install] linked checkout-labels@1.12.4 from store in 12 ms
+2026-12-03T09:14:11.493Z INFO  [install] linked account-layout@7.17.8 from store in 12 ms
+2026-12-03T09:14:12.121Z INFO  [install] linked reviews-state@7.14.6 from store in 16 ms
+2026-12-03T09:14:12.382Z INFO  [install] linked orders-view@2.25.3 from store in 1 ms
+2026-12-03T09:14:12.649Z INFO  [install] linked checkout-labels@8.24.9 from store in 12 ms
+2026-12-03T09:14:13.248Z INFO  [install] linked catalog-labels@9.2.3 from store in 34 ms
+2026-12-03T09:14:13.779Z INFO  [install] linked gift-layout@9.22.3 from store in 18 ms
+2026-12-03T09:14:13.958Z INFO  [install] linked returns-labels@7.4.7 from store in 31 ms
+2026-12-03T09:14:14.394Z INFO  [install] linked shipping-filters@2.19.2 from store in 12 ms
+2026-12-03T09:14:14.950Z INFO  [install] linked returns-view@7.1.6 from store in 23 ms
+2026-12-03T09:14:15.522Z INFO  [install] linked returns-view@0.2.5 from store in 34 ms
+2026-12-03T09:14:15.618Z INFO  [install] linked account-form@4.21.5 from store in 2 ms
+2026-12-03T09:14:16.183Z INFO  [install] linked reviews-layout@2.18.0 from store in 26 ms
+2026-12-03T09:14:16.521Z INFO  [install] linked reviews-filters@0.1.5 from store in 17 ms
+2026-12-03T09:14:16.898Z INFO  [install] linked wishlist-layout@5.27.8 from store in 37 ms
+2026-12-03T09:14:17.356Z INFO  [install] linked cart-client@0.18.2 from store in 27 ms
+2026-12-03T09:14:17.624Z INFO  [install] linked reviews-filters@7.28.0 from store in 12 ms
+2026-12-03T09:14:18.064Z INFO  [install] linked store-form@5.10.2 from store in 27 ms
+2026-12-03T09:14:18.650Z INFO  [install] linked wishlist-routes@0.11.1 from store in 20 ms
+2026-12-03T09:14:19.140Z INFO  [install] linked catalog-layout@4.12.7 from store in 26 ms
+2026-12-03T09:14:19.759Z INFO  [install] linked store-queries@7.23.4 from store in 13 ms
+2026-12-03T09:14:19.836Z INFO  [install] linked checkout-layout@3.21.7 from store in 5 ms
+2026-12-03T09:14:19.953Z INFO  [install] linked checkout-totals@0.16.4 from store in 14 ms
+2026-12-03T09:14:20.067Z INFO  [install] linked reviews-queries@5.19.7 from store in 36 ms
+2026-12-03T09:14:20.337Z INFO  [install] linked search-layout@8.23.5 from store in 28 ms
+2026-12-03T09:14:20.692Z INFO  [install] linked orders-view@1.20.3 from store in 13 ms
+2026-12-03T09:14:21.123Z INFO  [install] linked reviews-labels@0.24.3 from store in 17 ms
+2026-12-03T09:14:21.626Z INFO  [install] linked catalog-view@1.16.1 from store in 34 ms
+2026-12-03T09:14:21.967Z INFO  [install] linked returns-form@5.16.1 from store in 38 ms
+2026-12-03T09:14:22.261Z INFO  [install] linked search-view@2.15.3 from store in 24 ms
+2026-12-03T09:14:22.413Z INFO  [install] linked shipping-routes@7.25.3 from store in 4 ms
+2026-12-03T09:14:22.561Z INFO  [install] linked store-filters@9.13.5 from store in 35 ms
+2026-12-03T09:14:22.886Z INFO  [install] linked wishlist-model@6.27.9 from store in 27 ms
+2026-12-03T09:14:22.934Z INFO  [install] linked search-hooks@8.15.9 from store in 30 ms
+2026-12-03T09:14:23.526Z INFO  [install] linked store-filters@1.7.9 from store in 10 ms
+2026-12-03T09:14:23.956Z INFO  [install] linked wishlist-layout@8.27.5 from store in 28 ms
+2026-12-03T09:14:24.461Z INFO  [install] linked cart-routes@6.19.5 from store in 14 ms
+2026-12-03T09:14:24.641Z INFO  [install] linked shipping-hooks@0.0.0 from store in 33 ms
+2026-12-03T09:14:24.865Z INFO  [install] linked store-form@8.10.9 from store in 10 ms
+2026-12-03T09:14:25.053Z INFO  [install] linked account-view@8.6.8 from store in 31 ms
+2026-12-03T09:14:25.282Z INFO  [install] linked cart-hooks@4.15.7 from store in 21 ms
+2026-12-03T09:14:25.775Z INFO  [install] linked reviews-client@1.12.3 from store in 30 ms
+2026-12-03T09:14:26.078Z INFO  [install] linked gift-client@2.5.7 from store in 3 ms
+2026-12-03T09:14:26.666Z INFO  [install] linked reviews-state@0.9.6 from store in 8 ms
+2026-12-03T09:14:26.728Z INFO  [install] linked wishlist-index@4.23.8 from store in 36 ms
+2026-12-03T09:14:26.923Z INFO  [install] linked reviews-hooks@4.14.9 from store in 3 ms
+2026-12-03T09:14:27.293Z INFO  [install] linked wishlist-view@8.25.1 from store in 7 ms
+2026-12-03T09:14:27.613Z INFO  [install] linked catalog-model@3.5.1 from store in 20 ms
+2026-12-03T09:14:28.248Z INFO  [install] linked catalog-view@6.25.7 from store in 3 ms
+2026-12-03T09:14:28.582Z INFO  [install] linked wishlist-totals@7.14.8 from store in 33 ms
+2026-12-03T09:14:29.193Z INFO  [install] linked wishlist-state@2.24.6 from store in 32 ms
+2026-12-03T09:14:29.695Z INFO  [install] linked shipping-hooks@6.13.4 from store in 19 ms
+2026-12-03T09:14:30.193Z INFO  [install] linked cart-totals@5.6.8 from store in 15 ms
+2026-12-03T09:14:30.367Z INFO  [install] linked reviews-layout@9.13.9 from store in 30 ms
+2026-12-03T09:14:30.605Z INFO  [install] linked checkout-form@3.1.2 from store in 30 ms
+2026-12-03T09:14:30.823Z INFO  [install] linked reviews-index@6.25.9 from store in 37 ms
+2026-12-03T09:14:31.337Z INFO  [install] linked checkout-hooks@9.21.8 from store in 37 ms
+2026-12-03T09:14:31.577Z INFO  [install] linked shipping-filters@2.18.3 from store in 35 ms
+2026-12-03T09:14:32.106Z INFO  [install] linked account-format@4.1.2 from store in 14 ms
+2026-12-03T09:14:32.260Z INFO  [install] linked store-hooks@5.22.8 from store in 2 ms
+2026-12-03T09:14:32.506Z INFO  [install] linked cart-filters@4.21.7 from store in 30 ms
+2026-12-03T09:14:32.611Z INFO  [install] linked orders-model@7.0.1 from store in 26 ms
+2026-12-03T09:14:32.692Z INFO  [install] linked account-labels@7.10.1 from store in 30 ms
+2026-12-03T09:14:33.281Z INFO  [install] linked shipping-format@5.22.4 from store in 7 ms
+2026-12-03T09:14:33.735Z INFO  [install] linked catalog-client@9.18.9 from store in 11 ms
+2026-12-03T09:14:34.142Z INFO  [install] linked account-totals@1.15.5 from store in 10 ms
+2026-12-03T09:14:34.534Z INFO  [install] linked orders-model@3.18.0 from store in 6 ms
+2026-12-03T09:14:35.055Z INFO  [install] linked reviews-form@2.0.3 from store in 5 ms
+2026-12-03T09:14:35.433Z INFO  [install] linked search-queries@1.12.6 from store in 14 ms
+2026-12-03T09:14:35.464Z INFO  [install] linked reviews-format@8.22.7 from store in 21 ms
+2026-12-03T09:14:35.970Z INFO  [install] linked account-queries@7.21.4 from store in 19 ms
+2026-12-03T09:14:36.332Z INFO  [install] linked cart-routes@4.5.2 from store in 5 ms
+2026-12-03T09:14:36.606Z INFO  [install] linked orders-view@2.5.4 from store in 1 ms
+2026-12-03T09:14:37.171Z INFO  [install] linked orders-filters@9.4.9 from store in 20 ms
+2026-12-03T09:14:37.460Z INFO  [install] linked checkout-client@3.22.0 from store in 9 ms
+2026-12-03T09:14:38.020Z INFO  [install] linked search-client@2.29.3 from store in 18 ms
+2026-12-03T09:14:38.334Z INFO  [install] linked reviews-totals@0.24.3 from store in 29 ms
+2026-12-03T09:14:38.907Z INFO  [install] linked catalog-index@1.20.4 from store in 14 ms
+2026-12-03T09:14:39.212Z INFO  [install] linked returns-layout@8.4.6 from store in 32 ms
+2026-12-03T09:14:39.463Z INFO  [install] linked returns-index@0.22.2 from store in 26 ms
+2026-12-03T09:14:40.005Z INFO  [install] linked checkout-form@7.9.4 from store in 35 ms
+2026-12-03T09:14:40.564Z INFO  [install] linked store-queries@8.24.8 from store in 25 ms
+2026-12-03T09:14:40.948Z INFO  [install] linked shipping-filters@5.14.2 from store in 13 ms
+2026-12-03T09:14:41.354Z INFO  [install] linked orders-labels@4.21.2 from store in 28 ms
+2026-12-03T09:14:41.885Z INFO  [install] linked cart-routes@3.13.4 from store in 20 ms
+2026-12-03T09:14:42.159Z INFO  [install] linked cart-totals@0.15.9 from store in 35 ms
+2026-12-03T09:14:42.224Z INFO  [install] linked wishlist-client@4.7.7 from store in 20 ms
+2026-12-03T09:14:42.240Z INFO  [install] linked account-totals@9.12.0 from store in 2 ms
+2026-12-03T09:14:42.824Z INFO  [install] linked search-form@2.22.2 from store in 19 ms
+2026-12-03T09:14:43.039Z INFO  [install] linked search-format@2.20.1 from store in 11 ms
+2026-12-03T09:14:43.077Z INFO  [install] linked wishlist-model@7.24.5 from store in 35 ms
+2026-12-03T09:14:43.092Z INFO  [install] linked search-filters@2.0.0 from store in 28 ms
+2026-12-03T09:14:43.493Z INFO  [install] linked account-layout@0.22.7 from store in 32 ms
+2026-12-03T09:14:43.887Z INFO  [install] linked catalog-totals@0.22.0 from store in 25 ms
+2026-12-03T09:14:43.974Z INFO  [install] linked gift-state@3.20.3 from store in 22 ms
+2026-12-03T09:14:44.234Z INFO  [install] linked checkout-view@2.24.8 from store in 16 ms
+2026-12-03T09:14:44.354Z INFO  [install] linked shipping-routes@0.27.7 from store in 21 ms
+2026-12-03T09:14:44.754Z INFO  [install] linked shipping-totals@9.28.5 from store in 38 ms
+2026-12-03T09:14:45.179Z INFO  [install] linked catalog-client@4.20.1 from store in 7 ms
+2026-12-03T09:14:45.537Z INFO  [install] linked shipping-hooks@0.7.6 from store in 13 ms
+2026-12-03T09:14:46.000Z INFO  [install] linked orders-client@0.1.1 from store in 1 ms
+2026-12-03T09:14:46.502Z INFO  [install] linked catalog-form@0.3.4 from store in 27 ms
+2026-12-03T09:14:46.517Z INFO  [install] linked shipping-form@2.2.4 from store in 24 ms
+2026-12-03T09:14:47.138Z INFO  [install] linked wishlist-model@8.30.5 from store in 20 ms
+2026-12-03T09:14:47.656Z INFO  [install] linked gift-form@1.17.6 from store in 15 ms
+2026-12-03T09:14:47.922Z INFO  [install] linked gift-hooks@5.23.2 from store in 16 ms
+2026-12-03T09:14:48.295Z INFO  [install] linked cart-layout@2.25.4 from store in 24 ms
+2026-12-03T09:14:48.694Z INFO  [install] linked account-model@4.8.7 from store in 22 ms
+2026-12-03T09:14:48.880Z INFO  [install] linked returns-labels@1.15.3 from store in 14 ms
+2026-12-03T09:14:49.042Z INFO  [install] linked orders-layout@3.18.4 from store in 5 ms
+2026-12-03T09:14:49.543Z INFO  [install] linked search-model@1.10.2 from store in 19 ms
+2026-12-03T09:14:49.654Z INFO  [install] linked checkout-totals@9.0.0 from store in 14 ms
+2026-12-03T09:14:49.799Z INFO  [install] linked gift-format@3.29.8 from store in 16 ms
+2026-12-03T09:14:49.945Z INFO  [install] linked wishlist-form@2.7.0 from store in 5 ms
+2026-12-03T09:14:50.564Z INFO  [install] linked search-format@3.7.3 from store in 38 ms
+2026-12-03T09:14:50.911Z INFO  [install] linked wishlist-client@6.29.3 from store in 27 ms
+2026-12-03T09:14:51.181Z INFO  [install] linked catalog-format@7.3.1 from store in 3 ms
+2026-12-03T09:14:51.498Z INFO  [install] linked reviews-layout@6.11.2 from store in 37 ms
+2026-12-03T09:14:51.801Z INFO  [install] linked search-client@5.18.8 from store in 38 ms
+2026-12-03T09:14:51.884Z INFO  [install] linked account-view@1.19.9 from store in 37 ms
+2026-12-03T09:14:52.431Z INFO  [install] linked store-index@4.7.6 from store in 23 ms
+2026-12-03T09:14:52.790Z INFO  [install] linked cart-format@0.6.6 from store in 28 ms
+2026-12-03T09:14:52.876Z INFO  [install] linked wishlist-model@7.8.7 from store in 38 ms
+2026-12-03T09:14:53.365Z INFO  [install] linked catalog-index@2.7.1 from store in 11 ms
+2026-12-03T09:14:53.924Z INFO  [install] linked shipping-index@1.5.8 from store in 5 ms
+2026-12-03T09:14:54.260Z INFO  [install] linked shipping-totals@9.7.0 from store in 3 ms
+2026-12-03T09:14:54.714Z INFO  [install] linked cart-index@0.20.9 from store in 26 ms
+2026-12-03T09:14:54.780Z INFO  [install] linked account-routes@3.14.2 from store in 16 ms
+2026-12-03T09:14:54.973Z INFO  [install] linked checkout-client@6.19.1 from store in 17 ms
+2026-12-03T09:14:55.313Z INFO  [install] linked account-index@1.24.7 from store in 7 ms
+2026-12-03T09:14:55.410Z INFO  [install] linked account-filters@6.21.4 from store in 4 ms
+2026-12-03T09:14:55.757Z INFO  [install] linked catalog-hooks@6.1.7 from store in 30 ms
+2026-12-03T09:14:56.254Z INFO  [install] linked account-model@2.8.6 from store in 38 ms
+2026-12-03T09:14:56.780Z INFO  [install] linked returns-view@2.7.3 from store in 23 ms
+2026-12-03T09:14:56.878Z INFO  [install] linked cart-form@2.17.1 from store in 3 ms
+2026-12-03T09:14:57.267Z INFO  [install] linked search-layout@9.27.8 from store in 30 ms
+2026-12-03T09:14:57.726Z INFO  [install] linked returns-totals@5.26.8 from store in 11 ms
+2026-12-03T09:14:58.178Z INFO  [install] linked checkout-totals@4.10.0 from store in 29 ms
+2026-12-03T09:14:58.692Z INFO  [install] linked catalog-hooks@9.23.1 from store in 15 ms
+2026-12-03T09:14:59.292Z INFO  [install] linked shipping-client@2.23.2 from store in 36 ms
+2026-12-03T09:14:59.687Z INFO  [install] linked shipping-model@6.21.1 from store in 12 ms
+2026-12-03T09:14:59.892Z INFO  [install] linked gift-hooks@3.10.8 from store in 23 ms
+2026-12-03T09:15:00.345Z INFO  [install] linked orders-format@4.16.4 from store in 35 ms
+2026-12-03T09:15:00.535Z INFO  [install] linked returns-format@7.26.0 from store in 37 ms
+2026-12-03T09:15:00.587Z INFO  [install] linked account-totals@7.5.7 from store in 9 ms
+2026-12-03T09:15:00.658Z INFO  [install] linked checkout-filters@5.15.8 from store in 13 ms
+2026-12-03T09:15:00.746Z INFO  [install] linked orders-routes@7.7.3 from store in 36 ms
+2026-12-03T09:15:01.122Z INFO  [install] linked account-state@1.28.4 from store in 3 ms
+2026-12-03T09:15:01.174Z INFO  [install] linked catalog-view@3.24.4 from store in 9 ms
+2026-12-03T09:15:01.414Z INFO  [install] linked orders-totals@2.5.9 from store in 11 ms
+2026-12-03T09:15:01.852Z INFO  [install] linked checkout-routes@5.24.6 from store in 13 ms
+2026-12-03T09:15:02.190Z INFO  [install] linked account-index@0.0.7 from store in 38 ms
+2026-12-03T09:15:02.334Z INFO  [install] linked gift-format@4.22.0 from store in 33 ms
+2026-12-03T09:15:02.519Z INFO  [install] linked cart-view@4.14.6 from store in 20 ms
+2026-12-03T09:15:02.751Z INFO  [install] linked checkout-hooks@7.29.5 from store in 30 ms
+2026-12-03T09:15:03.109Z INFO  [install] linked wishlist-routes@0.0.1 from store in 25 ms
+2026-12-03T09:15:03.162Z INFO  [install] linked store-hooks@4.16.7 from store in 14 ms
+2026-12-03T09:15:03.288Z INFO  [install] linked gift-view@4.27.9 from store in 37 ms
+2026-12-03T09:15:03.350Z INFO  [install] linked orders-filters@1.10.6 from store in 17 ms
+2026-12-03T09:15:03.970Z INFO  [install] linked reviews-labels@2.21.2 from store in 12 ms
+2026-12-03T09:15:04.069Z INFO  [install] linked catalog-labels@2.1.5 from store in 33 ms
+2026-12-03T09:15:04.251Z INFO  [install] linked cart-filters@0.14.3 from store in 36 ms
+2026-12-03T09:15:04.290Z INFO  [install] linked cart-layout@9.30.0 from store in 9 ms
+2026-12-03T09:15:04.444Z INFO  [install] linked search-state@4.9.6 from store in 34 ms
+2026-12-03T09:15:05.062Z INFO  [install] linked returns-hooks@7.24.4 from store in 30 ms
+2026-12-03T09:15:05.419Z INFO  [install] linked returns-queries@3.5.5 from store in 2 ms
+2026-12-03T09:15:05.896Z INFO  [install] linked shipping-format@8.18.5 from store in 28 ms
+2026-12-03T09:15:06.457Z INFO  [install] linked returns-client@6.1.7 from store in 12 ms
+2026-12-03T09:15:06.753Z INFO  [install] linked shipping-form@7.14.8 from store in 19 ms
+2026-12-03T09:15:07.065Z INFO  [install] linked search-state@4.12.2 from store in 30 ms
+2026-12-03T09:15:07.091Z INFO  [install] linked checkout-model@8.25.5 from store in 2 ms
+2026-12-03T09:15:07.717Z INFO  [install] linked returns-layout@0.21.0 from store in 5 ms
+2026-12-03T09:15:08.297Z INFO  [install] linked shipping-filters@4.30.8 from store in 26 ms
+2026-12-03T09:15:08.926Z INFO  [install] linked orders-layout@3.24.9 from store in 1 ms
+2026-12-03T09:15:09.483Z INFO  [install] linked account-index@9.15.0 from store in 21 ms
+2026-12-03T09:15:10.110Z INFO  [install] linked shipping-model@3.21.7 from store in 28 ms
+2026-12-03T09:15:10.469Z INFO  [install] linked orders-client@3.24.6 from store in 11 ms
+2026-12-03T09:15:10.669Z INFO  [install] linked store-filters@2.2.3 from store in 31 ms
+2026-12-03T09:15:10.967Z INFO  [install] linked account-state@9.8.4 from store in 9 ms
+2026-12-03T09:15:11.151Z INFO  [install] linked gift-hooks@5.22.1 from store in 29 ms
+2026-12-03T09:15:11.690Z INFO  [install] linked gift-queries@4.8.3 from store in 40 ms
+2026-12-03T09:15:12.227Z INFO  [codegen] schema/cart-layout.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:12.533Z INFO  [codegen] schema/orders-queries.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:12.641Z INFO  [codegen] schema/orders-routes.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:13.183Z INFO  [codegen] schema/shipping-state.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:13.550Z INFO  [codegen] schema/catalog-state.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:13.874Z INFO  [codegen] schema/search-state.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:14.011Z INFO  [codegen] schema/checkout-format.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:14.264Z INFO  [codegen] schema/store-form.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:14.465Z INFO  [codegen] schema/cart-routes.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:14.522Z INFO  [codegen] schema/store-layout.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:14.537Z INFO  [codegen] schema/store-totals.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:15.064Z INFO  [codegen] schema/account-format.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:15.193Z INFO  [codegen] schema/shipping-hooks.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:15.208Z INFO  [codegen] schema/shipping-routes.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:15.225Z INFO  [codegen] schema/shipping-index.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:15.764Z INFO  [codegen] schema/gift-hooks.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:16.052Z INFO  [codegen] schema/store-client.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:16.372Z INFO  [codegen] schema/checkout-format.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:17.008Z INFO  [codegen] schema/catalog-format.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:17.437Z INFO  [codegen] schema/gift-layout.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:17.766Z INFO  [codegen] schema/reviews-format.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:17.952Z INFO  [codegen] schema/checkout-hooks.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:18.588Z INFO  [codegen] schema/checkout-routes.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:18.830Z INFO  [codegen] schema/store-state.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:19.299Z INFO  [codegen] schema/search-filters.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:19.834Z INFO  [codegen] schema/orders-layout.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:20.132Z INFO  [codegen] schema/account-layout.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:20.582Z INFO  [codegen] schema/cart-layout.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:20.760Z INFO  [codegen] schema/cart-model.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:21.012Z INFO  [codegen] schema/discount.graphql: field Discount.amount is now String, was Int; rewrote src/gen/discount.ts
+2026-12-03T09:15:21.148Z INFO  [codegen] schema/reviews-model.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:21.160Z INFO  [codegen] schema/reviews-model.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:21.673Z INFO  [codegen] schema/account-labels.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:21.947Z INFO  [codegen] schema/checkout-totals.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:22.168Z INFO  [codegen] schema/cart-filters.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:22.531Z INFO  [codegen] schema/reviews-form.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:23.052Z INFO  [codegen] schema/store-state.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:23.640Z INFO  [codegen] schema/cart-hooks.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:23.745Z INFO  [codegen] schema/checkout-client.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:24.105Z INFO  [codegen] schema/wishlist-queries.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:24.121Z INFO  [codegen] schema/catalog-filters.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:24.521Z INFO  [codegen] schema/account-filters.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:24.627Z INFO  [codegen] schema/account-index.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:25.090Z INFO  [codegen] schema/returns-routes.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:25.504Z INFO  [codegen] schema/checkout-routes.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:25.729Z INFO  [codegen] schema/reviews-client.graphql: unchanged, kept src/gen output
+2026-12-03T09:15:26.088Z WARN  [lint] src/returns/labels.ts:167:50 prefer-const, not blocking
+2026-12-03T09:15:26.284Z INFO  [lint] src/gift/view.ts clean in 12 ms
+2026-12-03T09:15:26.420Z WARN  [lint] src/gift/format.ts:60:59 prefer-const, not blocking
+2026-12-03T09:15:26.476Z INFO  [lint] src/gift/model.ts clean in 39 ms
+2026-12-03T09:15:26.635Z INFO  [lint] src/checkout/hooks.ts clean in 9 ms
+2026-12-03T09:15:26.984Z INFO  [lint] src/reviews/form.ts clean in 38 ms
+2026-12-03T09:15:27.152Z INFO  [lint] src/account/index.ts clean in 13 ms
+2026-12-03T09:15:27.532Z INFO  [lint] src/gift/view.ts clean in 2 ms
+2026-12-03T09:15:27.822Z INFO  [lint] src/search/routes.ts clean in 13 ms
+2026-12-03T09:15:28.304Z INFO  [lint] src/reviews/view.ts clean in 9 ms
+2026-12-03T09:15:28.936Z INFO  [lint] src/shipping/view.ts clean in 38 ms
+2026-12-03T09:15:29.273Z INFO  [lint] src/catalog/filters.ts clean in 32 ms
+2026-12-03T09:15:29.340Z INFO  [lint] src/catalog/routes.ts clean in 48 ms
+2026-12-03T09:15:29.802Z INFO  [lint] src/reviews/view.ts clean in 33 ms
+2026-12-03T09:15:30.045Z INFO  [lint] src/checkout/index.ts clean in 16 ms
+2026-12-03T09:15:30.277Z INFO  [lint] src/store/queries.ts clean in 32 ms
+2026-12-03T09:15:30.701Z INFO  [lint] src/returns/hooks.ts clean in 14 ms
+2026-12-03T09:15:31.180Z INFO  [lint] src/shipping/totals.ts clean in 37 ms
+2026-12-03T09:15:31.599Z INFO  [lint] src/catalog/index.ts clean in 33 ms
+2026-12-03T09:15:32.009Z INFO  [lint] src/shipping/totals.ts clean in 25 ms
+2026-12-03T09:15:32.365Z INFO  [lint] src/reviews/hooks.ts clean in 16 ms
+2026-12-03T09:15:32.612Z WARN  [lint] src/checkout/format.ts:100:3 prefer-const, not blocking
+2026-12-03T09:15:32.902Z INFO  [lint] src/checkout/view.ts clean in 30 ms
+2026-12-03T09:15:33.465Z INFO  [lint] src/orders/filters.ts clean in 31 ms
+2026-12-03T09:15:33.737Z INFO  [lint] src/cart/routes.ts clean in 4 ms
+2026-12-03T09:15:34.329Z WARN  [lint] src/cart/filters.ts:178:40 prefer-const, not blocking
+2026-12-03T09:15:34.886Z INFO  [lint] src/search/layout.ts clean in 28 ms
+2026-12-03T09:15:35.236Z INFO  [lint] src/shipping/hooks.ts clean in 16 ms
+2026-12-03T09:15:35.851Z INFO  [lint] src/gift/index.ts clean in 4 ms
+2026-12-03T09:15:36.096Z WARN  [lint] src/account/layout.ts:186:20 prefer-const, not blocking
+2026-12-03T09:15:36.659Z WARN  [lint] src/store/filters.ts:212:45 prefer-const, not blocking
+2026-12-03T09:15:37.206Z INFO  [lint] src/checkout/filters.ts clean in 25 ms
+2026-12-03T09:15:37.820Z INFO  [lint] src/shipping/model.ts clean in 32 ms
+2026-12-03T09:15:38.006Z INFO  [lint] src/orders/view.ts clean in 41 ms
+2026-12-03T09:15:38.394Z INFO  [lint] src/search/format.ts clean in 31 ms
+2026-12-03T09:15:38.490Z INFO  [lint] src/store/index.ts clean in 14 ms
+2026-12-03T09:15:38.828Z INFO  [lint] src/catalog/filters.ts clean in 31 ms
+2026-12-03T09:15:39.278Z INFO  [lint] src/checkout/model.ts clean in 29 ms
+2026-12-03T09:15:39.511Z INFO  [lint] src/orders/queries.ts clean in 9 ms
+2026-12-03T09:15:40.045Z INFO  [lint] src/returns/layout.ts clean in 6 ms
+2026-12-03T09:15:40.632Z INFO  [lint] src/orders/hooks.ts clean in 20 ms
+2026-12-03T09:15:40.888Z INFO  [lint] src/returns/client.ts clean in 29 ms
+2026-12-03T09:15:40.960Z INFO  [lint] src/orders/filters.ts clean in 40 ms
+2026-12-03T09:15:41.446Z INFO  [lint] src/returns/hooks.ts clean in 33 ms
+2026-12-03T09:15:41.496Z INFO  [lint] src/shipping/totals.ts clean in 15 ms
+2026-12-03T09:15:42.069Z INFO  [lint] src/reviews/hooks.ts clean in 31 ms
+2026-12-03T09:15:42.481Z INFO  [lint] src/orders/hooks.ts clean in 26 ms
+2026-12-03T09:15:42.948Z INFO  [lint] src/search/queries.ts clean in 12 ms
+2026-12-03T09:15:43.175Z INFO  [lint] src/checkout/format.ts clean in 23 ms
+2026-12-03T09:15:43.695Z INFO  [lint] src/checkout/totals.ts clean in 46 ms
+2026-12-03T09:15:43.893Z INFO  [lint] src/returns/labels.ts clean in 25 ms
+2026-12-03T09:15:44.292Z INFO  [lint] src/gift/view.ts clean in 32 ms
+2026-12-03T09:15:44.360Z INFO  [lint] src/returns/state.ts clean in 44 ms
+2026-12-03T09:15:44.908Z INFO  [lint] src/reviews/filters.ts clean in 12 ms
+2026-12-03T09:15:45.358Z INFO  [lint] src/catalog/queries.ts clean in 5 ms
+2026-12-03T09:15:45.512Z INFO  [lint] src/checkout/format.ts clean in 16 ms
+2026-12-03T09:15:46.032Z INFO  [lint] src/shipping/layout.ts clean in 47 ms
+2026-12-03T09:15:46.160Z INFO  [lint] src/wishlist/view.ts clean in 40 ms
+2026-12-03T09:15:46.522Z INFO  [lint] src/account/view.ts clean in 8 ms
+2026-12-03T09:15:46.859Z INFO  [lint] src/search/state.ts clean in 40 ms
+2026-12-03T09:15:47.145Z INFO  [lint] src/gift/totals.ts clean in 28 ms
+2026-12-03T09:15:47.691Z INFO  [lint] src/search/model.ts clean in 45 ms
+2026-12-03T09:15:47.937Z INFO  [lint] src/account/index.ts clean in 37 ms
+2026-12-03T09:15:48.337Z INFO  [lint] src/gift/index.ts clean in 32 ms
+2026-12-03T09:15:48.759Z INFO  [lint] src/store/labels.ts clean in 43 ms
+2026-12-03T09:15:49.009Z INFO  [lint] src/checkout/labels.ts clean in 4 ms
+2026-12-03T09:15:49.520Z INFO  [lint] src/shipping/hooks.ts clean in 14 ms
+2026-12-03T09:15:49.630Z INFO  [lint] src/search/labels.ts clean in 23 ms
+2026-12-03T09:15:49.864Z INFO  [lint] src/orders/hooks.ts clean in 12 ms
+2026-12-03T09:15:49.941Z INFO  [lint] src/orders/view.ts clean in 39 ms
+2026-12-03T09:15:50.178Z INFO  [lint] src/search/hooks.ts clean in 26 ms
+2026-12-03T09:15:50.493Z INFO  [lint] src/reviews/hooks.ts clean in 16 ms
+2026-12-03T09:15:50.890Z INFO  [lint] src/reviews/layout.ts clean in 16 ms
+2026-12-03T09:15:51.125Z INFO  [lint] src/gift/form.ts clean in 18 ms
+2026-12-03T09:15:51.347Z INFO  [lint] src/shipping/index.ts clean in 46 ms
+2026-12-03T09:15:51.749Z INFO  [lint] src/shipping/form.ts clean in 10 ms
+2026-12-03T09:15:51.822Z INFO  [lint] src/orders/layout.ts clean in 24 ms
+2026-12-03T09:15:52.241Z INFO  [lint] src/checkout/view.ts clean in 17 ms
+2026-12-03T09:15:52.338Z INFO  [lint] src/shipping/state.ts clean in 47 ms
+2026-12-03T09:15:52.626Z INFO  [lint] src/gift/hooks.ts clean in 30 ms
+2026-12-03T09:15:53.110Z WARN  [lint] src/catalog/format.ts:86:15 prefer-const, not blocking
+2026-12-03T09:15:53.561Z INFO  [lint] src/wishlist/model.ts clean in 39 ms
+2026-12-03T09:15:53.987Z INFO  [lint] src/returns/index.ts clean in 38 ms
+2026-12-03T09:15:54.192Z INFO  [lint] src/reviews/model.ts clean in 28 ms
+2026-12-03T09:15:54.713Z INFO  [lint] src/account/filters.ts clean in 43 ms
+2026-12-03T09:15:55.224Z INFO  [lint] src/reviews/index.ts clean in 20 ms
+2026-12-03T09:15:55.493Z INFO  [lint] src/catalog/format.ts clean in 28 ms
+2026-12-03T09:15:55.966Z INFO  [lint] src/shipping/filters.ts clean in 26 ms
+2026-12-03T09:15:56.046Z WARN  [lint] src/reviews/client.ts:182:35 prefer-const, not blocking
+2026-12-03T09:15:56.234Z INFO  [lint] src/account/form.ts clean in 11 ms
+2026-12-03T09:15:56.489Z INFO  [lint] src/reviews/layout.ts clean in 17 ms
+2026-12-03T09:15:57.052Z INFO  [lint] src/reviews/hooks.ts clean in 11 ms
+2026-12-03T09:15:57.459Z INFO  [lint] src/account/labels.ts clean in 40 ms
+2026-12-03T09:15:57.624Z INFO  [lint] src/shipping/index.ts clean in 3 ms
+2026-12-03T09:15:58.005Z INFO  [lint] src/checkout/state.ts clean in 22 ms
+2026-12-03T09:15:58.571Z INFO  [lint] src/account/index.ts clean in 43 ms
+2026-12-03T09:15:58.789Z INFO  [lint] src/returns/hooks.ts clean in 8 ms
+2026-12-03T09:15:59.310Z INFO  [lint] src/catalog/index.ts clean in 31 ms
+2026-12-03T09:15:59.330Z WARN  [lint] src/checkout/routes.ts:60:34 prefer-const, not blocking
+2026-12-03T09:15:59.508Z WARN  [lint] src/search/queries.ts:127:2 prefer-const, not blocking
+2026-12-03T09:15:59.616Z INFO  [lint] src/wishlist/model.ts clean in 16 ms
+2026-12-03T09:16:00.093Z WARN  [lint] src/store/view.ts:66:1 prefer-const, not blocking
+2026-12-03T09:16:00.231Z INFO  [lint] src/shipping/state.ts clean in 37 ms
+2026-12-03T09:16:00.265Z INFO  [lint] src/catalog/index.ts clean in 5 ms
+2026-12-03T09:16:00.668Z INFO  [lint] src/orders/routes.ts clean in 31 ms
+2026-12-03T09:16:01.056Z INFO  [lint] src/gift/form.ts clean in 42 ms
+2026-12-03T09:16:01.195Z INFO  [lint] src/returns/routes.ts clean in 42 ms
+2026-12-03T09:16:01.653Z INFO  [lint] src/wishlist/format.ts clean in 35 ms
+2026-12-03T09:16:01.792Z INFO  [lint] src/orders/totals.ts clean in 24 ms
+2026-12-03T09:16:02.211Z WARN  [lint] src/orders/totals.ts:212:12 prefer-const, not blocking
+2026-12-03T09:16:02.626Z INFO  [lint] src/cart/layout.ts clean in 6 ms
+2026-12-03T09:16:03.224Z INFO  [lint] src/shipping/format.ts clean in 45 ms
+2026-12-03T09:16:03.288Z INFO  [lint] src/returns/model.ts clean in 41 ms
+2026-12-03T09:16:03.453Z INFO  [lint] src/returns/state.ts clean in 32 ms
+2026-12-03T09:16:03.559Z INFO  [lint] src/search/routes.ts clean in 47 ms
+2026-12-03T09:16:04.037Z INFO  [lint] src/gift/layout.ts clean in 33 ms
+2026-12-03T09:16:04.116Z INFO  [lint] src/shipping/filters.ts clean in 32 ms
+2026-12-03T09:16:04.476Z INFO  [lint] src/wishlist/client.ts clean in 30 ms
+2026-12-03T09:16:05.022Z INFO  [lint] src/checkout/index.ts clean in 13 ms
+2026-12-03T09:16:05.528Z INFO  [lint] src/checkout/filters.ts clean in 26 ms
+2026-12-03T09:16:05.884Z WARN  [lint] src/search/view.ts:231:24 prefer-const, not blocking
+2026-12-03T09:16:06.219Z INFO  [lint] src/checkout/format.ts clean in 39 ms
+2026-12-03T09:16:06.327Z INFO  [lint] src/orders/labels.ts clean in 13 ms
+2026-12-03T09:16:06.800Z INFO  [lint] src/returns/state.ts clean in 11 ms
+2026-12-03T09:16:07.045Z INFO  [lint] src/checkout/index.ts clean in 37 ms
+2026-12-03T09:16:07.176Z INFO  [lint] src/checkout/layout.ts clean in 34 ms
+2026-12-03T09:16:07.679Z INFO  [lint] src/returns/filters.ts clean in 14 ms
+2026-12-03T09:16:08.311Z INFO  [lint] src/reviews/queries.ts clean in 24 ms
+2026-12-03T09:16:08.791Z INFO  [lint] src/checkout/routes.ts clean in 13 ms
+2026-12-03T09:16:08.817Z WARN  [lint] src/store/client.ts:11:49 prefer-const, not blocking
+2026-12-03T09:16:08.921Z INFO  [lint] src/checkout/format.ts clean in 3 ms
+2026-12-03T09:16:09.129Z INFO  [lint] src/cart/layout.ts clean in 9 ms
+2026-12-03T09:16:09.347Z INFO  [lint] src/catalog/routes.ts clean in 17 ms
+2026-12-03T09:16:09.647Z INFO  [lint] src/returns/totals.ts clean in 11 ms
+2026-12-03T09:16:09.888Z INFO  [lint] src/cart/form.ts clean in 26 ms
+2026-12-03T09:16:10.060Z INFO  [lint] src/store/hooks.ts clean in 7 ms
+2026-12-03T09:16:10.679Z INFO  [lint] src/orders/form.ts clean in 21 ms
+2026-12-03T09:16:10.868Z INFO  [lint] src/account/layout.ts clean in 36 ms
+2026-12-03T09:16:11.406Z INFO  [lint] src/reviews/view.ts clean in 16 ms
+2026-12-03T09:16:11.831Z INFO  [lint] src/shipping/state.ts clean in 27 ms
+2026-12-03T09:16:12.049Z INFO  [lint] src/wishlist/format.ts clean in 8 ms
+2026-12-03T09:16:12.520Z INFO  [lint] src/catalog/labels.ts clean in 22 ms
+2026-12-03T09:16:13.156Z INFO  [lint] src/search/index.ts clean in 3 ms
+2026-12-03T09:16:13.691Z INFO  [lint] src/store/queries.ts clean in 26 ms
+2026-12-03T09:16:14.152Z INFO  [lint] src/search/index.ts clean in 21 ms
+2026-12-03T09:16:14.542Z INFO  [lint] src/wishlist/routes.ts clean in 44 ms
+2026-12-03T09:16:14.942Z INFO  [lint] src/returns/index.ts clean in 17 ms
+2026-12-03T09:16:14.974Z WARN  [lint] src/cart/queries.ts:65:38 prefer-const, not blocking
+2026-12-03T09:16:15.250Z INFO  [lint] src/gift/index.ts clean in 35 ms
+2026-12-03T09:16:15.880Z INFO  [lint] src/wishlist/labels.ts clean in 41 ms
+2026-12-03T09:16:16.452Z WARN  [lint] src/gift/queries.ts:175:23 prefer-const, not blocking
+2026-12-03T09:16:16.551Z INFO  [lint] src/store/totals.ts clean in 27 ms
+2026-12-03T09:16:17.106Z INFO  [lint] src/orders/form.ts clean in 29 ms
+2026-12-03T09:16:17.322Z INFO  [lint] src/catalog/model.ts clean in 20 ms
+2026-12-03T09:16:17.485Z INFO  [lint] src/search/queries.ts clean in 2 ms
+2026-12-03T09:16:17.999Z INFO  [lint] src/checkout/format.ts clean in 34 ms
+2026-12-03T09:16:18.176Z INFO  [lint] src/wishlist/format.ts clean in 14 ms
+2026-12-03T09:16:18.712Z INFO  [lint] src/shipping/form.ts clean in 38 ms
+2026-12-03T09:16:18.815Z INFO  [lint] src/orders/model.ts clean in 3 ms
+2026-12-03T09:16:19.061Z WARN  [lint] src/search/index.ts:45:9 prefer-const, not blocking
+2026-12-03T09:16:19.385Z INFO  [lint] src/search/routes.ts clean in 36 ms
+2026-12-03T09:16:19.829Z WARN  [lint] src/returns/filters.ts:171:54 prefer-const, not blocking
+2026-12-03T09:16:20.336Z WARN  [lint] src/catalog/format.ts:193:38 prefer-const, not blocking
+2026-12-03T09:16:20.587Z INFO  [lint] src/wishlist/queries.ts clean in 2 ms
+2026-12-03T09:16:20.742Z INFO  [lint] src/search/filters.ts clean in 27 ms
+2026-12-03T09:16:20.994Z INFO  [lint] src/checkout/model.ts clean in 48 ms
+2026-12-03T09:16:21.135Z INFO  [lint] src/gift/filters.ts clean in 47 ms
+2026-12-03T09:16:21.511Z INFO  [lint] src/reviews/format.ts clean in 35 ms
+2026-12-03T09:16:21.630Z INFO  [lint] src/gift/view.ts clean in 10 ms
+2026-12-03T09:16:21.961Z INFO  [lint] src/cart/client.ts clean in 11 ms
+2026-12-03T09:16:22.481Z INFO  [lint] src/reviews/state.ts clean in 34 ms
+2026-12-03T09:16:22.553Z INFO  [lint] src/checkout/model.ts clean in 21 ms
+2026-12-03T09:16:23.132Z INFO  [lint] src/account/hooks.ts clean in 40 ms
+2026-12-03T09:16:23.469Z INFO  [lint] src/wishlist/filters.ts clean in 4 ms
+2026-12-03T09:16:23.493Z INFO  [lint] src/wishlist/filters.ts clean in 23 ms
+2026-12-03T09:16:24.086Z INFO  [lint] src/account/routes.ts clean in 20 ms
+2026-12-03T09:16:24.218Z INFO  [lint] src/wishlist/routes.ts clean in 17 ms
+2026-12-03T09:16:24.277Z INFO  [lint] src/shipping/format.ts clean in 17 ms
+2026-12-03T09:16:24.300Z WARN  [lint] src/account/model.ts:215:36 prefer-const, not blocking
+2026-12-03T09:16:24.388Z INFO  [lint] src/shipping/client.ts clean in 41 ms
+2026-12-03T09:16:24.559Z INFO  [lint] src/cart/hooks.ts clean in 3 ms
+2026-12-03T09:16:24.661Z INFO  [lint] src/reviews/form.ts clean in 14 ms
+2026-12-03T09:16:25.175Z INFO  [lint] src/search/client.ts clean in 41 ms
+2026-12-03T09:16:25.197Z WARN  [lint] src/catalog/filters.ts:12:46 prefer-const, not blocking
+2026-12-03T09:16:25.630Z INFO  [lint] src/store/routes.ts clean in 29 ms
+2026-12-03T09:16:25.920Z INFO  [lint] src/cart/model.ts clean in 33 ms
+2026-12-03T09:16:26.125Z INFO  [lint] src/reviews/queries.ts clean in 14 ms
+2026-12-03T09:16:26.739Z INFO  [lint] src/catalog/routes.ts clean in 39 ms
+2026-12-03T09:16:26.820Z INFO  [lint] src/checkout/client.ts clean in 30 ms
+2026-12-03T09:16:27.416Z INFO  [lint] src/orders/routes.ts clean in 39 ms
+2026-12-03T09:16:27.932Z INFO  [lint] src/gift/filters.ts clean in 34 ms
+2026-12-03T09:16:28.362Z INFO  [lint] src/shipping/state.ts clean in 6 ms
+2026-12-03T09:16:28.551Z INFO  [lint] src/orders/hooks.ts clean in 48 ms
+2026-12-03T09:16:29.123Z INFO  [lint] src/reviews/view.ts clean in 21 ms
+2026-12-03T09:16:29.470Z INFO  [lint] src/wishlist/labels.ts clean in 40 ms
+2026-12-03T09:16:29.581Z INFO  [lint] src/wishlist/index.ts clean in 34 ms
+2026-12-03T09:16:29.872Z INFO  [lint] src/reviews/layout.ts clean in 13 ms
+2026-12-03T09:16:30.157Z INFO  [lint] src/gift/labels.ts clean in 12 ms
+2026-12-03T09:16:30.786Z INFO  [lint] src/reviews/model.ts clean in 48 ms
+2026-12-03T09:16:31.019Z INFO  [lint] src/orders/routes.ts clean in 6 ms
+2026-12-03T09:16:31.303Z INFO  [lint] src/reviews/view.ts clean in 17 ms
+2026-12-03T09:16:31.935Z WARN  [lint] src/cart/queries.ts:196:38 prefer-const, not blocking
+2026-12-03T09:16:32.195Z INFO  [lint] src/wishlist/format.ts clean in 40 ms
+2026-12-03T09:16:32.371Z INFO  [lint] src/cart/layout.ts clean in 10 ms
+2026-12-03T09:16:32.541Z INFO  [lint] src/checkout/index.ts clean in 35 ms
+2026-12-03T09:16:32.822Z INFO  [lint] src/returns/labels.ts clean in 23 ms
+2026-12-03T09:16:33.050Z INFO  [lint] src/wishlist/model.ts clean in 36 ms
+2026-12-03T09:16:33.295Z INFO  [lint] src/returns/client.ts clean in 33 ms
+2026-12-03T09:16:33.810Z INFO  [lint] src/account/form.ts clean in 15 ms
+2026-12-03T09:16:34.064Z INFO  [lint] src/returns/totals.ts clean in 44 ms
+2026-12-03T09:16:34.132Z INFO  [lint] src/catalog/state.ts clean in 7 ms
+2026-12-03T09:16:34.303Z INFO  [lint] src/orders/index.ts clean in 17 ms
+2026-12-03T09:16:34.908Z INFO  [lint] src/search/index.ts clean in 26 ms
+2026-12-03T09:16:35.528Z INFO  [lint] src/checkout/filters.ts clean in 25 ms
+2026-12-03T09:16:35.828Z INFO  [lint] src/search/view.ts clean in 35 ms
+2026-12-03T09:16:36.458Z INFO  [lint] src/shipping/queries.ts clean in 26 ms
+2026-12-03T09:16:36.729Z WARN  [lint] src/checkout/totals.ts:106:20 prefer-const, not blocking
+2026-12-03T09:16:37.231Z INFO  [lint] src/reviews/format.ts clean in 20 ms
+2026-12-03T09:16:37.728Z INFO  [lint] src/account/state.ts clean in 23 ms
+2026-12-03T09:16:37.787Z INFO  [lint] src/reviews/labels.ts clean in 46 ms
+2026-12-03T09:16:38.089Z INFO  [lint] src/shipping/index.ts clean in 26 ms
+2026-12-03T09:16:38.455Z INFO  [lint] src/account/labels.ts clean in 22 ms
+2026-12-03T09:16:38.818Z INFO  [lint] src/search/routes.ts clean in 40 ms
+2026-12-03T09:16:39.063Z WARN  [lint] src/wishlist/layout.ts:225:52 prefer-const, not blocking
+2026-12-03T09:16:39.092Z INFO  [lint] src/reviews/index.ts clean in 2 ms
+2026-12-03T09:16:39.584Z WARN  [lint] src/catalog/filters.ts:170:33 prefer-const, not blocking
+2026-12-03T09:16:39.759Z INFO  [lint] src/store/view.ts clean in 28 ms
+2026-12-03T09:16:40.295Z INFO  [lint] src/store/filters.ts clean in 33 ms
+2026-12-03T09:16:40.702Z INFO  [lint] src/store/state.ts clean in 11 ms
+2026-12-03T09:16:41.157Z INFO  [lint] src/cart/view.ts clean in 20 ms
+2026-12-03T09:16:41.747Z INFO  [lint] src/wishlist/layout.ts clean in 10 ms
+2026-12-03T09:16:41.979Z WARN  [lint] src/gift/format.ts:228:4 prefer-const, not blocking
+2026-12-03T09:16:42.185Z INFO  [lint] src/cart/client.ts clean in 18 ms
+2026-12-03T09:16:42.374Z WARN  [lint] src/shipping/routes.ts:240:34 prefer-const, not blocking
+2026-12-03T09:16:42.697Z INFO  [lint] src/gift/format.ts clean in 26 ms
+2026-12-03T09:16:43.326Z INFO  [lint] src/store/state.ts clean in 48 ms
+2026-12-03T09:16:43.949Z INFO  [lint] src/catalog/client.ts clean in 23 ms
+2026-12-03T09:16:44.465Z WARN  [lint] src/search/view.ts:96:25 prefer-const, not blocking
+2026-12-03T09:16:44.555Z INFO  [lint] src/search/index.ts clean in 48 ms
+2026-12-03T09:16:45.046Z INFO  [lint] src/orders/labels.ts clean in 9 ms
+2026-12-03T09:16:45.686Z INFO  [lint] src/shipping/index.ts clean in 30 ms
+2026-12-03T09:16:46.084Z INFO  [lint] src/store/model.ts clean in 6 ms
+2026-12-03T09:16:46.289Z INFO  [lint] src/reviews/totals.ts clean in 2 ms
+2026-12-03T09:16:46.544Z INFO  [lint] src/reviews/totals.ts clean in 19 ms
+2026-12-03T09:16:46.662Z WARN  [lint] src/search/layout.ts:68:14 prefer-const, not blocking
+2026-12-03T09:16:46.867Z INFO  [lint] src/returns/client.ts clean in 18 ms
+2026-12-03T09:16:47.057Z INFO  [lint] src/returns/index.ts clean in 9 ms
+2026-12-03T09:16:47.632Z INFO  [lint] src/catalog/model.ts clean in 26 ms
+2026-12-03T09:16:48.133Z INFO  [lint] src/catalog/hooks.ts clean in 46 ms
+2026-12-03T09:16:48.214Z INFO  [lint] src/returns/queries.ts clean in 39 ms
+2026-12-03T09:16:48.559Z INFO  [lint] src/catalog/queries.ts clean in 16 ms
+2026-12-03T09:16:48.826Z INFO  [lint] src/cart/hooks.ts clean in 27 ms
+2026-12-03T09:16:49.422Z INFO  [lint] src/store/labels.ts clean in 24 ms
+2026-12-03T09:16:49.545Z INFO  [lint] src/wishlist/view.ts clean in 32 ms
+2026-12-03T09:16:49.798Z WARN  [lint] src/cart/layout.ts:86:19 prefer-const, not blocking
+2026-12-03T09:16:50.105Z WARN  [lint] src/search/client.ts:33:58 prefer-const, not blocking
+2026-12-03T09:16:50.673Z INFO  [lint] src/cart/routes.ts clean in 36 ms
+2026-12-03T09:16:50.794Z INFO  [lint] src/account/totals.ts clean in 42 ms
+2026-12-03T09:16:51.277Z INFO  [lint] src/reviews/filters.ts clean in 40 ms
+2026-12-03T09:16:51.362Z INFO  [lint] src/wishlist/layout.ts clean in 23 ms
+2026-12-03T09:16:51.801Z INFO  [lint] src/checkout/totals.ts clean in 6 ms
+2026-12-03T09:16:52.192Z INFO  [lint] src/catalog/labels.ts clean in 43 ms
+2026-12-03T09:16:52.562Z INFO  [lint] src/wishlist/labels.ts clean in 23 ms
+2026-12-03T09:16:52.635Z INFO  [lint] src/wishlist/form.ts clean in 24 ms
+2026-12-03T09:16:52.679Z INFO  [lint] src/orders/queries.ts clean in 32 ms
+2026-12-03T09:16:53.106Z WARN  [lint] src/store/form.ts:14:51 prefer-const, not blocking
+2026-12-03T09:16:53.640Z INFO  [lint] src/cart/labels.ts clean in 41 ms
+2026-12-03T09:16:53.984Z INFO  [lint] src/orders/state.ts clean in 16 ms
+2026-12-03T09:16:54.521Z INFO  [lint] src/returns/totals.ts clean in 14 ms
+2026-12-03T09:16:54.968Z INFO  [lint] src/search/form.ts clean in 27 ms
+2026-12-03T09:16:55.217Z INFO  [lint] src/checkout/index.ts clean in 19 ms
+2026-12-03T09:16:55.802Z INFO  [lint] src/cart/form.ts clean in 10 ms
+2026-12-03T09:16:56.212Z INFO  [lint] src/shipping/client.ts clean in 32 ms
+2026-12-03T09:16:56.355Z INFO  [lint] src/reviews/index.ts clean in 42 ms
+2026-12-03T09:16:56.502Z WARN  [lint] src/wishlist/hooks.ts:235:49 prefer-const, not blocking
+2026-12-03T09:16:57.051Z INFO  [lint] src/orders/routes.ts clean in 8 ms
+2026-12-03T09:16:57.666Z INFO  [lint] src/cart/client.ts clean in 46 ms
+2026-12-03T09:16:57.895Z INFO  [lint] src/shipping/labels.ts clean in 9 ms
+2026-12-03T09:16:58.150Z INFO  [lint] src/reviews/format.ts clean in 46 ms
+2026-12-03T09:16:58.186Z INFO  [lint] src/gift/hooks.ts clean in 26 ms
+2026-12-03T09:16:58.758Z INFO  [lint] src/gift/client.ts clean in 14 ms
+2026-12-03T09:16:59.304Z INFO  [lint] src/wishlist/queries.ts clean in 39 ms
+2026-12-03T09:16:59.792Z INFO  [lint] src/search/format.ts clean in 37 ms
+2026-12-03T09:17:00.301Z INFO  [lint] src/orders/totals.ts clean in 8 ms
+2026-12-03T09:17:00.573Z INFO  [lint] src/wishlist/filters.ts clean in 28 ms
+2026-12-03T09:17:00.740Z INFO  [lint] src/gift/index.ts clean in 40 ms
+2026-12-03T09:17:00.755Z WARN  [lint] src/account/format.ts:169:39 prefer-const, not blocking
+2026-12-03T09:17:00.886Z INFO  [lint] src/returns/view.ts clean in 27 ms
+2026-12-03T09:17:00.968Z WARN  [lint] src/cart/model.ts:150:43 prefer-const, not blocking
+2026-12-03T09:17:01.385Z INFO  [lint] src/returns/labels.ts clean in 31 ms
+2026-12-03T09:17:01.710Z INFO  [lint] src/search/labels.ts clean in 18 ms
+2026-12-03T09:17:01.884Z INFO  [lint] src/orders/filters.ts clean in 48 ms
+2026-12-03T09:17:02.255Z INFO  [lint] src/orders/routes.ts clean in 10 ms
+2026-12-03T09:17:02.388Z INFO  [lint] src/store/routes.ts clean in 13 ms
+2026-12-03T09:17:02.495Z INFO  [lint] src/returns/filters.ts clean in 9 ms
+2026-12-03T09:17:03.086Z INFO  [lint] src/returns/form.ts clean in 40 ms
+2026-12-03T09:17:03.389Z INFO  [lint] src/cart/client.ts clean in 44 ms
+2026-12-03T09:17:03.907Z INFO  [lint] src/catalog/layout.ts clean in 21 ms
+2026-12-03T09:17:04.437Z WARN  [lint] src/catalog/routes.ts:97:37 prefer-const, not blocking
+2026-12-03T09:17:04.495Z INFO  [lint] src/store/queries.ts clean in 30 ms
+2026-12-03T09:17:04.744Z INFO  [lint] src/cart/index.ts clean in 10 ms
+2026-12-03T09:17:05.199Z INFO  [lint] src/shipping/hooks.ts clean in 31 ms
+2026-12-03T09:17:05.590Z INFO  [lint] src/account/index.ts clean in 28 ms
+2026-12-03T09:17:05.776Z INFO  [lint] src/search/state.ts clean in 17 ms
+2026-12-03T09:17:06.100Z INFO  [lint] src/reviews/client.ts clean in 16 ms
+2026-12-03T09:17:06.117Z INFO  [lint] src/reviews/queries.ts clean in 2 ms
+2026-12-03T09:17:06.537Z INFO  [lint] src/checkout/filters.ts clean in 41 ms
+2026-12-03T09:17:06.971Z INFO  [lint] src/shipping/state.ts clean in 28 ms
+2026-12-03T09:17:07.478Z INFO  [lint] src/wishlist/hooks.ts clean in 21 ms
+2026-12-03T09:17:07.722Z INFO  [lint] src/reviews/filters.ts clean in 6 ms
+2026-12-03T09:17:07.863Z INFO  [lint] src/store/model.ts clean in 46 ms
+2026-12-03T09:17:08.437Z INFO  [lint] src/catalog/format.ts clean in 16 ms
+2026-12-03T09:17:08.900Z INFO  [lint] src/store/client.ts clean in 4 ms
+2026-12-03T09:17:09.175Z INFO  [lint] src/orders/totals.ts clean in 8 ms
+2026-12-03T09:17:09.419Z INFO  [lint] src/wishlist/totals.ts clean in 42 ms
+2026-12-03T09:17:09.431Z INFO  [lint] src/checkout/queries.ts clean in 11 ms
+2026-12-03T09:17:09.476Z INFO  [lint] src/returns/view.ts clean in 28 ms
+2026-12-03T09:17:09.958Z WARN  [lint] src/search/client.ts:10:40 prefer-const, not blocking
+2026-12-03T09:17:10.518Z INFO  [lint] src/reviews/format.ts clean in 9 ms
+2026-12-03T09:17:10.617Z INFO  [lint] src/catalog/client.ts clean in 47 ms
+2026-12-03T09:17:10.750Z INFO  [lint] src/catalog/client.ts clean in 10 ms
+2026-12-03T09:17:11.160Z INFO  [lint] src/cart/state.ts clean in 24 ms
+2026-12-03T09:17:11.417Z INFO  [lint] src/reviews/layout.ts clean in 5 ms
+2026-12-03T09:17:11.579Z INFO  [lint] src/store/form.ts clean in 12 ms
+2026-12-03T09:17:11.870Z WARN  [lint] src/shipping/state.ts:20:11 prefer-const, not blocking
+2026-12-03T09:17:12.350Z INFO  [lint] src/returns/index.ts clean in 42 ms
+2026-12-03T09:17:12.707Z INFO  [lint] src/cart/filters.ts clean in 20 ms
+2026-12-03T09:17:13.277Z INFO  [lint] src/gift/hooks.ts clean in 38 ms
+2026-12-03T09:17:13.812Z INFO  [lint] src/checkout/model.ts clean in 46 ms
+2026-12-03T09:17:14.387Z WARN  [lint] src/store/view.ts:136:27 prefer-const, not blocking
+2026-12-03T09:17:14.758Z INFO  [bundle] wrote dist/chunks/shipping-b6589fc6.js 81.3 kB
+2026-12-03T09:17:15.275Z INFO  [bundle] wrote dist/chunks/search-356a192b.js 20.0 kB
+2026-12-03T09:17:15.447Z INFO  [bundle] wrote dist/chunks/returns-da4b9237.js 20.6 kB
+2026-12-03T09:17:15.858Z INFO  [bundle] wrote dist/chunks/cart-77de68da.js 79.5 kB
+2026-12-03T09:17:15.971Z INFO  [bundle] wrote dist/chunks/search-1b645389.js 37.2 kB
+2026-12-03T09:17:16.556Z INFO  [bundle] wrote dist/chunks/search-ac3478d6.js 60.1 kB
+2026-12-03T09:17:16.810Z INFO  [bundle] wrote dist/chunks/reviews-c1dfd96e.js 2.8 kB
+2026-12-03T09:17:16.873Z INFO  [bundle] wrote dist/chunks/gift-902ba3cd.js 28.0 kB
+2026-12-03T09:17:17.431Z INFO  [bundle] wrote dist/chunks/gift-fe5dbbce.js 10.9 kB
+2026-12-03T09:17:17.734Z INFO  [bundle] wrote dist/chunks/returns-0ade7c2c.js 85.4 kB
+2026-12-03T09:17:18.002Z INFO  [bundle] wrote dist/chunks/store-b1d57811.js 69.2 kB
+2026-12-03T09:17:18.600Z INFO  [bundle] wrote dist/chunks/returns-17ba0791.js 9.9 kB
+2026-12-03T09:17:19.207Z INFO  [bundle] wrote dist/chunks/store-7b52009b.js 27.7 kB
+2026-12-03T09:17:19.581Z INFO  [bundle] wrote dist/chunks/gift-bd307a3e.js 17.4 kB
+2026-12-03T09:17:19.873Z INFO  [bundle] wrote dist/chunks/orders-fa35e192.js 11.3 kB
+2026-12-03T09:17:20.230Z INFO  [bundle] wrote dist/chunks/cart-f1abd670.js 8.9 kB
+2026-12-03T09:17:20.244Z INFO  [bundle] wrote dist/chunks/gift-1574bddb.js 49.6 kB
+2026-12-03T09:17:20.668Z INFO  [bundle] wrote dist/chunks/gift-0716d970.js 24.6 kB
+2026-12-03T09:17:20.827Z INFO  [bundle] wrote dist/chunks/shipping-9e6a55b6.js 64.0 kB
+2026-12-03T09:17:21.436Z INFO  [bundle] wrote dist/chunks/checkout-b3f0c7f6.js 30.9 kB
+2026-12-03T09:17:21.865Z INFO  [bundle] wrote dist/chunks/gift-91032ad7.js 64.2 kB
+2026-12-03T09:17:22.413Z INFO  [bundle] wrote dist/chunks/search-472b07b9.js 35.7 kB
+2026-12-03T09:17:22.727Z INFO  [bundle] wrote dist/chunks/catalog-12c6fc06.js 32.2 kB
+2026-12-03T09:17:23.347Z INFO  [bundle] wrote dist/chunks/reviews-d435a6cd.js 71.1 kB
+2026-12-03T09:17:23.610Z INFO  [bundle] wrote dist/chunks/orders-4d134bc0.js 7.8 kB
+2026-12-03T09:17:24.215Z INFO  [bundle] wrote dist/chunks/account-f6e1126c.js 83.3 kB
+2026-12-03T09:17:24.365Z INFO  [bundle] wrote dist/chunks/shipping-887309d0.js 76.5 kB
+2026-12-03T09:17:24.999Z INFO  [bundle] wrote dist/chunks/account-bc33ea4e.js 65.9 kB
+2026-12-03T09:17:25.025Z INFO  [bundle] wrote dist/chunks/search-0a57cb53.js 86.1 kB
+2026-12-03T09:17:25.648Z INFO  [bundle] wrote dist/chunks/gift-7719a1c7.js 24.7 kB
+2026-12-03T09:17:25.727Z INFO  [bundle] wrote dist/chunks/account-22d200f8.js 3.4 kB
+2026-12-03T09:17:26.297Z INFO  [bundle] wrote dist/chunks/orders-63266754.js 74.1 kB
+2026-12-03T09:17:26.596Z INFO  [bundle] wrote dist/chunks/cart-cb4e5208.js 72.1 kB
+2026-12-03T09:17:26.687Z INFO  [bundle] wrote dist/chunks/cart-b6692ea5.js 44.2 kB
+2026-12-03T09:17:26.751Z INFO  [bundle] wrote dist/chunks/checkout-f1f836cb.js 78.1 kB
+2026-12-03T09:17:26.903Z INFO  [bundle] wrote dist/chunks/store-972a67c4.js 78.2 kB
+2026-12-03T09:17:27.534Z INFO  [bundle] wrote dist/chunks/gift-fc074d50.js 19.7 kB
+2026-12-03T09:17:28.167Z INFO  [bundle] wrote dist/chunks/reviews-cb7a1d77.js 61.6 kB
+2026-12-03T09:17:28.306Z INFO  [bundle] wrote dist/chunks/shipping-5b384ce3.js 10.9 kB
+2026-12-03T09:17:28.539Z INFO  [bundle] wrote dist/chunks/account-ca3512f4.js 2.8 kB
+2026-12-03T09:17:28.553Z INFO  [bundle] wrote dist/chunks/returns-af3e1334.js 43.3 kB
+2026-12-03T09:17:28.889Z INFO  [bundle] wrote dist/chunks/returns-761f22b2.js 69.8 kB
+2026-12-03T09:17:29.366Z INFO  [bundle] wrote dist/chunks/store-92cfceb3.js 26.9 kB
+2026-12-03T09:17:29.411Z INFO  [bundle] wrote dist/chunks/shipping-0286dd55.js 42.1 kB
+2026-12-03T09:17:29.903Z INFO  [bundle] wrote dist/chunks/search-98fbc42f.js 6.8 kB
+2026-12-03T09:17:30.423Z INFO  [bundle] wrote dist/chunks/shipping-fb644351.js 30.1 kB
+2026-12-03T09:17:30.699Z INFO  [bundle] wrote dist/chunks/shipping-fe2ef495.js 57.9 kB
+2026-12-03T09:17:30.986Z INFO  [bundle] wrote dist/chunks/wishlist-827bfc45.js 35.0 kB
+2026-12-03T09:17:31.558Z INFO  [bundle] wrote dist/chunks/catalog-64e095fe.js 65.0 kB
+2026-12-03T09:17:32.054Z INFO  [bundle] wrote dist/chunks/shipping-2e01e174.js 32.5 kB
+2026-12-03T09:17:32.476Z INFO  [bundle] wrote dist/chunks/reviews-e1822db4.js 52.9 kB
+2026-12-03T09:17:32.528Z INFO  [bundle] wrote dist/chunks/wishlist-b7eb6c68.js 88.5 kB
+2026-12-03T09:17:32.753Z INFO  [bundle] wrote dist/chunks/store-a9334987.js 30.3 kB
+2026-12-03T09:17:33.259Z INFO  [bundle] wrote dist/chunks/search-c5b76da3.js 89.8 kB
+2026-12-03T09:17:33.445Z INFO  [bundle] wrote dist/chunks/store-80e28a51.js 84.3 kB
+2026-12-03T09:17:33.947Z INFO  [bundle] wrote dist/chunks/wishlist-8effee40.js 73.9 kB
+2026-12-03T09:17:34.501Z INFO  [bundle] wrote dist/chunks/cart-54ceb912.js 12.8 kB
+2026-12-03T09:17:35.016Z INFO  [bundle] wrote dist/chunks/orders-9109c85a.js 50.3 kB
+2026-12-03T09:17:35.240Z INFO  [bundle] wrote dist/chunks/search-667be543.js 77.5 kB
+2026-12-03T09:17:35.843Z INFO  [bundle] wrote dist/chunks/checkout-5a5b0f9b.js 46.2 kB
+2026-12-03T09:17:35.877Z INFO  [bundle] wrote dist/chunks/store-e6c3dd63.js 22.2 kB
+2026-12-03T09:17:35.911Z INFO  [bundle] wrote dist/chunks/orders-6c1e671f.js 37.0 kB
+2026-12-03T09:17:36.183Z INFO  [bundle] wrote dist/chunks/search-511a418e.js 36.0 kB
+2026-12-03T09:17:36.642Z INFO  [bundle] wrote dist/chunks/checkout-a17554a0.js 3.3 kB
+2026-12-03T09:17:37.229Z INFO  [bundle] wrote dist/chunks/cart-c66c6517.js 17.2 kB
+2026-12-03T09:17:37.299Z INFO  [bundle] wrote dist/chunks/account-2a459380.js 30.7 kB
+2026-12-03T09:17:37.362Z INFO  [bundle] wrote dist/chunks/cart-59129aac.js 27.9 kB
+2026-12-03T09:17:37.657Z INFO  [bundle] wrote dist/chunks/returns-4d89d294.js 17.5 kB
+2026-12-03T09:17:37.921Z INFO  [bundle] wrote dist/chunks/cart-b4c96d80.js 37.8 kB
+2026-12-03T09:17:38.206Z INFO  [bundle] wrote dist/chunks/gift-a72b2006.js 16.6 kB
+2026-12-03T09:17:38.532Z INFO  [bundle] wrote dist/chunks/gift-b7103ca2.js 80.7 kB
+2026-12-03T09:17:38.601Z INFO  [bundle] wrote dist/chunks/search-d02560dd.js 12.1 kB
+2026-12-03T09:17:39.080Z INFO  [bundle] wrote dist/chunks/catalog-c097638f.js 27.5 kB
+2026-12-03T09:17:39.173Z INFO  [bundle] wrote dist/chunks/gift-35e995c1.js 74.6 kB
+2026-12-03T09:17:39.535Z INFO  [bundle] wrote dist/chunks/wishlist-1f1362ea.js 60.5 kB
+2026-12-03T09:17:39.582Z INFO  [bundle] wrote dist/chunks/reviews-450ddec8.js 72.7 kB
+2026-12-03T09:17:39.636Z INFO  [bundle] wrote dist/chunks/gift-d54ad009.js 46.3 kB
+2026-12-03T09:17:40.064Z INFO  [bundle] wrote dist/worker.js 412.7 kB, 121.3 kB compressed
+2026-12-03T09:17:40.326Z INFO  [bundle] wrote dist/chunks/reviews-eb4ac303.js 7.6 kB
+2026-12-03T09:17:40.345Z INFO  [bundle] wrote dist/chunks/store-b74f5ee9.js 60.3 kB
+2026-12-03T09:17:40.674Z INFO  [bundle] wrote dist/chunks/store-b888b298.js 38.7 kB
+2026-12-03T09:17:40.991Z INFO  [bundle] wrote dist/chunks/checkout-1d513c0b.js 2.1 kB
+2026-12-03T09:17:41.435Z INFO  [bundle] wrote dist/chunks/account-76546f9a.js 10.5 kB
+2026-12-03T09:17:41.598Z INFO  [bundle] wrote dist/chunks/account-7d7116e2.js 42.1 kB
+2026-12-03T09:17:41.927Z INFO  [bundle] wrote dist/chunks/shipping-be461a0c.js 72.6 kB
+2026-12-03T09:17:41.951Z INFO  [bundle] wrote dist/chunks/gift-1352246e.js 8.4 kB
+2026-12-03T09:17:42.046Z INFO  [bundle] wrote dist/chunks/account-3c26dffc.js 35.8 kB
+2026-12-03T09:17:42.277Z INFO  [bundle] wrote dist/chunks/cart-e62d7f1e.js 42.5 kB
+2026-12-03T09:17:42.713Z INFO  [bundle] wrote dist/chunks/gift-b37f6ddc.js 35.0 kB
+2026-12-03T09:17:43.089Z INFO  [bundle] wrote dist/chunks/reviews-16b06bd9.js 69.0 kB
+2026-12-03T09:17:43.133Z INFO  [bundle] wrote dist/chunks/account-2d0c8af8.js 79.1 kB
+2026-12-03T09:17:43.390Z INFO  [bundle] wrote dist/chunks/gift-4cd66dfa.js 84.4 kB
+2026-12-03T09:17:43.829Z INFO  [bundle] wrote dist/chunks/shipping-8ee51caa.js 63.9 kB
+2026-12-03T09:17:44.446Z INFO  [bundle] wrote dist/chunks/gift-08a35293.js 75.6 kB
+2026-12-03T09:17:44.645Z INFO  [bundle] wrote dist/chunks/account-215bb47d.js 63.4 kB
+2026-12-03T09:17:45.150Z INFO  [bundle] wrote dist/chunks/reviews-8e63fd3e.js 41.7 kB
+2026-12-03T09:17:45.554Z INFO  [bundle] wrote dist/chunks/account-6fb84aed.js 66.1 kB
+2026-12-03T09:17:46.101Z INFO  [bundle] wrote dist/chunks/wishlist-812ed456.js 26.4 kB
+2026-12-03T09:17:46.312Z INFO  [bundle] wrote dist/chunks/returns-31bd9b9f.js 67.4 kB
+2026-12-03T09:17:46.680Z INFO  [bundle] wrote dist/chunks/shipping-9a79be61.js 83.0 kB
+2026-12-03T09:17:46.923Z INFO  [bundle] wrote dist/chunks/returns-310b86e0.js 81.1 kB
+2026-12-03T09:17:46.979Z INFO  [bundle] wrote dist/chunks/cart-dbc0f004.js 7.1 kB
+2026-12-03T09:17:47.445Z INFO  [bundle] wrote dist/chunks/cart-c8306ae1.js 31.5 kB
+2026-12-03T09:17:48.048Z INFO  [bundle] wrote dist/chunks/returns-934385f5.js 63.7 kB
+2026-12-03T09:17:48.656Z INFO  [bundle] wrote dist/chunks/orders-78a8efcb.js 38.2 kB
+2026-12-03T09:17:48.988Z INFO  [bundle] wrote dist/chunks/orders-e114c448.js 10.8 kB
+2026-12-03T09:17:49.572Z INFO  [bundle] wrote dist/chunks/catalog-7224f997.js 15.1 kB
+2026-12-03T09:17:49.638Z INFO  [bundle] wrote dist/chunks/store-524e05dc.js 25.4 kB
+2026-12-03T09:17:49.782Z INFO  [bundle] wrote dist/chunks/returns-17503a6b.js 65.2 kB
+2026-12-03T09:17:50.369Z INFO  [bundle] wrote dist/chunks/search-a1422e6a.js 33.9 kB
+2026-12-03T09:17:50.559Z INFO  [bundle] wrote dist/chunks/checkout-5e796e48.js 14.1 kB
+2026-12-03T09:17:51.111Z INFO  [bundle] wrote dist/chunks/orders-6216f8a7.js 21.2 kB
+2026-12-03T09:17:51.440Z INFO  [bundle] wrote dist/chunks/gift-601ca99d.js 65.0 kB
+2026-12-03T09:17:51.859Z INFO  [bundle] wrote dist/chunks/account-e993215b.js 53.2 kB
+2026-12-03T09:17:52.013Z INFO  [bundle] wrote dist/chunks/account-ecb7937d.js 78.6 kB
+2026-12-03T09:17:52.239Z INFO  [bundle] wrote dist/chunks/orders-efa6e44d.js 14.2 kB
+2026-12-03T09:17:52.741Z INFO  [bundle] wrote dist/chunks/checkout-683e725c.js 19.7 kB
+2026-12-03T09:17:53.008Z INFO  [bundle] wrote dist/chunks/search-d0e2dbb0.js 42.0 kB
+2026-12-03T09:17:53.559Z INFO  [bundle] wrote dist/chunks/search-12f0de3d.js 53.4 kB
+2026-12-03T09:17:53.741Z INFO  [bundle] wrote dist/chunks/store-a2e33d34.js 16.5 kB
+2026-12-03T09:17:54.220Z INFO  [typecheck] src/store/index.ts checked in 336 ms
+2026-12-03T09:17:54.378Z INFO  [typecheck] src/gift/layout.ts checked in 178 ms
+2026-12-03T09:17:54.495Z INFO  [typecheck] src/gift/layout.ts checked in 343 ms
+2026-12-03T09:17:55.092Z INFO  [typecheck] src/catalog/index.ts checked in 198 ms
+2026-12-03T09:17:55.519Z INFO  [typecheck] src/catalog/labels.ts checked in 145 ms
+2026-12-03T09:17:55.716Z WARN  [typecheck] src/catalog/routes.ts took 1100 ms, above the 800 ms budget
+2026-12-03T09:17:56.304Z INFO  [typecheck] src/search/routes.ts checked in 4 ms
+2026-12-03T09:17:56.735Z INFO  [typecheck] src/account/labels.ts checked in 306 ms
+2026-12-03T09:17:56.927Z INFO  [typecheck] src/gift/form.ts checked in 61 ms
+2026-12-03T09:17:57.460Z INFO  [typecheck] src/gift/queries.ts checked in 393 ms
+2026-12-03T09:17:57.497Z INFO  [typecheck] src/shipping/form.ts checked in 173 ms
+2026-12-03T09:17:57.979Z INFO  [typecheck] src/gift/view.ts checked in 400 ms
+2026-12-03T09:17:58.413Z INFO  [typecheck] src/cart/labels.ts checked in 406 ms
+2026-12-03T09:17:58.708Z INFO  [typecheck] src/checkout/queries.ts checked in 171 ms
+2026-12-03T09:17:58.816Z INFO  [typecheck] src/store/totals.ts checked in 301 ms
+2026-12-03T09:17:59.235Z INFO  [typecheck] src/checkout/model.ts checked in 202 ms
+2026-12-03T09:17:59.444Z INFO  [typecheck] src/reviews/form.ts checked in 363 ms
+2026-12-03T09:17:59.789Z INFO  [typecheck] src/wishlist/labels.ts checked in 315 ms
+2026-12-03T09:17:59.886Z INFO  [typecheck] src/returns/state.ts checked in 199 ms
+2026-12-03T09:18:00.171Z INFO  [typecheck] src/store/form.ts checked in 249 ms
+2026-12-03T09:18:00.385Z INFO  [typecheck] src/search/hooks.ts checked in 57 ms
+2026-12-03T09:18:00.801Z INFO  [typecheck] src/wishlist/client.ts checked in 275 ms
+2026-12-03T09:18:00.819Z INFO  [typecheck] src/wishlist/routes.ts checked in 399 ms
+2026-12-03T09:18:01.271Z INFO  [typecheck] src/catalog/form.ts checked in 385 ms
+2026-12-03T09:18:01.334Z INFO  [typecheck] src/wishlist/queries.ts checked in 379 ms
+2026-12-03T09:18:01.480Z INFO  [typecheck] src/shipping/index.ts checked in 46 ms
+2026-12-03T09:18:02.045Z INFO  [typecheck] src/returns/form.ts checked in 292 ms
+2026-12-03T09:18:02.222Z INFO  [typecheck] src/returns/hooks.ts checked in 183 ms
+2026-12-03T09:18:02.641Z WARN  [typecheck] src/store/view.ts took 928 ms, above the 800 ms budget
+2026-12-03T09:18:03.059Z INFO  [typecheck] src/orders/hooks.ts checked in 350 ms
+2026-12-03T09:18:03.294Z INFO  [typecheck] src/orders/index.ts checked in 241 ms
+2026-12-03T09:18:03.373Z INFO  [typecheck] src/shipping/layout.ts checked in 351 ms
+2026-12-03T09:18:03.487Z INFO  [typecheck] src/search/queries.ts checked in 380 ms
+2026-12-03T09:18:03.947Z INFO  [typecheck] src/search/filters.ts checked in 371 ms
+2026-12-03T09:18:04.419Z INFO  [typecheck] src/search/view.ts checked in 317 ms
+2026-12-03T09:18:04.484Z INFO  [typecheck] src/store/index.ts checked in 40 ms
+2026-12-03T09:18:04.535Z INFO  [typecheck] src/account/totals.ts checked in 251 ms
+2026-12-03T09:18:05.168Z INFO  [typecheck] src/catalog/totals.ts checked in 220 ms
+2026-12-03T09:18:05.479Z INFO  [typecheck] src/account/routes.ts checked in 173 ms
+2026-12-03T09:18:05.879Z INFO  [typecheck] src/search/routes.ts checked in 172 ms
+2026-12-03T09:18:05.958Z INFO  [typecheck] src/orders/filters.ts checked in 58 ms
+2026-12-03T09:18:05.976Z INFO  [typecheck] src/wishlist/client.ts checked in 254 ms
+2026-12-03T09:18:06.066Z INFO  [typecheck] src/wishlist/labels.ts checked in 146 ms
+2026-12-03T09:18:06.646Z INFO  [typecheck] src/account/routes.ts checked in 136 ms
+2026-12-03T09:18:07.166Z INFO  [typecheck] src/search/format.ts checked in 98 ms
+2026-12-03T09:18:07.314Z INFO  [typecheck] src/catalog/filters.ts checked in 408 ms
+2026-12-03T09:18:07.411Z INFO  [typecheck] src/orders/filters.ts checked in 302 ms
+2026-12-03T09:18:07.622Z INFO  [typecheck] src/returns/totals.ts checked in 268 ms
+2026-12-03T09:18:08.030Z INFO  [typecheck] src/account/form.ts checked in 211 ms
+2026-12-03T09:18:08.472Z INFO  [typecheck] src/cart/hooks.ts checked in 18 ms
+2026-12-03T09:18:08.791Z INFO  [typecheck] src/catalog/hooks.ts checked in 165 ms
+2026-12-03T09:18:09.242Z INFO  [typecheck] src/gift/filters.ts checked in 165 ms
+2026-12-03T09:18:09.439Z INFO  [typecheck] src/wishlist/labels.ts checked in 168 ms
+2026-12-03T09:18:09.690Z INFO  [typecheck] src/store/hooks.ts checked in 83 ms
+2026-12-03T09:18:10.268Z INFO  [typecheck] src/store/filters.ts checked in 50 ms
+2026-12-03T09:18:10.513Z INFO  [typecheck] src/orders/model.ts checked in 370 ms
+2026-12-03T09:18:10.987Z INFO  [typecheck] src/orders/view.ts checked in 177 ms
+2026-12-03T09:18:11.358Z INFO  [typecheck] src/search/state.ts checked in 385 ms
+2026-12-03T09:18:11.572Z INFO  [typecheck] src/gift/layout.ts checked in 101 ms
+2026-12-03T09:18:11.662Z INFO  [typecheck] src/returns/filters.ts checked in 91 ms
+2026-12-03T09:18:11.893Z INFO  [typecheck] src/returns/index.ts checked in 207 ms
+2026-12-03T09:18:11.921Z INFO  [typecheck] src/shipping/client.ts checked in 58 ms
+2026-12-03T09:18:11.972Z INFO  [typecheck] src/orders/index.ts checked in 197 ms
+2026-12-03T09:18:12.605Z INFO  [typecheck] src/cart/queries.ts checked in 199 ms
+2026-12-03T09:18:12.673Z INFO  [typecheck] src/checkout/layout.ts checked in 261 ms
+2026-12-03T09:18:12.745Z INFO  [typecheck] src/shipping/view.ts checked in 55 ms
+2026-12-03T09:18:12.863Z INFO  [typecheck] src/orders/routes.ts checked in 258 ms
+2026-12-03T09:18:13.084Z INFO  [typecheck] src/wishlist/client.ts checked in 83 ms
+2026-12-03T09:18:13.328Z INFO  [typecheck] src/orders/format.ts checked in 34 ms
+2026-12-03T09:18:13.437Z INFO  [typecheck] src/gift/index.ts checked in 230 ms
+2026-12-03T09:18:13.946Z INFO  [typecheck] src/returns/model.ts checked in 200 ms
+2026-12-03T09:18:14.465Z INFO  [typecheck] src/gift/totals.ts checked in 131 ms
+2026-12-03T09:18:14.949Z INFO  [typecheck] src/account/filters.ts checked in 132 ms
+2026-12-03T09:18:15.476Z INFO  [typecheck] src/store/totals.ts checked in 266 ms
+2026-12-03T09:18:15.694Z INFO  [typecheck] src/search/view.ts checked in 36 ms
+2026-12-03T09:18:15.864Z INFO  [typecheck] src/reviews/hooks.ts checked in 361 ms
+2026-12-03T09:18:16.337Z INFO  [typecheck] src/catalog/filters.ts checked in 173 ms
+2026-12-03T09:18:16.843Z INFO  [typecheck] src/search/totals.ts checked in 244 ms
+2026-12-03T09:18:17.119Z INFO  [typecheck] src/checkout/layout.ts checked in 161 ms
+2026-12-03T09:18:17.575Z INFO  [typecheck] src/search/index.ts checked in 47 ms
+2026-12-03T09:18:18.042Z INFO  [typecheck] src/catalog/model.ts checked in 100 ms
+2026-12-03T09:18:18.227Z INFO  [typecheck] src/wishlist/client.ts checked in 377 ms
+2026-12-03T09:18:18.443Z INFO  [typecheck] src/wishlist/model.ts checked in 242 ms
+2026-12-03T09:18:19.031Z INFO  [typecheck] src/wishlist/index.ts checked in 80 ms
+2026-12-03T09:18:19.246Z INFO  [typecheck] src/wishlist/hooks.ts checked in 46 ms
+2026-12-03T09:18:19.334Z INFO  [typecheck] src/orders/queries.ts checked in 389 ms
+2026-12-03T09:18:19.839Z INFO  [typecheck] src/reviews/model.ts checked in 216 ms
+2026-12-03T09:18:20.140Z INFO  [typecheck] src/account/format.ts checked in 184 ms
+2026-12-03T09:18:20.237Z INFO  [typecheck] src/wishlist/queries.ts checked in 348 ms
+2026-12-03T09:18:20.315Z INFO  [typecheck] src/account/filters.ts checked in 7 ms
+2026-12-03T09:18:20.465Z INFO  [typecheck] src/store/labels.ts checked in 111 ms
+2026-12-03T09:18:20.741Z INFO  [typecheck] src/catalog/form.ts checked in 143 ms
+2026-12-03T09:18:21.248Z INFO  [typecheck] src/gift/index.ts checked in 181 ms
+2026-12-03T09:18:21.778Z INFO  [typecheck] src/search/hooks.ts checked in 185 ms
+2026-12-03T09:18:22.256Z INFO  [typecheck] src/search/queries.ts checked in 56 ms
+2026-12-03T09:18:22.599Z INFO  [typecheck] src/shipping/index.ts checked in 272 ms
+2026-12-03T09:18:22.613Z INFO  [typecheck] src/account/format.ts checked in 331 ms
+2026-12-03T09:18:22.914Z INFO  [typecheck] src/search/hooks.ts checked in 385 ms
+2026-12-03T09:18:23.103Z INFO  [typecheck] src/catalog/queries.ts checked in 201 ms
+2026-12-03T09:18:23.559Z INFO  [typecheck] src/shipping/state.ts checked in 130 ms
+2026-12-03T09:18:23.883Z INFO  [typecheck] src/catalog/state.ts checked in 404 ms
+2026-12-03T09:18:23.936Z INFO  [typecheck] src/cart/totals.ts checked in 248 ms
+2026-12-03T09:18:24.267Z INFO  [typecheck] src/returns/form.ts checked in 20 ms
+2026-12-03T09:18:24.667Z INFO  [typecheck] src/orders/totals.ts checked in 154 ms
+2026-12-03T09:18:25.070Z INFO  [typecheck] src/shipping/totals.ts checked in 353 ms
+2026-12-03T09:18:25.153Z INFO  [typecheck] src/returns/index.ts checked in 40 ms
+2026-12-03T09:18:25.498Z INFO  [typecheck] src/returns/labels.ts checked in 271 ms
+2026-12-03T09:18:25.960Z WARN  [typecheck] src/store/format.ts took 951 ms, above the 800 ms budget
+2026-12-03T09:18:26.088Z INFO  [typecheck] src/account/layout.ts checked in 20 ms
+2026-12-03T09:18:26.499Z WARN  [typecheck] src/returns/model.ts took 1004 ms, above the 800 ms budget
+2026-12-03T09:18:26.661Z INFO  [typecheck] src/orders/routes.ts checked in 97 ms
+2026-12-03T09:18:27.097Z INFO  [typecheck] src/cart/totals.ts checked in 136 ms
+2026-12-03T09:18:27.540Z INFO  [typecheck] src/reviews/model.ts checked in 409 ms
+2026-12-03T09:18:27.657Z INFO  [typecheck] src/wishlist/labels.ts checked in 291 ms
+2026-12-03T09:18:27.861Z INFO  [typecheck] src/orders/index.ts checked in 17 ms
+2026-12-03T09:18:28.497Z INFO  [typecheck] src/cart/client.ts checked in 121 ms
+2026-12-03T09:18:28.591Z INFO  [typecheck] src/account/client.ts checked in 313 ms
+2026-12-03T09:18:28.851Z INFO  [typecheck] src/catalog/routes.ts checked in 338 ms
+2026-12-03T09:18:28.937Z INFO  [typecheck] src/reviews/form.ts checked in 22 ms
+2026-12-03T09:18:28.980Z INFO  [typecheck] src/reviews/form.ts checked in 289 ms
+2026-12-03T09:18:29.602Z INFO  [typecheck] src/checkout/index.ts checked in 207 ms
+2026-12-03T09:18:29.751Z INFO  [typecheck] src/catalog/totals.ts checked in 297 ms
+2026-12-03T09:18:30.173Z INFO  [typecheck] src/orders/form.ts checked in 22 ms
+2026-12-03T09:18:30.517Z INFO  [typecheck] src/store/state.ts checked in 392 ms
+2026-12-03T09:18:30.870Z INFO  [typecheck] src/gift/queries.ts checked in 148 ms
+2026-12-03T09:18:31.497Z INFO  [typecheck] src/checkout/hooks.ts checked in 63 ms
+2026-12-03T09:18:31.663Z WARN  [typecheck] src/store/client.ts took 2015 ms, above the 800 ms budget
+2026-12-03T09:18:32.122Z INFO  [typecheck] src/wishlist/model.ts checked in 255 ms
+2026-12-03T09:18:32.394Z INFO  [typecheck] src/cart/queries.ts checked in 329 ms
+2026-12-03T09:18:32.488Z INFO  [typecheck] src/checkout/index.ts checked in 347 ms
+2026-12-03T09:18:32.627Z INFO  [typecheck] src/store/labels.ts checked in 211 ms
+2026-12-03T09:18:32.927Z INFO  [typecheck] src/search/index.ts checked in 172 ms
+2026-12-03T09:18:32.972Z INFO  [typecheck] src/store/labels.ts checked in 414 ms
+2026-12-03T09:18:33.016Z INFO  [typecheck] src/search/state.ts checked in 276 ms
+2026-12-03T09:18:33.529Z INFO  [typecheck] src/checkout/model.ts checked in 158 ms
+2026-12-03T09:18:33.757Z INFO  [typecheck] src/catalog/hooks.ts checked in 149 ms
+2026-12-03T09:18:34.342Z INFO  [typecheck] src/store/totals.ts checked in 415 ms
+2026-12-03T09:18:34.906Z INFO  [typecheck] src/returns/format.ts checked in 70 ms
+2026-12-03T09:18:35.401Z INFO  [typecheck] src/wishlist/queries.ts checked in 366 ms
+2026-12-03T09:18:35.946Z INFO  [typecheck] src/store/queries.ts checked in 315 ms
+2026-12-03T09:18:36.185Z INFO  [typecheck] src/store/filters.ts checked in 33 ms
+2026-12-03T09:18:36.227Z INFO  [typecheck] src/account/filters.ts checked in 9 ms
+2026-12-03T09:18:36.518Z INFO  [typecheck] src/returns/index.ts checked in 353 ms
+2026-12-03T09:18:36.924Z INFO  [typecheck] src/catalog/queries.ts checked in 174 ms
+2026-12-03T09:18:37.006Z INFO  [typecheck] src/catalog/queries.ts checked in 324 ms
+2026-12-03T09:18:37.039Z INFO  [typecheck] src/gift/client.ts checked in 54 ms
+2026-12-03T09:18:37.472Z INFO  [typecheck] src/orders/index.ts checked in 213 ms
+2026-12-03T09:18:38.056Z INFO  [typecheck] src/search/filters.ts checked in 301 ms
+2026-12-03T09:18:38.407Z INFO  [typecheck] src/wishlist/totals.ts checked in 130 ms
+2026-12-03T09:18:38.976Z INFO  [typecheck] src/catalog/client.ts checked in 183 ms
+2026-12-03T09:18:39.095Z INFO  [typecheck] src/reviews/layout.ts checked in 27 ms
+2026-12-03T09:18:39.260Z INFO  [typecheck] src/account/form.ts checked in 380 ms
+2026-12-03T09:18:39.668Z INFO  [typecheck] src/cart/routes.ts checked in 255 ms
+2026-12-03T09:18:39.964Z INFO  [typecheck] src/account/layout.ts checked in 214 ms
+2026-12-03T09:18:40.272Z WARN  [typecheck] src/shipping/filters.ts took 1539 ms, above the 800 ms budget
+2026-12-03T09:18:40.295Z INFO  [typecheck] src/shipping/queries.ts checked in 165 ms
+2026-12-03T09:18:40.570Z INFO  [typecheck] src/search/queries.ts checked in 81 ms
+2026-12-03T09:18:41.058Z INFO  [typecheck] src/account/format.ts checked in 181 ms
+2026-12-03T09:18:41.609Z INFO  [typecheck] src/returns/labels.ts checked in 105 ms
+2026-12-03T09:18:41.717Z INFO  [typecheck] src/account/labels.ts checked in 243 ms
+2026-12-03T09:18:41.972Z INFO  [typecheck] src/shipping/form.ts checked in 42 ms
+2026-12-03T09:18:42.337Z INFO  [typecheck] src/reviews/hooks.ts checked in 17 ms
+2026-12-03T09:18:42.799Z INFO  [typecheck] src/orders/form.ts checked in 158 ms
+2026-12-03T09:18:43.303Z INFO  [typecheck] src/search/hooks.ts checked in 375 ms
+2026-12-03T09:18:43.414Z INFO  [typecheck] src/returns/layout.ts checked in 344 ms
+2026-12-03T09:18:43.631Z INFO  [typecheck] src/cart/state.ts checked in 269 ms
+2026-12-03T09:18:44.207Z INFO  [typecheck] src/returns/form.ts checked in 18 ms
+2026-12-03T09:18:44.448Z INFO  [typecheck] src/wishlist/filters.ts checked in 254 ms
+2026-12-03T09:18:44.916Z INFO  [typecheck] src/shipping/labels.ts checked in 99 ms
+2026-12-03T09:18:45.141Z INFO  [typecheck] src/orders/labels.ts checked in 13 ms
+2026-12-03T09:18:45.580Z INFO  [typecheck] src/search/state.ts checked in 351 ms
+2026-12-03T09:18:45.665Z INFO  [typecheck] src/store/totals.ts checked in 251 ms
+2026-12-03T09:18:46.237Z INFO  [typecheck] src/account/hooks.ts checked in 399 ms
+2026-12-03T09:18:46.305Z INFO  [typecheck] src/checkout/format.ts checked in 299 ms
+2026-12-03T09:18:46.645Z INFO  [typecheck] src/store/format.ts checked in 275 ms
+2026-12-03T09:18:47.151Z INFO  [typecheck] src/checkout/model.ts checked in 420 ms
+2026-12-03T09:18:47.716Z INFO  [typecheck] src/orders/format.ts checked in 76 ms
+2026-12-03T09:18:47.838Z INFO  [typecheck] src/search/labels.ts checked in 379 ms
+2026-12-03T09:18:48.275Z INFO  [typecheck] src/gift/format.ts checked in 406 ms
+2026-12-03T09:18:48.648Z INFO  [typecheck] src/orders/filters.ts checked in 284 ms
+2026-12-03T09:18:48.977Z INFO  [typecheck] src/search/queries.ts checked in 312 ms
+2026-12-03T09:18:49.195Z INFO  [typecheck] src/returns/routes.ts checked in 257 ms
+2026-12-03T09:18:49.245Z INFO  [typecheck] src/account/routes.ts checked in 97 ms
+2026-12-03T09:18:49.465Z WARN  [typecheck] src/reviews/labels.ts took 1891 ms, above the 800 ms budget
+2026-12-03T09:18:50.077Z INFO  [typecheck] src/cart/hooks.ts checked in 365 ms
+2026-12-03T09:18:50.557Z INFO  [typecheck] src/orders/format.ts checked in 166 ms
+2026-12-03T09:18:50.593Z INFO  [typecheck] src/catalog/queries.ts checked in 90 ms
+2026-12-03T09:18:50.734Z INFO  [typecheck] src/catalog/client.ts checked in 352 ms
+2026-12-03T09:18:50.988Z INFO  [typecheck] src/reviews/routes.ts checked in 110 ms
+2026-12-03T09:18:51.536Z INFO  [typecheck] src/search/filters.ts checked in 152 ms
+2026-12-03T09:18:52.037Z INFO  [typecheck] src/orders/layout.ts checked in 322 ms
+2026-12-03T09:18:52.297Z INFO  [typecheck] src/returns/view.ts checked in 157 ms
+2026-12-03T09:18:52.340Z INFO  [typecheck] src/gift/index.ts checked in 26 ms
+2026-12-03T09:18:52.480Z INFO  [typecheck] src/returns/queries.ts checked in 14 ms
+2026-12-03T09:18:52.543Z INFO  [typecheck] src/catalog/routes.ts checked in 63 ms
+2026-12-03T09:18:52.559Z INFO  [typecheck] src/account/routes.ts checked in 408 ms
+2026-12-03T09:18:52.908Z INFO  [typecheck] src/store/client.ts checked in 378 ms
+2026-12-03T09:18:53.003Z INFO  [typecheck] src/wishlist/totals.ts checked in 102 ms
+2026-12-03T09:18:53.322Z INFO  [typecheck] src/orders/index.ts checked in 72 ms
+2026-12-03T09:18:53.715Z INFO  [typecheck] src/orders/routes.ts checked in 222 ms
+2026-12-03T09:18:53.812Z INFO  [typecheck] src/search/form.ts checked in 177 ms
+2026-12-03T09:18:53.906Z INFO  [typecheck] src/checkout/totals.ts checked in 313 ms
+2026-12-03T09:18:54.201Z INFO  [typecheck] src/search/hooks.ts checked in 104 ms
+2026-12-03T09:18:54.697Z INFO  [typecheck] src/cart/totals.ts checked in 157 ms
+2026-12-03T09:18:54.776Z INFO  [typecheck] src/shipping/layout.ts checked in 13 ms
+2026-12-03T09:18:55.247Z INFO  [typecheck] src/gift/queries.ts checked in 191 ms
+2026-12-03T09:18:55.681Z INFO  [typecheck] src/gift/totals.ts checked in 25 ms
+2026-12-03T09:18:55.991Z INFO  [typecheck] src/reviews/client.ts checked in 154 ms
+2026-12-03T09:18:56.401Z WARN  [typecheck] src/wishlist/queries.ts took 2243 ms, above the 800 ms budget
+2026-12-03T09:18:56.989Z INFO  [typecheck] src/wishlist/state.ts checked in 334 ms
+2026-12-03T09:18:57.142Z INFO  [typecheck] src/reviews/model.ts checked in 58 ms
+2026-12-03T09:18:57.632Z INFO  [typecheck] src/cart/client.ts checked in 20 ms
+2026-12-03T09:18:57.737Z WARN  [typecheck] src/search/routes.ts took 1893 ms, above the 800 ms budget
+2026-12-03T09:18:58.123Z INFO  [typecheck] src/search/model.ts checked in 161 ms
+2026-12-03T09:18:58.412Z INFO  [typecheck] src/store/client.ts checked in 145 ms
+2026-12-03T09:18:58.464Z INFO  [typecheck] src/wishlist/format.ts checked in 370 ms
+2026-12-03T09:18:58.850Z INFO  [typecheck] src/search/format.ts checked in 298 ms
+2026-12-03T09:18:59.264Z INFO  [typecheck] src/orders/hooks.ts checked in 90 ms
+2026-12-03T09:18:59.376Z INFO  [typecheck] src/catalog/format.ts checked in 153 ms
+2026-12-03T09:19:00.012Z INFO  [typecheck] src/checkout/view.ts checked in 113 ms
+2026-12-03T09:19:00.603Z INFO  [typecheck] src/cart/hooks.ts checked in 292 ms
+2026-12-03T09:19:00.624Z INFO  [typecheck] src/store/labels.ts checked in 124 ms
+2026-12-03T09:19:00.785Z INFO  [typecheck] src/search/labels.ts checked in 145 ms
+2026-12-03T09:19:00.948Z WARN  [typecheck] src/store/routes.ts took 1507 ms, above the 800 ms budget
+2026-12-03T09:19:01.414Z INFO  [typecheck] src/catalog/model.ts checked in 252 ms
+2026-12-03T09:19:01.903Z INFO  [typecheck] src/reviews/view.ts checked in 406 ms
+2026-12-03T09:19:01.993Z INFO  [typecheck] src/search/hooks.ts checked in 43 ms
+2026-12-03T09:19:02.121Z INFO  [typecheck] src/cart/format.ts checked in 214 ms
+2026-12-03T09:19:02.141Z INFO  [typecheck] src/account/hooks.ts checked in 250 ms
+2026-12-03T09:19:02.405Z INFO  [typecheck] src/returns/filters.ts checked in 27 ms
+2026-12-03T09:19:02.810Z INFO  [typecheck] src/checkout/state.ts checked in 367 ms
+2026-12-03T09:19:02.996Z INFO  [typecheck] src/store/client.ts checked in 100 ms
+2026-12-03T09:19:03.426Z INFO  [typecheck] src/cart/state.ts checked in 338 ms
+2026-12-03T09:19:03.576Z INFO  [typecheck] src/orders/filters.ts checked in 391 ms
+2026-12-03T09:19:03.807Z INFO  [typecheck] src/search/state.ts checked in 186 ms
+2026-12-03T09:19:04.255Z INFO  [typecheck] src/account/format.ts checked in 290 ms
+2026-12-03T09:19:04.499Z INFO  [typecheck] src/reviews/model.ts checked in 378 ms
+2026-12-03T09:19:04.757Z INFO  [typecheck] src/gift/layout.ts checked in 166 ms
+2026-12-03T09:19:05.395Z WARN  [typecheck] src/shipping/client.ts took 2264 ms, above the 800 ms budget
+2026-12-03T09:19:05.812Z INFO  [typecheck] src/account/routes.ts checked in 94 ms
+2026-12-03T09:19:05.916Z INFO  [typecheck] src/reviews/totals.ts checked in 341 ms
+2026-12-03T09:19:06.304Z INFO  [typecheck] src/checkout/state.ts checked in 22 ms
+2026-12-03T09:19:06.847Z INFO  [typecheck] src/shipping/hooks.ts checked in 209 ms
+2026-12-03T09:19:07.091Z INFO  [typecheck] src/search/format.ts checked in 353 ms
+2026-12-03T09:19:07.365Z INFO  [typecheck] src/reviews/routes.ts checked in 197 ms
+2026-12-03T09:19:07.383Z INFO  [typecheck] src/store/labels.ts checked in 236 ms
+2026-12-03T09:19:07.823Z INFO  [typecheck] src/orders/model.ts checked in 137 ms
+2026-12-03T09:19:08.382Z INFO  [typecheck] src/cart/model.ts checked in 324 ms
+2026-12-03T09:19:08.814Z INFO  [typecheck] src/orders/routes.ts checked in 194 ms
+2026-12-03T09:19:09.137Z INFO  [typecheck] src/store/totals.ts checked in 81 ms
+2026-12-03T09:19:09.507Z INFO  [typecheck] src/wishlist/model.ts checked in 254 ms
+2026-12-03T09:19:09.653Z INFO  [typecheck] src/orders/model.ts checked in 74 ms
+2026-12-03T09:19:09.969Z INFO  [typecheck] src/wishlist/labels.ts checked in 17 ms
+2026-12-03T09:19:10.519Z INFO  [typecheck] src/shipping/view.ts checked in 132 ms
+2026-12-03T09:19:10.865Z INFO  [typecheck] src/checkout/layout.ts checked in 265 ms
+2026-12-03T09:19:11.059Z INFO  [typecheck] src/orders/layout.ts checked in 306 ms
+2026-12-03T09:19:11.502Z WARN  [typecheck] src/search/queries.ts took 1843 ms, above the 800 ms budget
+2026-12-03T09:19:11.826Z INFO  [typecheck] src/account/layout.ts checked in 13 ms
+2026-12-03T09:19:11.886Z INFO  [typecheck] src/orders/routes.ts checked in 92 ms
+2026-12-03T09:19:12.059Z INFO  [typecheck] src/catalog/index.ts checked in 297 ms
+2026-12-03T09:19:12.324Z INFO  [typecheck] src/checkout/layout.ts checked in 148 ms
+2026-12-03T09:19:12.667Z INFO  [typecheck] src/orders/labels.ts checked in 274 ms
+2026-12-03T09:19:12.936Z WARN  [typecheck] src/gift/totals.ts took 2185 ms, above the 800 ms budget
+2026-12-03T09:19:13.358Z INFO  [typecheck] src/orders/hooks.ts checked in 89 ms
+2026-12-03T09:19:13.997Z WARN  [typecheck] src/wishlist/model.ts took 1339 ms, above the 800 ms budget
+2026-12-03T09:19:14.275Z INFO  [typecheck] src/catalog/layout.ts checked in 229 ms
+2026-12-03T09:19:14.737Z INFO  [typecheck] src/account/labels.ts checked in 298 ms
+2026-12-03T09:19:15.274Z INFO  [typecheck] src/checkout/form.ts checked in 67 ms
+2026-12-03T09:19:15.427Z INFO  [typecheck] src/gift/layout.ts checked in 219 ms
+2026-12-03T09:19:15.521Z INFO  [typecheck] src/checkout/client.ts checked in 367 ms
+2026-12-03T09:19:15.762Z INFO  [typecheck] src/search/totals.ts checked in 326 ms
+2026-12-03T09:19:15.892Z INFO  [typecheck] src/gift/format.ts checked in 309 ms
+2026-12-03T09:19:16.164Z INFO  [typecheck] src/cart/hooks.ts checked in 143 ms
+2026-12-03T09:19:16.428Z INFO  [typecheck] src/shipping/form.ts checked in 171 ms
+2026-12-03T09:19:16.810Z WARN  [typecheck] src/account/format.ts took 1963 ms, above the 800 ms budget
+2026-12-03T09:19:16.870Z INFO  [typecheck] src/store/index.ts checked in 73 ms
+2026-12-03T09:19:17.090Z INFO  [typecheck] src/shipping/state.ts checked in 251 ms
+2026-12-03T09:19:17.204Z WARN  [typecheck] src/cart/form.ts took 2159 ms, above the 800 ms budget
+2026-12-03T09:19:17.252Z INFO  [typecheck] src/catalog/filters.ts checked in 252 ms
+2026-12-03T09:19:17.303Z INFO  [typecheck] src/reviews/queries.ts checked in 372 ms
+2026-12-03T09:19:17.908Z INFO  [typecheck] src/store/index.ts checked in 251 ms
+2026-12-03T09:19:18.170Z INFO  [typecheck] src/orders/state.ts checked in 287 ms
+2026-12-03T09:19:18.251Z INFO  [typecheck] src/reviews/totals.ts checked in 409 ms
+2026-12-03T09:19:18.495Z INFO  [typecheck] src/reviews/queries.ts checked in 87 ms
+2026-12-03T09:19:18.564Z INFO  [typecheck] src/gift/layout.ts checked in 323 ms
+2026-12-03T09:19:18.861Z INFO  [typecheck] src/account/client.ts checked in 100 ms
+2026-12-03T09:19:19.450Z INFO  [typecheck] src/shipping/format.ts checked in 101 ms
+2026-12-03T09:19:19.540Z INFO  [typecheck] src/cart/totals.ts checked in 252 ms
+2026-12-03T09:19:19.927Z INFO  [typecheck] src/shipping/format.ts checked in 345 ms
+2026-12-03T09:19:20.082Z WARN  [typecheck] src/returns/client.ts took 974 ms, above the 800 ms budget
+2026-12-03T09:19:20.205Z INFO  [typecheck] src/gift/format.ts checked in 392 ms
+2026-12-03T09:19:20.253Z INFO  [typecheck] src/wishlist/view.ts checked in 254 ms
+2026-12-03T09:19:20.699Z INFO  [typecheck] src/wishlist/routes.ts checked in 233 ms
+2026-12-03T09:19:20.939Z INFO  [typecheck] src/search/form.ts checked in 176 ms
+2026-12-03T09:19:21.045Z INFO  [typecheck] src/search/layout.ts checked in 204 ms
+2026-12-03T09:19:21.399Z INFO  [typecheck] src/shipping/index.ts checked in 88 ms
+2026-12-03T09:19:21.842Z INFO  [typecheck] src/catalog/format.ts checked in 265 ms
+2026-12-03T09:19:22.157Z WARN  [typecheck] src/store/client.ts took 1480 ms, above the 800 ms budget
+2026-12-03T09:19:22.436Z INFO  [typecheck] src/search/index.ts checked in 203 ms
+2026-12-03T09:19:22.881Z INFO  [typecheck] src/search/totals.ts checked in 60 ms
+src/checkout/totals.ts(118,9): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+2026-12-03T09:19:23.178Z INFO  [typecheck] src/returns/form.ts checked in 9 ms
+2026-12-03T09:19:23.622Z INFO  [typecheck] src/catalog/routes.ts checked in 333 ms
+2026-12-03T09:19:23.757Z INFO  [typecheck] src/reviews/format.ts checked in 273 ms
+2026-12-03T09:19:24.394Z INFO  [typecheck] src/gift/totals.ts checked in 258 ms
+2026-12-03T09:19:24.479Z INFO  [typecheck] src/cart/routes.ts checked in 291 ms
+2026-12-03T09:19:24.773Z INFO  [typecheck] src/wishlist/form.ts checked in 101 ms
+2026-12-03T09:19:25.004Z INFO  [typecheck] src/orders/client.ts checked in 229 ms
+2026-12-03T09:19:25.345Z INFO  [typecheck] src/wishlist/layout.ts checked in 366 ms
+2026-12-03T09:19:25.980Z INFO  [typecheck] src/cart/index.ts checked in 123 ms
+2026-12-03T09:19:26.093Z INFO  [typecheck] src/search/layout.ts checked in 168 ms
+2026-12-03T09:19:26.353Z INFO  [typecheck] src/checkout/model.ts checked in 391 ms
+2026-12-03T09:19:26.391Z INFO  [typecheck] src/reviews/filters.ts checked in 392 ms
+2026-12-03T09:19:26.755Z INFO  [typecheck] src/reviews/layout.ts checked in 382 ms
+2026-12-03T09:19:27.308Z INFO  [typecheck] src/store/layout.ts checked in 255 ms
+2026-12-03T09:19:27.412Z INFO  [ci] uploading timing report
+2026-12-03T09:19:27.706Z INFO  [ci] job web-build finished, status red

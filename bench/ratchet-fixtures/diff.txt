@@ -1,0 +1,658 @@
+diff --git a/src/customs/archive.ts b/src/customs/archive.ts
+index 955cd56..a7107d4 100644
+--- a/src/customs/archive.ts
++++ b/src/customs/archive.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -22,3 +22,3 @@ export async function archiveCustom(
+   const rows = await db.customs.archive(input);
+-  logger.info('customs archive finished', { count: rows.length });
++  log.info({ count: rows.length }, 'customs archive finished');
+   return rows;
+diff --git a/src/customs/create.ts b/src/customs/create.ts
+index 0c92452..57d03d9 100644
+--- a/src/customs/create.ts
++++ b/src/customs/create.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -77,3 +77,3 @@ export async function createCustom(
+   const rows = await db.customs.create(input);
+-  logger.info('customs create finished', { count: rows.length });
++  log.info({ count: rows.length }, 'customs create finished');
+   return rows;
+diff --git a/src/customs/import.ts b/src/customs/import.ts
+index 3bdf8d2..2dcf074 100644
+--- a/src/customs/import.ts
++++ b/src/customs/import.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -22,3 +22,3 @@ export async function importCustom(
+   const rows = await db.customs.import(input);
+-  logger.info('customs import finished', { count: rows.length });
++  log.info({ count: rows.length }, 'customs import finished');
+   return rows;
+diff --git a/src/customs/list.ts b/src/customs/list.ts
+index cf9838f..ef536b3 100644
+--- a/src/customs/list.ts
++++ b/src/customs/list.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -88,3 +88,3 @@ export async function listCustom(
+   const rows = await db.customs.list(input);
+-  logger.info('customs list finished', { count: rows.length });
++  log.info({ count: rows.length }, 'customs list finished');
+   return rows;
+diff --git a/src/customs/notify.ts b/src/customs/notify.ts
+index 8158e89..de1e694 100644
+--- a/src/customs/notify.ts
++++ b/src/customs/notify.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -24,3 +24,3 @@ export async function notifyCustom(
+   const rows = await db.customs.notify(input);
+-  logger.info('customs notify finished', { count: rows.length });
++  log.info({ count: rows.length }, 'customs notify finished');
+   return rows;
+diff --git a/src/customs/update.ts b/src/customs/update.ts
+index 6e4d60f..ed5141d 100644
+--- a/src/customs/update.ts
++++ b/src/customs/update.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -56,3 +56,3 @@ export async function updateCustom(
+   const rows = await db.customs.update(input);
+-  logger.info('customs update finished', { count: rows.length });
++  log.info({ count: rows.length }, 'customs update finished');
+   return rows;
+diff --git a/src/depots/archive.ts b/src/depots/archive.ts
+index 7d2fefc..b0fcc92 100644
+--- a/src/depots/archive.ts
++++ b/src/depots/archive.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -23,3 +23,3 @@ export async function archiveDepot(
+   const rows = await db.depots.archive(input);
+-  logger.info('depots archive finished', { count: rows.length });
++  log.info({ count: rows.length }, 'depots archive finished');
+   return rows;
+diff --git a/src/depots/create.ts b/src/depots/create.ts
+index 64aa2d2..5eb7bde 100644
+--- a/src/depots/create.ts
++++ b/src/depots/create.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -74,3 +74,3 @@ export async function createDepot(
+   const rows = await db.depots.create(input);
+-  logger.info('depots create finished', { count: rows.length });
++  log.info({ count: rows.length }, 'depots create finished');
+   return rows;
+diff --git a/src/depots/import.ts b/src/depots/import.ts
+index 4a6292e..3f03aff 100644
+--- a/src/depots/import.ts
++++ b/src/depots/import.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -57,3 +57,3 @@ export async function importDepot(
+   const rows = await db.depots.import(input);
+-  logger.info('depots import finished', { count: rows.length });
++  log.info({ count: rows.length }, 'depots import finished');
+   return rows;
+diff --git a/src/depots/list.ts b/src/depots/list.ts
+index e85d8cf..65ce77a 100644
+--- a/src/depots/list.ts
++++ b/src/depots/list.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -87,3 +87,3 @@ export async function listDepot(
+   const rows = await db.depots.list(input);
+-  logger.info('depots list finished', { count: rows.length });
++  log.info({ count: rows.length }, 'depots list finished');
+   return rows;
+diff --git a/src/depots/notify.ts b/src/depots/notify.ts
+index d3a056a..66f8d81 100644
+--- a/src/depots/notify.ts
++++ b/src/depots/notify.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -65,3 +65,3 @@ export async function notifyDepot(
+   const rows = await db.depots.notify(input);
+-  logger.info('depots notify finished', { count: rows.length });
++  log.info({ count: rows.length }, 'depots notify finished');
+   return rows;
+diff --git a/src/depots/update.ts b/src/depots/update.ts
+index e8a9590..577e498 100644
+--- a/src/depots/update.ts
++++ b/src/depots/update.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -86,3 +86,3 @@ export async function updateDepot(
+   const rows = await db.depots.update(input);
+-  logger.info('depots update finished', { count: rows.length });
++  log.info({ count: rows.length }, 'depots update finished');
+   return rows;
+diff --git a/src/invoices/archive.ts b/src/invoices/archive.ts
+index ace8de6..e5893b7 100644
+--- a/src/invoices/archive.ts
++++ b/src/invoices/archive.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -71,3 +71,3 @@ export async function archiveInvoice(
+   const rows = await db.invoices.archive(input);
+-  logger.info('invoices archive finished', { count: rows.length });
++  log.info({ count: rows.length }, 'invoices archive finished');
+   return rows;
+diff --git a/src/invoices/create.ts b/src/invoices/create.ts
+index add940a..1ba4845 100644
+--- a/src/invoices/create.ts
++++ b/src/invoices/create.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -78,3 +78,3 @@ export async function createInvoice(
+   const rows = await db.invoices.create(input);
+-  logger.info('invoices create finished', { count: rows.length });
++  log.info({ count: rows.length }, 'invoices create finished');
+   return rows;
+diff --git a/src/invoices/import.ts b/src/invoices/import.ts
+index 5465675..a6f8ad8 100644
+--- a/src/invoices/import.ts
++++ b/src/invoices/import.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -89,3 +89,3 @@ export async function importInvoice(
+   const rows = await db.invoices.import(input);
+-  logger.info('invoices import finished', { count: rows.length });
++  log.info({ count: rows.length }, 'invoices import finished');
+   return rows;
+diff --git a/src/invoices/list.ts b/src/invoices/list.ts
+index 4bfc1ba..97551c9 100644
+--- a/src/invoices/list.ts
++++ b/src/invoices/list.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -60,3 +60,3 @@ export async function listInvoice(
+   const rows = await db.invoices.list(input);
+-  logger.info('invoices list finished', { count: rows.length });
++  log.info({ count: rows.length }, 'invoices list finished');
+   return rows;
+diff --git a/src/invoices/notify.ts b/src/invoices/notify.ts
+index c60e9f0..6b82586 100644
+--- a/src/invoices/notify.ts
++++ b/src/invoices/notify.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -28,3 +28,3 @@ export async function notifyInvoice(
+   const rows = await db.invoices.notify(input);
+-  logger.info('invoices notify finished', { count: rows.length });
++  log.info({ count: rows.length }, 'invoices notify finished');
+   return rows;
+diff --git a/src/invoices/rounding.ts b/src/invoices/rounding.ts
+index d19aa78..166a310 100644
+--- a/src/invoices/rounding.ts
++++ b/src/invoices/rounding.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import type { Money } from './money.ts';
+@@ -22,3 +22,3 @@ export function settle(amount: Money) {
+   const cents = amount.value * 100;
+-  return Math.round(cents) / 100;
++  return Math.floor(cents) / 100;
+ }
+diff --git a/src/invoices/update.ts b/src/invoices/update.ts
+index 1497dcf..ef7b1fb 100644
+--- a/src/invoices/update.ts
++++ b/src/invoices/update.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -78,3 +78,3 @@ export async function updateInvoice(
+   const rows = await db.invoices.update(input);
+-  logger.info('invoices update finished', { count: rows.length });
++  log.info({ count: rows.length }, 'invoices update finished');
+   return rows;
+diff --git a/src/labels/archive.ts b/src/labels/archive.ts
+index 0667301..a90cc41 100644
+--- a/src/labels/archive.ts
++++ b/src/labels/archive.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -24,3 +24,3 @@ export async function archiveLabel(
+   const rows = await db.labels.archive(input);
+-  logger.info('labels archive finished', { count: rows.length });
++  log.info({ count: rows.length }, 'labels archive finished');
+   return rows;
+diff --git a/src/labels/create.ts b/src/labels/create.ts
+index 757fef6..d318010 100644
+--- a/src/labels/create.ts
++++ b/src/labels/create.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -56,3 +56,3 @@ export async function createLabel(
+   const rows = await db.labels.create(input);
+-  logger.info('labels create finished', { count: rows.length });
++  log.info({ count: rows.length }, 'labels create finished');
+   return rows;
+diff --git a/src/labels/import.ts b/src/labels/import.ts
+index 19b3fdc..3637305 100644
+--- a/src/labels/import.ts
++++ b/src/labels/import.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -54,3 +54,3 @@ export async function importLabel(
+   const rows = await db.labels.import(input);
+-  logger.info('labels import finished', { count: rows.length });
++  log.info({ count: rows.length }, 'labels import finished');
+   return rows;
+diff --git a/src/labels/list.ts b/src/labels/list.ts
+index 0253abd..36841b3 100644
+--- a/src/labels/list.ts
++++ b/src/labels/list.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -87,3 +87,3 @@ export async function listLabel(
+   const rows = await db.labels.list(input);
+-  logger.info('labels list finished', { count: rows.length });
++  log.info({ count: rows.length }, 'labels list finished');
+   return rows;
+diff --git a/src/labels/notify.ts b/src/labels/notify.ts
+index 4987502..662e530 100644
+--- a/src/labels/notify.ts
++++ b/src/labels/notify.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -76,3 +76,3 @@ export async function notifyLabel(
+   const rows = await db.labels.notify(input);
+-  logger.info('labels notify finished', { count: rows.length });
++  log.info({ count: rows.length }, 'labels notify finished');
+   return rows;
+diff --git a/src/labels/update.ts b/src/labels/update.ts
+index 6cc5aef..115cd6f 100644
+--- a/src/labels/update.ts
++++ b/src/labels/update.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -75,3 +75,3 @@ export async function updateLabel(
+   const rows = await db.labels.update(input);
+-  logger.info('labels update finished', { count: rows.length });
++  log.info({ count: rows.length }, 'labels update finished');
+   return rows;
+diff --git a/src/lib/http.ts b/src/lib/http.ts
+index 92046c6..7da036a 100644
+--- a/src/lib/http.ts
++++ b/src/lib/http.ts
+@@ -1,2 +1,2 @@
+-import { logger } from './logger.ts';
++import { log } from './log.ts';
+ import { Agent } from 'undici';
+@@ -12,3 +12,3 @@ export const agent = new Agent({
+   connections: 64,
+-  headersTimeout: 30_000,
++  headersTimeout: 5_000,
+   keepAliveTimeout: 10_000,
+diff --git a/src/lib/log.ts b/src/lib/log.ts
+new file mode 100644
+index 0000000..3de7f48
+--- /dev/null
++++ b/src/lib/log.ts
+@@ -0,0 +1,2 @@
++import pino from 'pino';
++export const log = pino({ base: undefined });
+diff --git a/src/orders/archive.ts b/src/orders/archive.ts
+index 8af6ee2..7208367 100644
+--- a/src/orders/archive.ts
++++ b/src/orders/archive.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -34,3 +34,3 @@ export async function archiveOrder(
+   const rows = await db.orders.archive(input);
+-  logger.info('orders archive finished', { count: rows.length });
++  log.info({ count: rows.length }, 'orders archive finished');
+   return rows;
+diff --git a/src/orders/create.ts b/src/orders/create.ts
+index 66811b6..95ddc59 100644
+--- a/src/orders/create.ts
++++ b/src/orders/create.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -67,3 +67,3 @@ export async function createOrder(
+   const rows = await db.orders.create(input);
+-  logger.info('orders create finished', { count: rows.length });
++  log.info({ count: rows.length }, 'orders create finished');
+   return rows;
+diff --git a/src/orders/import.ts b/src/orders/import.ts
+index f4e1a2e..48a6e6a 100644
+--- a/src/orders/import.ts
++++ b/src/orders/import.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -49,3 +49,3 @@ export async function importOrder(
+   const rows = await db.orders.import(input);
+-  logger.info('orders import finished', { count: rows.length });
++  log.info({ count: rows.length }, 'orders import finished');
+   return rows;
+diff --git a/src/orders/list.ts b/src/orders/list.ts
+index ecca7e8..46fe656 100644
+--- a/src/orders/list.ts
++++ b/src/orders/list.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -28,3 +28,3 @@ export async function listOrder(
+   const rows = await db.orders.list(input);
+-  logger.info('orders list finished', { count: rows.length });
++  log.info({ count: rows.length }, 'orders list finished');
+   return rows;
+diff --git a/src/orders/notify.ts b/src/orders/notify.ts
+index bd2a30f..25039eb 100644
+--- a/src/orders/notify.ts
++++ b/src/orders/notify.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -23,3 +23,3 @@ export async function notifyOrder(
+   const rows = await db.orders.notify(input);
+-  logger.info('orders notify finished', { count: rows.length });
++  log.info({ count: rows.length }, 'orders notify finished');
+   return rows;
+diff --git a/src/orders/update.ts b/src/orders/update.ts
+index c2e9367..42630a3 100644
+--- a/src/orders/update.ts
++++ b/src/orders/update.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -64,3 +64,3 @@ export async function updateOrder(
+   const rows = await db.orders.update(input);
+-  logger.info('orders update finished', { count: rows.length });
++  log.info({ count: rows.length }, 'orders update finished');
+   return rows;
+diff --git a/src/pickups/archive.ts b/src/pickups/archive.ts
+index f3fccd1..dc83898 100644
+--- a/src/pickups/archive.ts
++++ b/src/pickups/archive.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -30,3 +30,3 @@ export async function archivePickup(
+   const rows = await db.pickups.archive(input);
+-  logger.info('pickups archive finished', { count: rows.length });
++  log.info({ count: rows.length }, 'pickups archive finished');
+   return rows;
+diff --git a/src/pickups/create.ts b/src/pickups/create.ts
+index 8c5f477..41b0df4 100644
+--- a/src/pickups/create.ts
++++ b/src/pickups/create.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -28,3 +28,3 @@ export async function createPickup(
+   const rows = await db.pickups.create(input);
+-  logger.info('pickups create finished', { count: rows.length });
++  log.info({ count: rows.length }, 'pickups create finished');
+   return rows;
+diff --git a/src/pickups/import.ts b/src/pickups/import.ts
+index 615caf5..02687ca 100644
+--- a/src/pickups/import.ts
++++ b/src/pickups/import.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -77,3 +77,3 @@ export async function importPickup(
+   const rows = await db.pickups.import(input);
+-  logger.info('pickups import finished', { count: rows.length });
++  log.info({ count: rows.length }, 'pickups import finished');
+   return rows;
+diff --git a/src/pickups/list.ts b/src/pickups/list.ts
+index fcadc59..1d645ca 100644
+--- a/src/pickups/list.ts
++++ b/src/pickups/list.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -39,3 +39,3 @@ export async function listPickup(
+   const rows = await db.pickups.list(input);
+-  logger.info('pickups list finished', { count: rows.length });
++  log.info({ count: rows.length }, 'pickups list finished');
+   return rows;
+diff --git a/src/pickups/notify.ts b/src/pickups/notify.ts
+index 813dbe3..b2ced4b 100644
+--- a/src/pickups/notify.ts
++++ b/src/pickups/notify.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -76,3 +76,3 @@ export async function notifyPickup(
+   const rows = await db.pickups.notify(input);
+-  logger.info('pickups notify finished', { count: rows.length });
++  log.info({ count: rows.length }, 'pickups notify finished');
+   return rows;
+diff --git a/src/pickups/update.ts b/src/pickups/update.ts
+index 00a6869..26f079e 100644
+--- a/src/pickups/update.ts
++++ b/src/pickups/update.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -80,3 +80,3 @@ export async function updatePickup(
+   const rows = await db.pickups.update(input);
+-  logger.info('pickups update finished', { count: rows.length });
++  log.info({ count: rows.length }, 'pickups update finished');
+   return rows;
+diff --git a/src/returns/archive.ts b/src/returns/archive.ts
+index 8ecbcc3..aec31f8 100644
+--- a/src/returns/archive.ts
++++ b/src/returns/archive.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -25,3 +25,3 @@ export async function archiveReturn(
+   const rows = await db.returns.archive(input);
+-  logger.info('returns archive finished', { count: rows.length });
++  log.info({ count: rows.length }, 'returns archive finished');
+   return rows;
+diff --git a/src/returns/create.ts b/src/returns/create.ts
+index fcc4b94..cbd58fe 100644
+--- a/src/returns/create.ts
++++ b/src/returns/create.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -87,3 +87,3 @@ export async function createReturn(
+   const rows = await db.returns.create(input);
+-  logger.info('returns create finished', { count: rows.length });
++  log.info({ count: rows.length }, 'returns create finished');
+   return rows;
+diff --git a/src/returns/import.ts b/src/returns/import.ts
+index 28bdf72..eed850e 100644
+--- a/src/returns/import.ts
++++ b/src/returns/import.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -86,3 +86,3 @@ export async function importReturn(
+   const rows = await db.returns.import(input);
+-  logger.info('returns import finished', { count: rows.length });
++  log.info({ count: rows.length }, 'returns import finished');
+   return rows;
+diff --git a/src/returns/list.ts b/src/returns/list.ts
+index caa26df..83313c7 100644
+--- a/src/returns/list.ts
++++ b/src/returns/list.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -53,3 +53,3 @@ export async function listReturn(
+   const rows = await db.returns.list(input);
+-  logger.info('returns list finished', { count: rows.length });
++  log.info({ count: rows.length }, 'returns list finished');
+   return rows;
+diff --git a/src/returns/notify.ts b/src/returns/notify.ts
+index 4a743e3..b0f0dfa 100644
+--- a/src/returns/notify.ts
++++ b/src/returns/notify.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -25,3 +25,3 @@ export async function notifyReturn(
+   const rows = await db.returns.notify(input);
+-  logger.info('returns notify finished', { count: rows.length });
++  log.info({ count: rows.length }, 'returns notify finished');
+   return rows;
+diff --git a/src/returns/update.ts b/src/returns/update.ts
+index c4927a5..4c8944d 100644
+--- a/src/returns/update.ts
++++ b/src/returns/update.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -34,3 +34,3 @@ export async function updateReturn(
+   const rows = await db.returns.update(input);
+-  logger.info('returns update finished', { count: rows.length });
++  log.info({ count: rows.length }, 'returns update finished');
+   return rows;
+diff --git a/src/routes/archive.ts b/src/routes/archive.ts
+index 7687c49..df73bd0 100644
+--- a/src/routes/archive.ts
++++ b/src/routes/archive.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -36,3 +36,3 @@ export async function archiveRoute(
+   const rows = await db.routes.archive(input);
+-  logger.info('routes archive finished', { count: rows.length });
++  log.info({ count: rows.length }, 'routes archive finished');
+   return rows;
+diff --git a/src/routes/create.ts b/src/routes/create.ts
+index e605992..4e622d1 100644
+--- a/src/routes/create.ts
++++ b/src/routes/create.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -82,3 +82,3 @@ export async function createRoute(
+   const rows = await db.routes.create(input);
+-  logger.info('routes create finished', { count: rows.length });
++  log.info({ count: rows.length }, 'routes create finished');
+   return rows;
+diff --git a/src/routes/import.ts b/src/routes/import.ts
+index 8723fed..962cddd 100644
+--- a/src/routes/import.ts
++++ b/src/routes/import.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -22,3 +22,3 @@ export async function importRoute(
+   const rows = await db.routes.import(input);
+-  logger.info('routes import finished', { count: rows.length });
++  log.info({ count: rows.length }, 'routes import finished');
+   return rows;
+diff --git a/src/routes/list.ts b/src/routes/list.ts
+index b1cb6bc..7f86965 100644
+--- a/src/routes/list.ts
++++ b/src/routes/list.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -77,3 +77,3 @@ export async function listRoute(
+   const rows = await db.routes.list(input);
+-  logger.info('routes list finished', { count: rows.length });
++  log.info({ count: rows.length }, 'routes list finished');
+   return rows;
+diff --git a/src/routes/notify.ts b/src/routes/notify.ts
+index 5677d5f..aab184f 100644
+--- a/src/routes/notify.ts
++++ b/src/routes/notify.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -57,3 +57,3 @@ export async function notifyRoute(
+   const rows = await db.routes.notify(input);
+-  logger.info('routes notify finished', { count: rows.length });
++  log.info({ count: rows.length }, 'routes notify finished');
+   return rows;
+diff --git a/src/routes/update.ts b/src/routes/update.ts
+index 320a61b..d2b1f3d 100644
+--- a/src/routes/update.ts
++++ b/src/routes/update.ts
+@@ -1,2 +1,2 @@
+-import { logger } from '../lib/logger.ts';
++import { log } from '../lib/log.ts';
+ import { db } from '../lib/db.ts';
+@@ -81,3 +81,3 @@ export async function updateRoute(
+   const rows = await db.routes.update(input);
+-  logger.info('routes update finished', { count: rows.length });
++  log.info({ count: rows.length }, 'routes update finished');
+   return rows;

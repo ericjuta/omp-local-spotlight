@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.10.0
+
+No runtime changes. This release adds a gate for the next ranking change.
+
+- `bench/ratchet.ts` scores a task instead of a fraction of annotated lines: a task is answered when every fact its answer needs is visible in the first view, and `taskTokens` adds the ranges an agent would have to read to see the ones that are hidden. Fourteen synthetic tasks cover a pipe table, a `git log -p` record and a line cut inside itself — shapes no existing benchmark contained, which is why the v0.8.3 structural work changed every one of them by zero — plus a 51-file diff and two build logs as controls. See [the ratchet](docs/ratchet.md).
+- The shipped local selector answers 7 of 14 tasks at 72.59% fewer tokens than the raw result; plain structural selection answers 8, and OMP 19.9.1's score-free Spotlight answers 4 on 4.3× less output. The fixtures were written while watching what the shipped selector shows, and one task the selector answered was replaced by one it does not, so this does not rank the selectors; ranking changes are still decided on recorded sessions.
+- `bench/ratchet-baseline.json` pins the shipped arm per task — the facts it showed, its `viewTokens` and its `taskTokens` — and the totals. CI runs the bench with `--against origin/main`, so a branch cannot lower its own line: adding tasks is allowed, a pinned fact or token that is lost fails, and any re-pin is a visible diff. There is no tolerance, so re-pin deliberately with `bun bench/ratchet.ts --update`.
+
 ## v0.9.0
 
 - Results ranked on your machine now show more of what the agent goes on to use. In 107 recorded session trees kept out of tuning, folds kept 47.9% of the identifiers the agent used next, up from 41.0%, in slightly less text (38.4% of the input, was 38.6%). This covers `local` mode and, in `on` mode, everything the judge may not see, which is most results. See [evidence](docs/evidence.md#what-the-agent-went-on-to-use).

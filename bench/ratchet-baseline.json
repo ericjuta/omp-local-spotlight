@@ -1,0 +1,136 @@
+{
+  "inputs": "fd0d81e38aecbd41da3b60b08d49802377dae90151f99c64ad4c551a4afec66b",
+  "gate": {
+    "answered": 7,
+    "facts": 20,
+    "viewTokens": 50213,
+    "taskTokens": 86569
+  },
+  "answered": [
+    "table-worst-regression",
+    "table-named-package",
+    "git-log-newest",
+    "git-log-retry-ceiling",
+    "line-cut-rolled-back",
+    "diff-header-timeout",
+    "log-worker-size"
+  ],
+  "tasks": {
+    "table-worst-regression": {
+      "facts": "e97b11589c68df564de1fdfc77b2d96dcd2b026c2fd8fe4975004967234f67df",
+      "shown": [
+        "| Package | Owner | Runs | p50 after (ms) | p95 before (ms) | p95 after (ms) | p95 change |",
+        "| audit-parser | mobile | 35 | 102.6 | 250.3 | 379.4 | +51.60% |"
+      ],
+      "viewTokens": 2376,
+      "taskTokens": 2376
+    },
+    "table-named-package": {
+      "facts": "6f7f92c497b700260968c7f144a54d1435b06b834e19938ea32f98d2b9337664",
+      "shown": [
+        "| locale-store | content | 50 | 168.7 | 411.5 | 412.3 | +0.20% |"
+      ],
+      "viewTokens": 2392,
+      "taskTokens": 2392
+    },
+    "table-crossover": {
+      "facts": "9afd5102596ba532344f59ef79088f668a5243d4dea5f7c88cabc3672809c214",
+      "shown": [],
+      "viewTokens": 2375,
+      "taskTokens": 2766
+    },
+    "git-log-newest": {
+      "facts": "8c6e7638d1c3a2f3ca6352501f896b1ee8c1fb7aa1a827268c39391ee7119683",
+      "shown": [
+        "commit 9e585c35ecb7ba8bf2989eb72358ff8be40ddeec",
+        "Reject repeated webhook deliveries by event id",
+        "+  if (!fresh) return new Response('already handled');"
+      ],
+      "viewTokens": 3115,
+      "taskTokens": 3115
+    },
+    "git-log-retry-ceiling": {
+      "facts": "bdedb6cc36e23a105bd51ae0d1df0336d50988c0f4ca47f613f552213bf54880",
+      "shown": [
+        "commit b16cf2b5be3f715ea91b74c25654041c313e8b4b",
+        "Raise the upload retry ceiling and add jitter",
+        "+const maxDelayMs = 30_000;"
+      ],
+      "viewTokens": 3133,
+      "taskTokens": 3133
+    },
+    "git-log-norway-postcode": {
+      "facts": "3f1927a7c5fc5de486b8faf038e2d1b66f3bc12f656c601013a7d238217a2361",
+      "shown": [
+        "commit d88a363acd04529a760eae0d0317972d385a8ead",
+        "Regenerate address formats from the 2026 postal tables"
+      ],
+      "viewTokens": 3167,
+      "taskTokens": 4492
+    },
+    "line-cut-paused": {
+      "facts": "8e343f8b6cc13d72eac582ee2c9826f395c45f5654b3297b6cd88ba163fcb4a9",
+      "shown": [],
+      "viewTokens": 3983,
+      "taskTokens": 16583
+    },
+    "line-cut-rolled-back": {
+      "facts": "19435c8150826aed05b24f50c3f77865c96a0f708033b6f09832ac8ac5ecc04e",
+      "shown": [
+        "\"id\":\"dep-4648\",\"service\":\"quote-engine\",\"region\":\"eu-west\",\"version\":\"7.2.9\",\"state\":\"rolled back\"",
+        "\"note\":\"zone 4 parcels were quoted without the island surcharge\""
+      ],
+      "viewTokens": 3986,
+      "taskTokens": 3986
+    },
+    "line-cut-superseded": {
+      "facts": "4e35f06af8534b46e725de77ee3a14b88b9df72eb042179062d3dba707f7f89a",
+      "shown": [
+        "\"note\":\"memory use doubled on large scans, superseded by the next build\""
+      ],
+      "viewTokens": 3975,
+      "taskTokens": 16575
+    },
+    "diff-header-timeout": {
+      "facts": "b7219cb345447d12a5f23d88d1ac1d3fa67356e29fc3712319d2a38bfe9e6322",
+      "shown": [
+        "diff --git a/src/lib/http.ts b/src/lib/http.ts",
+        "+  headersTimeout: 5_000,"
+      ],
+      "viewTokens": 3520,
+      "taskTokens": 3520
+    },
+    "diff-stray-behavior": {
+      "facts": "5406360eac8c46dce38800fd17010bdc6b3cf456b8b92d679839d11a47a9abbb",
+      "shown": [
+        "diff --git a/src/invoices/rounding.ts b/src/invoices/rounding.ts"
+      ],
+      "viewTokens": 3520,
+      "taskTokens": 3647
+    },
+    "log-type-mismatch": {
+      "facts": "ceb4655346984c19e29c72439978dc4db7a08a6d8f42f082be8cb10cea238a43",
+      "shown": [
+        "src/checkout/totals.ts(118,9): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'."
+      ],
+      "viewTokens": 4832,
+      "taskTokens": 12850
+    },
+    "log-worker-size": {
+      "facts": "cd0fcda9272ab6404c2da7092787c6b13beaa6d154a754fdcb4d51701537e955",
+      "shown": [
+        "wrote dist/worker.js 412.7 kB, 121.3 kB compressed"
+      ],
+      "viewTokens": 5080,
+      "taskTokens": 5080
+    },
+    "log-full-volume": {
+      "facts": "b282dcb21624aafcddc6682f31aa1e928308de7523770ea41df67eb2b3b500c4",
+      "shown": [
+        "FAIL test/integration/refunds.test.ts > posts a refund to the ledger: expected status 201, received 503"
+      ],
+      "viewTokens": 4759,
+      "taskTokens": 6054
+    }
+  }
+}
